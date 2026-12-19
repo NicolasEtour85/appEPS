@@ -1,0 +1,3545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chorégraphie EPS — Collège ND Bourgenay</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts : Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .touch-btn {
+      min-height: 42px;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.98);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalIn 0.18s ease-out forwards;
+    }
+    @keyframes cardPop {
+      from {
+        opacity: 0;
+        transform: scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .animate-card-pop {
+      animation: cardPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .queue-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .queue-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    .queue-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    .queue-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 overflow-x-hidden antialiased selection:bg-emerald-600 selection:text-white">
+
+ <!-- =====================================================================
+       EN-TÊTE FIXE STYLE ESCALADE EPS (TITRE/ACTIONS, ONGLETS, STOCK, OPTIONS)
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#131b2e] text-white border-b border-slate-800 shadow-lg transition-all">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+
+      <!-- Bandeau réduit affiché automatiquement lorsque le chronomètre est lancé -->
+      <div id="header-compact-bar" class="hidden py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <a
+            href="index.html"
+            title="Retour au portail d'accueil"
+            aria-label="Accueil"
+            class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 flex items-center justify-center shadow shrink-0 transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+          </a>
+          <div
+            onclick="switchSpace('student'); switchStudentTab('atelier');"
+            class="cursor-pointer w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="4.5" r="2.2" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 9.5l6.5 2 6.5-3.5M12 11.5v5l-3.5 4.5M12 16.5l4.2 4" />
+            </svg>
+          </div>
+          <span class="text-sm sm:text-base font-black tracking-tight text-white truncate">
+            Chorégraphie EPS
+          </span>
+          <button
+            id="header-compact-atelier-btn"
+            type="button"
+            onclick="switchStudentTab('atelier')"
+            class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold cursor-pointer"
+          >
+            🎭 Atelier
+          </button>
+        </div>
+
+        <!-- Côté droit : Chrono + Pause + Reset + Phrase + Déplier -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+          <div id="header-compact-timer-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-sm sm:text-base font-black tabular-nums">
+            <span>⏱️</span>
+            <span id="header-compact-timer-text">03:00</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="pauseTimer()"
+            title="Mettre en pause le chronomètre"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow-sm cursor-pointer"
+          >
+            <span>⏸️ Pause</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="resetTimer()"
+            title="Réinitialiser le chronomètre"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-extrabold cursor-pointer"
+          >
+            <span>🔄 Reset</span>
+          </button>
+
+          <button
+            id="header-compact-phrase-btn"
+            type="button"
+            onclick="switchStudentTab('phrase')"
+            title="Afficher la phrase chorégraphique dansée"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm cursor-pointer"
+          >
+            <span>✨ Phrase (0)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleHeaderCompactOverride()"
+            title="Déplier le bandeau supérieur"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-extrabold cursor-pointer"
+          >
+            <span>🔽 Déplier</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenu complet du bandeau (affiché avant le départ du chrono, en pause, ou si déplié) -->
+      <div id="header-full-content">
+        <!-- Ligne 1 : Accueil, Logo, Titre, Statut Google Sheets, Recharger, Règles de l'atelier, Espace Prof -->
+        <div class="py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <!-- Bloc gauche -->
+          <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+            <a
+              href="index.html"
+              title="Retour au portail d'accueil"
+              aria-label="Accueil"
+              class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 flex items-center justify-center shadow-md shrink-0 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+            >
+              <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+              </svg>
+            </a>
+
+            <div
+              onclick="switchSpace('student'); switchStudentTab('atelier');"
+              title="Accueil Chorégraphie EPS"
+              class="cursor-pointer w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-950/60 shrink-0 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+            >
+              <!-- Pictogramme Danse / Mouvement contemporain SVG -->
+              <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <circle cx="12" cy="4.5" r="2.2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 9.5l6.5 2 6.5-3.5M12 11.5v5l-3.5 4.5M12 16.5l4.2 4" />
+              </svg>
+            </div>
+
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1
+                  onclick="switchSpace('student'); switchStudentTab('atelier');"
+                  class="cursor-pointer text-lg sm:text-2xl font-black tracking-tight text-white truncate"
+                >
+                  Chorégraphie EPS
+                </h1>
+
+                <!-- Pilule d'état Google Sheets -->
+                <span id="sync-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+                  <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span id="sync-label">Google Sheets synchronisé</span>
+                </span>
+
+                <!-- Bouton Recharger -->
+                <button
+                  id="btn-manual-sync"
+                  type="button"
+                  onclick="triggerManualSync(false)"
+                  title="Recharger / Synchroniser la liste des verbes avec Google Sheets"
+                  class="touch-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+                >
+                  <svg id="sync-icon" class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span>Recharger</span>
+                </button>
+              </div>
+              <p class="text-xs sm:text-sm font-medium text-slate-400 mt-0.5 truncate">
+                Collège ND Bourgenay &bull; Les Sables d'Olonne
+              </p>
+            </div>
+          </div>
+
+          <!-- Bloc droit : Chrono si déplié + Réduire (si chrono actif) + Règles & Niveaux + Espace Prof / Retour Élèves -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+            <div id="header-full-running-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-black tabular-nums">
+              <span>⏱️</span>
+              <span id="header-full-timer-text">03:00</span>
+              <button
+                type="button"
+                onclick="pauseTimer()"
+                class="px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black cursor-pointer"
+              >
+                ⏸️ Pause
+              </button>
+            </div>
+
+            <button
+              id="header-collapse-btn"
+              type="button"
+              onclick="toggleHeaderCompactOverride()"
+              title="Réduire le bandeau supérieur"
+              class="hidden touch-btn items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-extrabold cursor-pointer"
+            >
+              <span>🔼 Réduire</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="openRulesModal()"
+              class="touch-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              <span>Règles &amp; Niveaux</span>
+            </button>
+
+            <button
+              id="header-space-btn"
+              type="button"
+              onclick="toggleHeaderSpace()"
+              class="touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-950/50 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Espace Prof</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ligne 2 : Onglets de navigation & indicateur de mode actuel -->
+        <div class="py-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
+          <div id="header-tabs-container" class="inline-flex flex-wrap items-center gap-1.5 bg-[#0b101d] p-1.5 rounded-2xl border border-slate-800">
+            <!-- Onglets injectés dynamiquement selon l'espace actif -->
+          </div>
+          <div id="header-mode-description" class="hidden md:block text-xs font-medium text-slate-400">
+            Mode actuel : Création et transmission en trinôme (Chorégraphe &bull; Meneur &bull; Danseur)
+          </div>
+        </div>
+
+        <!-- Ligne 3 : Barre STOCK interactive (4 modes de gestion du stock, réglage - N +, + Nouveau tirage (6)) -->
+        <div class="py-2.5 border-t border-slate-800/90 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="openStockSettingsModal()"
+              title="Ouvrir les paramètres de l'activité et du stock"
+              class="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold uppercase tracking-wider text-amber-300 shrink-0 mr-1 cursor-pointer"
+            >
+              <span>STOCK :</span>
+            </button>
+
+            <!-- 4 modes tactiles de gestion du stock + sélecteur - N + -->
+            <div id="header-stock-modes" class="flex items-center gap-1.5 shrink-0">
+              <!-- Injecté dynamiquement -->
+            </div>
+          </div>
+
+          <!-- Bouton vert + Nouveau tirage (6) -->
+          <button
+            type="button"
+            onclick="handleDrawSixVerbsAction()"
+            class="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 cursor-pointer"
+          >
+            <span>+ Nouveau tirage (6)</span>
+          </button>
+        </div>
+
+        <!-- Ligne 4 : Boutons ON/OFF pour Niveaux d'espace, Positions neutres et Variations sous Stock -->
+        <div class="py-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2.5">
+          <div id="header-options-toggle-bar" class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- Injecté dynamiquement -->
+          </div>
+          <span id="header-variation-hint" class="text-[11px] font-medium text-slate-400">
+            <!-- Injecté dynamiquement -->
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENU PRINCIPAL DYNAMIQUE
+       ===================================================================== -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    <!-- Rendu dynamique par JavaScript -->
+  </main>
+
+  <!-- =====================================================================
+       MODALE MOT DE PASSE ESPACE PROF ("EPS2026" par défaut)
+       ===================================================================== -->
+  <div id="teacher-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#131b2e] px-6 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-black">Accès Espace Prof</h3>
+        </div>
+        <button type="button" onclick="closeTeacherAuthModal()" class="touch-btn w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="handleTeacherLogin(event)" class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Saisissez le mot de passe enseignant pour gérer la liste des verbes d'action, les variations, les règles de tirage et Google Sheets.
+        </p>
+        <div>
+          <label for="teacher-auth-password" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Mot de passe *</label>
+          <div class="relative">
+            <input
+              type="password"
+              id="teacher-auth-password"
+              required
+              placeholder="Saisir le mot de passe..."
+              class="w-full pl-4 pr-12 py-3.5 rounded-2xl border border-slate-300 text-base font-bold text-slate-900 focus:border-indigo-500 outline-none"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              title="Afficher / Masquer"
+              class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p id="teacher-auth-error" class="hidden text-xs font-bold text-rose-600 mt-1.5">
+            Mot de passe incorrect. Réessayez.
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeTeacherAuthModal()" class="touch-btn px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm cursor-pointer">
+            Annuler
+          </button>
+          <button type="submit" class="touch-btn px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm cursor-pointer">
+            Déverrouiller
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE RÈGLES DE L'ATELIER (RÉFÉRENTIEL PÉDAGOGIQUE ÉLÈVES)
+       ===================================================================== -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <div class="bg-[#131b2e] px-5 sm:px-7 py-4 sm:py-5 flex items-center justify-between text-white shrink-0">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Collège ND Bourgenay &bull; EPS Danse</span>
+          <h3 class="text-lg sm:text-2xl font-black">Règles de l'atelier &amp; Rôles en trinôme</h3>
+        </div>
+        <button type="button" onclick="closeRulesModal()" class="touch-btn w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 sm:p-7 overflow-y-auto space-y-6">
+        <!-- 1. Les 3 rôles -->
+        <div>
+          <h4 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-3">1. Organisation du trinôme</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center text-sm">1</span>
+                <h5 class="font-black text-indigo-950 text-base">🎨 Le Chorégraphe</h5>
+              </div>
+              <p class="text-xs sm:text-sm text-indigo-900/90 leading-relaxed">
+                Compose la chorégraphie à gauche de l'écran dans l'ordre : <strong>1. Action (verbe)</strong> &rarr; <strong>2. Variation</strong> (<em>Normal</em> pré-sélectionné par défaut) &rarr; <strong>3. Niveau d'espace</strong> (qui valide et envoie l'action), ou envoie une <strong>position neutre</strong> en 1 touche.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-8 h-8 rounded-xl bg-amber-500 text-white font-black flex items-center justify-center text-sm">2</span>
+                <h5 class="font-black text-amber-950 text-base">🗣️ Le Meneur</h5>
+              </div>
+              <p class="text-xs sm:text-sm text-amber-900/90 leading-relaxed">
+                Lit la consigne située <strong>tout à droite</strong> et l'annonce à voix haute au danseur. Surveille le repère de <strong>8 à 10 secondes</strong>, puis valide pour passer à la suivante.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-sm">3</span>
+                <h5 class="font-black text-emerald-950 text-base">💃 Le Danseur</h5>
+              </div>
+              <p class="text-xs sm:text-sm text-emerald-900/90 leading-relaxed">
+                Explore et danse chaque consigne annoncée pendant <strong>8 à 10 secondes</strong> avec amplitude et originalité jusqu'à la fin du chronomètre général.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Les 3 niveaux d'espace -->
+        <div>
+          <h4 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-3">2. Les 3 niveaux d'espace corporel</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-300 p-4">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold mb-1.5">NIVEAU BAS</span>
+              <p class="font-bold text-slate-900 text-sm">Sous la taille ou au sol</p>
+              <p class="text-xs text-slate-600 mt-1">Appuis au sol, genoux fléchis, déplacements rasants, roulades...</p>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-300 p-4">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500 text-white text-xs font-extrabold mb-1.5">NIVEAU MOYEN</span>
+              <p class="font-bold text-slate-900 text-sm">Au niveau de la taille</p>
+              <p class="text-xs text-slate-600 mt-1">Centre de gravité abaissé ou intermédiaire, mouvements du buste et des bras à hauteur du bassin.</p>
+            </div>
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-300 p-4">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold mb-1.5">NIVEAU HAUT</span>
+              <p class="font-bold text-slate-900 text-sm">Au-dessus des épaules</p>
+              <p class="text-xs text-slate-600 mt-1">Extensions verticales, élévations sur demi-pointes, sauts, bras levés...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Les positions neutres & la phrase finale -->
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5">
+          <h4 class="font-black text-sky-950 text-sm sm:text-base mb-1.5">3. Les positions neutres (Debout • Assis • Allongé) &amp; La Phrase finale</h4>
+          <p class="text-xs sm:text-sm text-sky-900/90 leading-relaxed">
+            Les positions neutres permettent de marquer un <strong>temps d'arrêt, d'immobilité ou de transition</strong> dans la chorégraphie. À la fin du temps imparti, toutes les consignes validées forment <strong>« La Phrase dansée »</strong> que le trinôme peut répéter pas à pas !
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE PARAMÈTRES DE L'ACTIVITÉ & GESTION DU STOCK (ACCESSIBLE DEPUIS L'ATELIER)
+       ===================================================================== -->
+  <div id="stock-settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="animate-modal bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <div class="bg-[#131b2e] px-5 sm:px-7 py-4 sm:py-5 flex items-center justify-between text-white shrink-0">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Configuration de l'atelier</span>
+          <h3 class="text-lg sm:text-2xl font-black">Paramètres de l'activité &amp; Stock des 6 verbes</h3>
+        </div>
+        <button type="button" onclick="closeStockSettingsModal()" class="touch-btn w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="stock-settings-modal-body" class="p-5 sm:p-7 overflow-y-auto space-y-6">
+        <!-- Contenu injecté dynamiquement -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE IMPORT RAPIDE LISTE DE VERBES (COPIER-COLLER)
+       ===================================================================== -->
+  <div id="bulk-import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#131b2e] px-6 py-4 flex items-center justify-between text-white">
+        <h3 class="text-lg font-black">Importer une liste de verbes</h3>
+        <button type="button" onclick="closeBulkImportModal()" class="touch-btn w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="handleBulkImportSubmit(event)" class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Collez vos verbes d'action (un par ligne, ou séparés par des virgules). Vous pouvez préciser une catégorie après un point-virgule (ex: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">Bondir ; Saut / Élan</code>).
+        </p>
+        <textarea
+          id="bulk-import-textarea"
+          rows="7"
+          required
+          placeholder="Exemples :&#10;Planer&#10;Tournoyer ; Rotation&#10;Ramper ; Déplacement&#10;Se figer ; Équilibre / Sol"
+          class="w-full p-3.5 rounded-2xl border border-slate-300 text-sm font-medium text-slate-900 focus:border-indigo-500 outline-none"
+        ></textarea>
+        <div class="flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeBulkImportModal()" class="touch-btn px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm cursor-pointer">
+            Annuler
+          </button>
+          <button type="submit" class="touch-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm cursor-pointer">
+            Importer les verbes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE DE CONFIRMATION PERSONNALISÉE (REMPLACE CONFIRM)
+       ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-lg font-black text-slate-900">Confirmation</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed">Êtes-vous sûr ?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="touch-btn px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm cursor-pointer">
+          Annuler
+        </button>
+        <button id="confirm-yes-btn" type="button" class="touch-btn px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 shadow-sm cursor-pointer">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION FLOTTANT
+       ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- =====================================================================
+       LOGIQUE APPLICATIVE COMPLÈTE
+       ===================================================================== -->
+  <script>
+    /**
+     * CONSTANTES PÉDAGOGIQUES & CONFIGURATION PAR DÉFAUT
+     */
+    const STORAGE_KEY = 'eps_danse_choregraphie_bourgenay_v1';
+    const PREVIOUS_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwp6sxTLsXvb5JG63DpOCAunqO1BjSqjwjwrGBcw3VZ0EtrM7CtcEgCVU8Np9xMiiIfvg/exec';
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwGFQcKfi34Lgqlz8Hh-JQTl5KPecFjOkXqHmLTYwBdxursoHziVdnkJO1o1ZPSTG5S-Q/exec';
+    const DEFAULT_TEACHER_PASSWORD = 'EPS2026';
+
+    const VERB_CATEGORIES = [
+      'Déplacement',
+      'Saut / Élan',
+      'Rotation',
+      'Équilibre / Sol',
+      'Bras / Buste',
+      'Expression'
+    ];
+
+    const SPACE_LEVELS = [
+      {
+        id: 'bas',
+        label: 'Bas',
+        subtitle: 'Sous la taille ou au sol',
+        icon: '⬇️',
+        bgSoft: 'bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-100',
+        bgActive: 'bg-emerald-600 border-emerald-700 text-white ring-2 ring-emerald-200 shadow-md',
+        badgeClass: 'bg-emerald-600 text-white',
+        cardBorder: 'border-emerald-400 bg-emerald-50/70'
+      },
+      {
+        id: 'moyen',
+        label: 'Moyen',
+        subtitle: 'Au niveau de la taille',
+        icon: '↔️',
+        bgSoft: 'bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100',
+        bgActive: 'bg-amber-500 border-amber-600 text-white ring-2 ring-amber-200 shadow-md',
+        badgeClass: 'bg-amber-500 text-white',
+        cardBorder: 'border-amber-400 bg-amber-50/70'
+      },
+      {
+        id: 'haut',
+        label: 'Haut',
+        subtitle: 'Au-dessus des épaules',
+        icon: '⬆️',
+        bgSoft: 'bg-indigo-50 border-indigo-300 text-indigo-950 hover:bg-indigo-100',
+        bgActive: 'bg-indigo-600 border-indigo-700 text-white ring-2 ring-indigo-200 shadow-md',
+        badgeClass: 'bg-indigo-600 text-white',
+        cardBorder: 'border-indigo-400 bg-indigo-50/70'
+      }
+    ];
+
+    const NEUTRAL_POSITIONS = [
+      { id: 'debout', label: 'Debout', icon: '🧍', subtitle: 'Position neutre verticale' },
+      { id: 'assis', label: 'Assis', icon: '🪑', subtitle: 'Position neutre assise' },
+      { id: 'allonge', label: 'Allongé', icon: '🛌', subtitle: 'Position neutre au sol' }
+    ];
+
+    const STOCK_MODES = [
+      {
+        id: 'free',
+        shortLabel: 'Réutilisation libre',
+        title: 'Réutilisation libre',
+        description: 'Les 6 verbes tirés au sort restent disponibles en permanence pendant toute la durée du chronomètre.'
+      },
+      {
+        id: 'cycle',
+        shortLabel: 'Par cycle de 6',
+        title: 'Par cycle de 6 (tous utilisés avant réinitialisation)',
+        description: 'Chaque verbe doit être utilisé 1 fois ; dès que les 6 ont été joués, le stock complet se réinitialise.'
+      },
+      {
+        id: 'random_each',
+        shortLabel: 'Aléatoire à chaque action',
+        title: 'Changement aléatoire à chaque action réalisée',
+        description: 'À chaque consigne envoyée par le chorégraphe, les 6 verbes en stock sont renouvelés aléatoirement.'
+      },
+      {
+        id: 'limited',
+        shortLabel: 'Quota limité (N×)',
+        title: 'Nombre d’utilisations limité par verbe',
+        description: 'Chaque verbe d’action ne peut être utilisé qu’un nombre défini de fois (N) avant d’être épuisé.'
+      }
+    ];
+
+    const DEFAULT_VERBS = [
+      { id: 'v_01', text: 'Marcher', category: 'Déplacement', active: true },
+      { id: 'v_02', text: 'Courir', category: 'Déplacement', active: true },
+      { id: 'v_03', text: 'Glisser', category: 'Déplacement', active: true },
+      { id: 'v_04', text: 'Ramper', category: 'Déplacement', active: true },
+      { id: 'v_05', text: 'Sauter', category: 'Saut / Élan', active: true },
+      { id: 'v_06', text: 'Bondir', category: 'Saut / Élan', active: true },
+      { id: 'v_07', text: 'Sursauter', category: 'Saut / Élan', active: true },
+      { id: 'v_08', text: 'Tourner', category: 'Rotation', active: true },
+      { id: 'v_09', text: 'Pivoter', category: 'Rotation', active: true },
+      { id: 'v_10', text: 'Rouler', category: 'Rotation', active: true },
+      { id: 'v_11', text: 'Vriller', category: 'Rotation', active: true },
+      { id: 'v_12', text: 'S’équilibrer', category: 'Équilibre / Sol', active: true },
+      { id: 'v_13', text: 'Chuter', category: 'Équilibre / Sol', active: true },
+      { id: 'v_14', text: 'Se relever', category: 'Équilibre / Sol', active: true },
+      { id: 'v_15', text: 'Ramasser', category: 'Équilibre / Sol', active: true },
+      { id: 'v_16', text: 'S’étirer', category: 'Bras / Buste', active: true },
+      { id: 'v_17', text: 'Se recroqueviller', category: 'Bras / Buste', active: true },
+      { id: 'v_18', text: 'Onduler', category: 'Bras / Buste', active: true },
+      { id: 'v_19', text: 'Pousser', category: 'Bras / Buste', active: true },
+      { id: 'v_20', text: 'Tirer', category: 'Bras / Buste', active: true },
+      { id: 'v_21', text: 'Frapper l’air', category: 'Expression', active: true },
+      { id: 'v_22', text: 'Se figer', category: 'Expression', active: true },
+      { id: 'v_23', text: 'Trembler', category: 'Expression', active: true },
+      { id: 'v_24', text: 'Flotter', category: 'Expression', active: true }
+    ];
+
+    const DEFAULT_VARIATIONS = [
+      { id: 'var_normal', text: 'Normal', active: true },
+      { id: 'var_01', text: 'Lent', active: true },
+      { id: 'var_02', text: 'Rapide', active: true },
+      { id: 'var_03', text: 'Saccadé', active: true },
+      { id: 'var_04', text: 'Petit', active: true },
+      { id: 'var_05', text: 'Ample', active: true },
+      { id: 'var_06', text: 'Robot', active: true },
+      { id: 'var_07', text: 'À l’envers', active: true },
+      { id: 'var_08', text: 'Fluide', active: true }
+    ];
+
+    const GOOGLE_APPS_SCRIPT_CODE = [
+      '/**',
+      ' * GOOGLE APPS SCRIPT — DANSE & CHORÉGRAPHIE EPS (COLLÈGE ND BOURGENAY)',
+      ' * Onglets gérés automatiquement : "Verbes", "Variations" et "Parametres".',
+      ' */',
+      '',
+      'function doGet(e) {',
+      '  try {',
+      '    const ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '    const verbsSheet = getOrCreateVerbsSheet_(ss);',
+      '    const variationsSheet = getOrCreateVariationsSheet_(ss);',
+      '    const paramsSheet = getOrCreateParamsSheet_(ss);',
+      '',
+      '    // 1. Lecture des verbes',
+      '    const lastRow = verbsSheet.getLastRow();',
+      '    const verbs = [];',
+      '    if (lastRow >= 2) {',
+      '      const data = verbsSheet.getRange(2, 1, lastRow - 1, 4).getValues();',
+      '      data.forEach((row, index) => {',
+      '        const text = String(row[1] || "").trim();',
+      '        if (text) {',
+      '          const rawActive = String(row[3] === "" ? "OUI" : row[3]).toUpperCase();',
+      '          const isActive = (rawActive !== "NON" && rawActive !== "FALSE" && rawActive !== "0");',
+      '          verbs.push({',
+      '            id: String(row[0] || ("v_gs_" + (index + 1))),',
+      '            text: text,',
+      '            category: String(row[2] || "").trim(),',
+      '            active: isActive',
+      '          });',
+      '        }',
+      '      });',
+      '    }',
+      '',
+      '    // 2. Lecture des variations',
+      '    const vLastRow = variationsSheet.getLastRow();',
+      '    const variations = [];',
+      '    if (vLastRow >= 2) {',
+      '      const vData = variationsSheet.getRange(2, 1, vLastRow - 1, 3).getValues();',
+      '      vData.forEach((row, index) => {',
+      '        const text = String(row[1] || "").trim();',
+      '        if (text) {',
+      '          const rawActive = String(row[2] === "" ? "OUI" : row[2]).toUpperCase();',
+      '          const isActive = (rawActive !== "NON" && rawActive !== "FALSE" && rawActive !== "0");',
+      '          variations.push({',
+      '            id: String(row[0] || ("var_gs_" + (index + 1))),',
+      '            text: text,',
+      '            active: isActive',
+      '          });',
+      '        }',
+      '      });',
+      '    }',
+      '',
+      '    // 3. Lecture des paramètres',
+      '    const settings = {};',
+      '    const pLastRow = paramsSheet.getLastRow();',
+      '    if (pLastRow >= 2) {',
+      '      const pData = paramsSheet.getRange(2, 1, pLastRow - 1, 2).getValues();',
+      '      pData.forEach(row => {',
+      '        const k = String(row[0] || "").trim();',
+      '        if (k) settings[k] = row[1];',
+      '      });',
+      '    }',
+      '',
+      '    return ContentService',
+      '      .createTextOutput(JSON.stringify({ status: "ok", verbs: verbs, variations: variations, settings: settings }))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  } catch (err) {',
+      '    return ContentService',
+      '      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  }',
+      '}',
+      '',
+      'function doPost(e) {',
+      '  try {',
+      '    const payload = JSON.parse(e.postData.contents);',
+      '    const ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '    const verbsSheet = getOrCreateVerbsSheet_(ss);',
+      '    const variationsSheet = getOrCreateVariationsSheet_(ss);',
+      '    const paramsSheet = getOrCreateParamsSheet_(ss);',
+      '',
+      '    if (Array.isArray(payload.verbs)) {',
+      '      verbsSheet.clearContents();',
+      '      verbsSheet.getRange(1, 1, 1, 4).setValues([["ID", "Verbe", "Categorie", "Actif"]]);',
+      '      verbsSheet.getRange(1, 1, 1, 4).setFontWeight("bold");',
+      '      if (payload.verbs.length > 0) {',
+      '        const rows = payload.verbs.map(v => [',
+      '          v.id || "",',
+      '          v.text || "",',
+      '          v.category || "",',
+      '          v.active === false ? "NON" : "OUI"',
+      '        ]);',
+      '        verbsSheet.getRange(2, 1, rows.length, 4).setValues(rows);',
+      '      }',
+      '    }',
+      '',
+      '    if (Array.isArray(payload.variations)) {',
+      '      variationsSheet.clearContents();',
+      '      variationsSheet.getRange(1, 1, 1, 3).setValues([["ID", "Variation", "Actif"]]);',
+      '      variationsSheet.getRange(1, 1, 1, 3).setFontWeight("bold");',
+      '      if (payload.variations.length > 0) {',
+      '        const vRows = payload.variations.map(v => [',
+      '          v.id || "",',
+      '          v.text || "",',
+      '          v.active === false ? "NON" : "OUI"',
+      '        ]);',
+      '        variationsSheet.getRange(2, 1, vRows.length, 3).setValues(vRows);',
+      '      }',
+      '    }',
+      '',
+      '    if (payload.settings && typeof payload.settings === "object") {',
+      '      paramsSheet.clearContents();',
+      '      paramsSheet.getRange(1, 1, 1, 2).setValues([["Parametre", "Valeur"]]);',
+      '      paramsSheet.getRange(1, 1, 1, 2).setFontWeight("bold");',
+      '      const sRows = [',
+      '        ["stockMode", payload.settings.stockMode || "free"],',
+      '        ["maxUsesPerVerb", Number(payload.settings.maxUsesPerVerb) || 2],',
+      '        ["defaultDurationSec", Number(payload.settings.defaultDurationSec) || 180],',
+      '        ["levelsEnabled", payload.settings.levelsEnabled === false ? "NON" : "OUI"],',
+      '        ["neutralPositionsEnabled", payload.settings.neutralPositionsEnabled === false ? "NON" : "OUI"],',
+      '        ["variationsEnabled", payload.settings.variationsEnabled === false ? "NON" : "OUI"]',
+      '      ];',
+      '      paramsSheet.getRange(2, 1, sRows.length, 2).setValues(sRows);',
+      '    }',
+      '',
+      '    return ContentService',
+      '      .createTextOutput(JSON.stringify({ status: "ok", message: "Synchronisation réussie" }))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  } catch (err) {',
+      '    return ContentService',
+      '      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  }',
+      '}',
+      '',
+      'function getOrCreateVerbsSheet_(ss) {',
+      '  let sheet = ss.getSheetByName("Verbes");',
+      '  if (!sheet) {',
+      '    sheet = ss.insertSheet("Verbes");',
+      '    sheet.getRange(1, 1, 1, 4).setValues([["ID", "Verbe", "Categorie", "Actif"]]);',
+      '    sheet.getRange(1, 1, 1, 4).setFontWeight("bold");',
+      '  }',
+      '  return sheet;',
+      '}',
+      '',
+      'function getOrCreateVariationsSheet_(ss) {',
+      '  let sheet = ss.getSheetByName("Variations");',
+      '  if (!sheet) {',
+      '    sheet = ss.insertSheet("Variations");',
+      '    sheet.getRange(1, 1, 1, 3).setValues([["ID", "Variation", "Actif"]]);',
+      '    sheet.getRange(1, 1, 1, 3).setFontWeight("bold");',
+      '  }',
+      '  return sheet;',
+      '}',
+      '',
+      'function getOrCreateParamsSheet_(ss) {',
+      '  let sheet = ss.getSheetByName("Parametres");',
+      '  if (!sheet) {',
+      '    sheet = ss.insertSheet("Parametres");',
+      '    sheet.getRange(1, 1, 1, 2).setValues([["Parametre", "Valeur"]]);',
+      '    sheet.getRange(1, 1, 1, 2).setFontWeight("bold");',
+      '  }',
+      '  return sheet;',
+      '}'
+    ].join('\n');
+
+    /**
+     * ÉTAT PERSISTANT (SAUVEGARDÉ EN LOCAL & SYNCHRONISÉ GOOGLE SHEETS)
+     */
+    let appData = {
+      verbs: JSON.parse(JSON.stringify(DEFAULT_VERBS)),
+      variations: JSON.parse(JSON.stringify(DEFAULT_VARIATIONS)),
+      settings: {
+        stockMode: 'free', // 'free' | 'cycle' | 'random_each' | 'limited'
+        maxUsesPerVerb: 2,
+        defaultDurationSec: 180,
+        levelsEnabled: true,
+        neutralPositionsEnabled: true,
+        variationsEnabled: true,
+        appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
+        password: DEFAULT_TEACHER_PASSWORD
+      }
+    };
+
+    /**
+     * ÉTAT DE LA SESSION DE TRAVAIL EN TRINÔME & UI
+     */
+    const sessionState = {
+      space: 'student', // 'student' | 'teacher'
+      studentTab: 'atelier', // 'atelier' | 'phrase'
+      teacherTab: 'verbs', // 'verbs' | 'variations' | 'settings' | 'sync'
+      teacherUnlocked: false,
+      syncStatus: 'synced', // 'synced' | 'syncing' | 'local'
+
+      // Chronomètre principal
+      durationSec: 180,
+      remainingSec: 180,
+      timerRunning: false,
+      timerIntervalId: null,
+      headerForceExpanded: false,
+
+      // Stock des 6 verbes tirés au sort & sélections du chorégraphe
+      drawnVerbs: [], // [{ id, text, category }]
+      verbUsageCounts: {}, // { [verbId]: number }
+      selectedVerbId: null,
+      selectedVariation: 'Normal',
+      selectedLevelId: null,
+
+      // File d'attente du Meneur (index 0 = consigne active tout à droite) & Phrase dansée validée
+      queue: [],
+      dancedPhrase: [],
+      actionHistory: [], // Pile d'annulation du dernier envoi
+
+      // Repère temporel 8-10s pour le Meneur
+      cueElapsedSec: 0,
+      cueIntervalId: null,
+
+      // Répétition pas-à-pas dans l'onglet Phrase
+      rehearsalActive: false,
+      rehearsalIndex: 0,
+      rehearsalAutoPlaying: false,
+      rehearsalIntervalId: null,
+
+      // Filtre de recherche dans l'Espace Prof
+      teacherVerbFilter: ''
+    };
+
+    /**
+     * UTILITAIRES GÉNÉRAUX
+     */
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMMSS(totalSec) {
+      const safe = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-100',
+        warning: 'bg-amber-950/95 border-amber-500/60 text-amber-100',
+        info: 'bg-slate-900/95 border-slate-700 text-white'
+      };
+      const icons = {
+        success: '✅',
+        error: '⚠️',
+        warning: '💡',
+        info: '🎭'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `animate-modal pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="text-base shrink-0">${icons[type] || '🎭'}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    /**
+     * PERSISTANCE LOCALE & GOOGLE SHEETS
+     */
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.warn('Erreur sauvegarde locale:', e);
+      }
+    }
+
+    function ensureNormalVariationExists() {
+      if (!Array.isArray(appData.variations)) {
+        appData.variations = JSON.parse(JSON.stringify(DEFAULT_VARIATIONS));
+      }
+      const hasNormal = appData.variations.some(v => v.text.trim().toLowerCase() === 'normal');
+      if (!hasNormal) {
+        appData.variations.unshift({ id: 'var_normal', text: 'Normal', active: true });
+      }
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.verbs) && parsed.verbs.length > 0) {
+            appData.verbs = parsed.verbs;
+          }
+          if (parsed && Array.isArray(parsed.variations) && parsed.variations.length > 0) {
+            appData.variations = parsed.variations;
+          }
+          if (parsed && parsed.settings && typeof parsed.settings === 'object') {
+            appData.settings = {
+              ...appData.settings,
+              ...parsed.settings
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Erreur lecture cache local:', e);
+      }
+
+      // Migration transparente vers la nouvelle URL Google Apps Script
+      if (!appData.settings.appsScriptUrl || appData.settings.appsScriptUrl === PREVIOUS_APPS_SCRIPT_URL) {
+        appData.settings.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
+        saveLocalData();
+      }
+
+      ensureNormalVariationExists();
+      sessionState.durationSec = Number(appData.settings.defaultDurationSec) || 180;
+      sessionState.remainingSec = sessionState.durationSec;
+    }
+
+    function updateSyncBadge(status) {
+      sessionState.syncStatus = status;
+      const pill = document.getElementById('sync-pill');
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const icon = document.getElementById('sync-icon');
+      if (!pill || !dot || !label) return;
+
+      if (status === 'syncing') {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/90 border border-amber-500/40 text-amber-300 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0';
+        label.textContent = 'Synchronisation...';
+        if (icon) icon.classList.add('animate-spin');
+      } else if (status === 'local') {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        label.textContent = 'Mode hors-ligne (Cache local)';
+        if (icon) icon.classList.remove('animate-spin');
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-400 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        label.textContent = 'Google Sheets synchronisé';
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function parseBoolSetting(val, fallback = true) {
+      if (val === undefined || val === null || val === '') return fallback;
+      if (typeof val === 'boolean') return val;
+      const str = String(val).trim().toUpperCase();
+      if (str === 'NON' || str === 'FALSE' || str === '0') return false;
+      if (str === 'OUI' || str === 'TRUE' || str === '1') return true;
+      return fallback;
+    }
+
+    async function triggerManualSync(silent = false) {
+      const url = (appData.settings.appsScriptUrl || '').trim();
+      if (!url) {
+        updateSyncBadge('local');
+        if (!silent) showToast('Aucune URL Google Apps Script configurée.', 'warning');
+        return;
+      }
+
+      updateSyncBadge('syncing');
+      try {
+        const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+
+        if (data && data.status === 'ok') {
+          let updated = false;
+          if (Array.isArray(data.verbs) && data.verbs.length > 0) {
+            appData.verbs = data.verbs;
+            updated = true;
+          }
+          if (Array.isArray(data.variations) && data.variations.length > 0) {
+            appData.variations = data.variations;
+            ensureNormalVariationExists();
+            updated = true;
+          }
+          if (data.settings && typeof data.settings === 'object') {
+            if (data.settings.stockMode && STOCK_MODES.some(m => m.id === data.settings.stockMode)) {
+              appData.settings.stockMode = data.settings.stockMode;
+            }
+            if (data.settings.maxUsesPerVerb) {
+              appData.settings.maxUsesPerVerb = Math.max(1, Number(data.settings.maxUsesPerVerb) || 2);
+            }
+            if (data.settings.defaultDurationSec) {
+              const dur = Math.max(30, Number(data.settings.defaultDurationSec) || 180);
+              appData.settings.defaultDurationSec = dur;
+              if (!sessionState.timerRunning && sessionState.dancedPhrase.length === 0 && sessionState.queue.length === 0) {
+                sessionState.durationSec = dur;
+                sessionState.remainingSec = dur;
+              }
+            }
+            if (data.settings.levelsEnabled !== undefined) {
+              appData.settings.levelsEnabled = parseBoolSetting(data.settings.levelsEnabled, true);
+            }
+            if (data.settings.neutralPositionsEnabled !== undefined) {
+              appData.settings.neutralPositionsEnabled = parseBoolSetting(data.settings.neutralPositionsEnabled, true);
+            }
+            if (data.settings.variationsEnabled !== undefined) {
+              appData.settings.variationsEnabled = parseBoolSetting(data.settings.variationsEnabled, true);
+            }
+            updated = true;
+          }
+
+          if (updated) {
+            saveLocalData();
+            // Vérifier que les 6 verbes tirés existent toujours dans la liste active
+            const activeIds = new Set(appData.verbs.filter(v => v.active !== false).map(v => v.id));
+            if (sessionState.drawnVerbs.length === 0 || sessionState.drawnVerbs.some(dv => !activeIds.has(dv.id))) {
+              drawSixVerbs(true);
+            }
+          }
+
+          updateSyncBadge('synced');
+          renderAll();
+          if (!silent) showToast('Liste et paramètres synchronisés depuis Google Sheets !', 'success');
+        } else {
+          throw new Error(data && data.message ? data.message : 'Réponse invalide');
+        }
+      } catch (err) {
+        console.warn('Synchronisation GET impossible (mode local actif):', err);
+        updateSyncBadge('local');
+        if (!silent) {
+          showToast('Impossible de joindre Google Sheets. Données locales conservées.', 'warning');
+        }
+      }
+    }
+
+    async function pushToGoogleSheets(silent = false) {
+      saveLocalData();
+      const url = (appData.settings.appsScriptUrl || '').trim();
+      if (!url) {
+        updateSyncBadge('local');
+        return;
+      }
+
+      updateSyncBadge('syncing');
+      const payload = JSON.stringify({
+        verbs: appData.verbs,
+        variations: appData.variations,
+        settings: {
+          stockMode: appData.settings.stockMode,
+          maxUsesPerVerb: appData.settings.maxUsesPerVerb,
+          defaultDurationSec: appData.settings.defaultDurationSec,
+          levelsEnabled: appData.settings.levelsEnabled,
+          neutralPositionsEnabled: appData.settings.neutralPositionsEnabled,
+          variationsEnabled: appData.settings.variationsEnabled
+        }
+      });
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateSyncBadge('synced');
+        if (!silent) showToast('Modifications enregistrées dans Google Sheets !', 'success');
+      } catch (err) {
+        // Fallback no-cors pour contourner les restrictions CORS de redirection 302 Google Apps Script
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payload
+          });
+          updateSyncBadge('synced');
+          if (!silent) showToast('Modifications envoyées vers Google Sheets !', 'success');
+        } catch (err2) {
+          console.warn('Échec envoi Google Sheets:', err2);
+          updateSyncBadge('local');
+          if (!silent) showToast('Sauvegardé en local (Google Sheets inaccessible).', 'warning');
+        }
+      }
+    }
+
+    /**
+     * SON DOUX FIN DE CHRONOMÈTRE (WEB AUDIO API - SANS URL EXTERNE)
+     */
+    function playEndChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.16 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.6);
+        });
+      } catch (e) {
+        // Ignore si l'audio est bloqué
+      }
+    }
+
+    /**
+     * CHRONOMÈTRE PRINCIPAL & BANDEAU COMPACT AUTOMATIQUE
+     */
+    function setTimerDuration(seconds) {
+      const cleanSec = Math.max(15, Math.min(3600, Math.round(Number(seconds) || 180)));
+      pauseTimer();
+      sessionState.durationSec = cleanSec;
+      sessionState.remainingSec = cleanSec;
+      renderAll();
+    }
+
+    function adjustTimerDuration(deltaSec) {
+      const next = Math.max(15, Math.min(3600, sessionState.durationSec + deltaSec));
+      sessionState.durationSec = next;
+      sessionState.remainingSec = Math.max(0, Math.min(next, sessionState.remainingSec + deltaSec));
+      renderAll();
+    }
+
+    function startTimer() {
+      if (sessionState.timerRunning) return;
+      if (sessionState.remainingSec <= 0) {
+        sessionState.remainingSec = sessionState.durationSec;
+      }
+      sessionState.headerForceExpanded = false;
+      sessionState.timerRunning = true;
+      sessionState.timerIntervalId = setInterval(() => {
+        if (sessionState.remainingSec > 0) {
+          sessionState.remainingSec -= 1;
+          updateCompactTimerDisplay();
+          if (sessionState.remainingSec === 0) {
+            pauseTimer();
+            playEndChime();
+            showToast('Temps écoulé ! Découvrez la phrase chorégraphique dansée.', 'success');
+            if (sessionState.dancedPhrase.length > 0) {
+              switchStudentTab('phrase');
+              return;
+            }
+          }
+        } else {
+          pauseTimer();
+        }
+      }, 1000);
+      renderAll();
+    }
+
+    function pauseTimer() {
+      if (sessionState.timerIntervalId) {
+        clearInterval(sessionState.timerIntervalId);
+        sessionState.timerIntervalId = null;
+      }
+      sessionState.timerRunning = false;
+      sessionState.headerForceExpanded = false;
+      renderAll();
+    }
+
+    function toggleTimer() {
+      if (sessionState.timerRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      stopCueTimer();
+      stopRehearsalAuto();
+      sessionState.rehearsalActive = false;
+      sessionState.remainingSec = sessionState.durationSec;
+      sessionState.queue = [];
+      sessionState.dancedPhrase = [];
+      sessionState.actionHistory = [];
+      sessionState.verbUsageCounts = {};
+      sessionState.selectedVerbId = null;
+      sessionState.selectedVariation = 'Normal';
+      sessionState.selectedLevelId = null;
+      renderAll();
+      showToast('Chronomètre et espace meneur réinitialisés.', 'info');
+    }
+
+    function isHeaderCompact() {
+      return sessionState.space === 'student' && sessionState.timerRunning && !sessionState.headerForceExpanded;
+    }
+
+    function toggleHeaderCompactOverride() {
+      sessionState.headerForceExpanded = !sessionState.headerForceExpanded;
+      renderHeader();
+    }
+
+    function updateCompactTimerDisplay() {
+      const formatted = formatMMSS(sessionState.remainingSec);
+      const isUrgent = sessionState.remainingSec <= 15 && sessionState.remainingSec > 0;
+
+      const compactTimerText = document.getElementById('header-compact-timer-text');
+      const compactBadge = document.getElementById('header-compact-timer-badge');
+      if (compactTimerText) {
+        compactTimerText.textContent = formatted;
+      }
+      if (compactBadge) {
+        compactBadge.className = isUrgent
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-950/95 border border-rose-500 text-rose-300 text-sm sm:text-base font-black tabular-nums animate-pulse'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-sm sm:text-base font-black tabular-nums';
+      }
+
+      const fullTimerText = document.getElementById('header-full-timer-text');
+      if (fullTimerText) {
+        fullTimerText.textContent = formatted;
+      }
+    }
+
+    /**
+     * REPÈRE TEMPOREL 8-10 SEC POUR LE MENEUR
+     */
+    function startCueTimer() {
+      stopCueTimer();
+      sessionState.cueElapsedSec = 0;
+      sessionState.cueIntervalId = setInterval(() => {
+        if (sessionState.queue.length === 0) {
+          stopCueTimer();
+          return;
+        }
+        sessionState.cueElapsedSec += 1;
+        updateCueTimerDisplay();
+      }, 1000);
+    }
+
+    function stopCueTimer() {
+      if (sessionState.cueIntervalId) {
+        clearInterval(sessionState.cueIntervalId);
+        sessionState.cueIntervalId = null;
+      }
+      sessionState.cueElapsedSec = 0;
+    }
+
+    function updateCueTimerDisplay() {
+      const secEl = document.getElementById('meneur-cue-seconds');
+      const statusEl = document.getElementById('meneur-cue-status');
+      const barEl = document.getElementById('meneur-cue-bar');
+      const sec = sessionState.cueElapsedSec;
+
+      if (secEl) secEl.textContent = `${sec}s`;
+      if (statusEl) {
+        if (sec >= 8 && sec <= 10) {
+          statusEl.className = 'text-xs font-extrabold text-emerald-700';
+          statusEl.textContent = '✅ Zone idéale (8–10 sec) : prêt à valider !';
+        } else if (sec > 10) {
+          statusEl.className = 'text-xs font-extrabold text-amber-700';
+          statusEl.textContent = '⏱️ +10 sec : passez à la consigne suivante !';
+        } else {
+          statusEl.className = 'text-xs font-extrabold text-indigo-700';
+          statusEl.textContent = 'En cours (objectif : 8 à 10 sec)';
+        }
+      }
+      if (barEl) {
+        barEl.style.width = `${Math.min(100, (sec / 10) * 100)}%`;
+        barEl.className = `h-full rounded-full transition-all duration-300 ${
+          sec >= 8 && sec <= 10 ? 'bg-emerald-500' : sec > 10 ? 'bg-amber-500' : 'bg-indigo-500'
+        }`;
+      }
+    }
+
+    /**
+     * GESTION DU TIRAGE DES 6 VERBES & DES 4 MODES DE STOCK
+     */
+    function drawSixVerbs(silent = false) {
+      const pool = appData.verbs.filter(v => v.active !== false);
+      const source = pool.length > 0 ? pool : DEFAULT_VERBS;
+      const copy = [...source];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      sessionState.drawnVerbs = copy.slice(0, Math.min(6, copy.length));
+      sessionState.verbUsageCounts = {};
+      sessionState.selectedVerbId = null;
+      sessionState.selectedVariation = 'Normal';
+      sessionState.selectedLevelId = null;
+
+      if (!silent) {
+        showToast('Nouveau tirage de 6 verbes effectué !', 'info');
+      }
+    }
+
+    function handleDrawSixVerbsAction() {
+      drawSixVerbs(false);
+      renderAll();
+    }
+
+    function setStockMode(modeId) {
+      if (!STOCK_MODES.some(m => m.id === modeId)) return;
+      appData.settings.stockMode = modeId;
+      sessionState.verbUsageCounts = {};
+      saveLocalData();
+      renderAll();
+      renderStockSettingsModalBody();
+    }
+
+    function adjustMaxUsesPerVerb(delta) {
+      const next = Math.max(1, Math.min(20, (Number(appData.settings.maxUsesPerVerb) || 2) + delta));
+      appData.settings.maxUsesPerVerb = next;
+      saveLocalData();
+      renderAll();
+      renderStockSettingsModalBody();
+    }
+
+    function toggleActivityOption(optionKey) {
+      appData.settings[optionKey] = !appData.settings[optionKey];
+      if (optionKey === 'variationsEnabled' && !appData.settings.variationsEnabled) {
+        sessionState.selectedVariation = 'Normal';
+      }
+      saveLocalData();
+      renderAll();
+      renderStockSettingsModalBody();
+    }
+
+    function isVerbExhausted(verbId) {
+      const mode = appData.settings.stockMode;
+      const used = sessionState.verbUsageCounts[verbId] || 0;
+      if (mode === 'cycle') return used >= 1;
+      if (mode === 'limited') return used >= (Number(appData.settings.maxUsesPerVerb) || 2);
+      return false;
+    }
+
+    function getVerbRemainingUses(verbId) {
+      const mode = appData.settings.stockMode;
+      const used = sessionState.verbUsageCounts[verbId] || 0;
+      if (mode === 'cycle') return Math.max(0, 1 - used);
+      if (mode === 'limited') return Math.max(0, (Number(appData.settings.maxUsesPerVerb) || 2) - used);
+      return Infinity;
+    }
+
+    function consumeVerbInStock(verbId) {
+      const mode = appData.settings.stockMode;
+      sessionState.verbUsageCounts[verbId] = (sessionState.verbUsageCounts[verbId] || 0) + 1;
+
+      if (mode === 'random_each') {
+        drawSixVerbs(true);
+      } else if (mode === 'cycle') {
+        const allDone = sessionState.drawnVerbs.every(v => (sessionState.verbUsageCounts[v.id] || 0) >= 1);
+        if (allDone) {
+          sessionState.verbUsageCounts = {};
+          showToast('Cycle de 6 terminé : tous les verbes sont de nouveau disponibles !', 'success');
+        }
+      }
+    }
+
+    /**
+     * INTERACTIONS DU CHORÉGRAPHE & DU MENEUR
+     */
+    function selectChoreographerVerb(verbId) {
+      if (isVerbExhausted(verbId)) return;
+      sessionState.selectedVerbId = sessionState.selectedVerbId === verbId ? null : verbId;
+
+      if (sessionState.selectedVerbId && !appData.settings.levelsEnabled && !appData.settings.variationsEnabled) {
+        const verbObj = sessionState.drawnVerbs.find(v => v.id === sessionState.selectedVerbId);
+        if (verbObj) {
+          sendChoreographerAction(verbObj, 'Normal', null);
+          return;
+        }
+      }
+      renderMain();
+    }
+
+    function selectChoreographerVariation(variationText) {
+      sessionState.selectedVariation = variationText || 'Normal';
+      if (!appData.settings.levelsEnabled && sessionState.selectedVerbId) {
+        const verbObj = sessionState.drawnVerbs.find(v => v.id === sessionState.selectedVerbId);
+        if (verbObj) {
+          sendChoreographerAction(verbObj, sessionState.selectedVariation, null);
+          return;
+        }
+      }
+      renderMain();
+    }
+
+    function selectChoreographerLevel(levelId) {
+      const levelObj = SPACE_LEVELS.find(l => l.id === levelId);
+      if (!levelObj) return;
+
+      if (!sessionState.selectedVerbId) {
+        sessionState.selectedLevelId = sessionState.selectedLevelId === levelId ? null : levelId;
+        showToast('Choisissez d’abord un verbe d’action en étape 1.', 'warning');
+        renderMain();
+        return;
+      }
+
+      const verbObj = sessionState.drawnVerbs.find(v => v.id === sessionState.selectedVerbId);
+      if (!verbObj) return;
+
+      const variationText = appData.settings.variationsEnabled
+        ? (sessionState.selectedVariation || 'Normal')
+        : 'Normal';
+      sendChoreographerAction(verbObj, variationText, levelObj);
+    }
+
+    function sendWithoutLevelWhenLevelsOff() {
+      if (!sessionState.selectedVerbId) return;
+      const verbObj = sessionState.drawnVerbs.find(v => v.id === sessionState.selectedVerbId);
+      if (!verbObj) return;
+      const variationText = appData.settings.variationsEnabled
+        ? (sessionState.selectedVariation || 'Normal')
+        : 'Normal';
+      sendChoreographerAction(verbObj, variationText, null);
+    }
+
+    function pushActionSnapshot() {
+      sessionState.actionHistory.push({
+        queue: JSON.parse(JSON.stringify(sessionState.queue)),
+        drawnVerbs: JSON.parse(JSON.stringify(sessionState.drawnVerbs)),
+        verbUsageCounts: { ...sessionState.verbUsageCounts }
+      });
+      if (sessionState.actionHistory.length > 25) {
+        sessionState.actionHistory.shift();
+      }
+    }
+
+    function sendChoreographerAction(verbObj, variationText, levelObj) {
+      pushActionSnapshot();
+
+      const cue = {
+        id: uid('cue'),
+        type: 'action',
+        verbId: verbObj.id,
+        verbText: verbObj.text,
+        variation: variationText || 'Normal',
+        levelId: levelObj ? levelObj.id : null,
+        levelLabel: levelObj ? levelObj.label : null,
+        levelIcon: levelObj ? levelObj.icon : ''
+      };
+
+      sessionState.queue.push(cue);
+      if (sessionState.queue.length === 1) {
+        startCueTimer();
+      }
+
+      consumeVerbInStock(verbObj.id);
+      sessionState.selectedVerbId = null;
+      sessionState.selectedVariation = 'Normal';
+      sessionState.selectedLevelId = null;
+      renderAll();
+    }
+
+    function sendNeutralPosition(posId) {
+      const pos = NEUTRAL_POSITIONS.find(p => p.id === posId);
+      if (!pos) return;
+
+      pushActionSnapshot();
+
+      const cue = {
+        id: uid('cue'),
+        type: 'neutral',
+        verbId: null,
+        verbText: pos.label,
+        variation: 'Normal',
+        levelId: null,
+        levelLabel: null,
+        levelIcon: pos.icon
+      };
+
+      sessionState.queue.push(cue);
+      if (sessionState.queue.length === 1) {
+        startCueTimer();
+      }
+
+      sessionState.selectedVerbId = null;
+      sessionState.selectedVariation = 'Normal';
+      sessionState.selectedLevelId = null;
+      renderAll();
+    }
+
+    function undoLastChoreographerSend() {
+      if (sessionState.actionHistory.length === 0) return;
+      const prev = sessionState.actionHistory.pop();
+      sessionState.queue = prev.queue;
+      sessionState.drawnVerbs = prev.drawnVerbs;
+      sessionState.verbUsageCounts = prev.verbUsageCounts;
+
+      if (sessionState.queue.length === 0) {
+        stopCueTimer();
+      }
+      showToast('Dernier envoi annulé.', 'info');
+      renderAll();
+    }
+
+    function removeQueuedCue(cueId) {
+      const idx = sessionState.queue.findIndex(c => c.id === cueId);
+      if (idx === -1) return;
+      sessionState.queue.splice(idx, 1);
+
+      if (sessionState.queue.length === 0) {
+        stopCueTimer();
+      } else if (idx === 0) {
+        startCueTimer();
+      }
+      renderAll();
+    }
+
+    function validateCurrentMeneurCue() {
+      if (sessionState.queue.length === 0) return;
+      const doneCue = sessionState.queue.shift();
+      doneCue.dancedDurationSec = Math.max(1, sessionState.cueElapsedSec || 8);
+      sessionState.dancedPhrase.push(doneCue);
+
+      if (sessionState.queue.length > 0) {
+        startCueTimer();
+      } else {
+        stopCueTimer();
+      }
+      renderAll();
+    }
+
+    /**
+     * RÉPÉTITION PAS À PAS & BILAN DE LA PHRASE
+     */
+    function stopRehearsalAuto() {
+      if (sessionState.rehearsalIntervalId) {
+        clearInterval(sessionState.rehearsalIntervalId);
+        sessionState.rehearsalIntervalId = null;
+      }
+      sessionState.rehearsalAutoPlaying = false;
+    }
+
+    function toggleRehearsalMode() {
+      sessionState.rehearsalActive = !sessionState.rehearsalActive;
+      sessionState.rehearsalIndex = 0;
+      if (!sessionState.rehearsalActive) {
+        stopRehearsalAuto();
+      }
+      renderMain();
+    }
+
+    function setRehearsalStep(idx) {
+      const len = sessionState.dancedPhrase.length;
+      if (len === 0) return;
+      sessionState.rehearsalIndex = ((idx % len) + len) % len;
+      renderMain();
+    }
+
+    function toggleRehearsalAuto() {
+      if (sessionState.rehearsalAutoPlaying) {
+        stopRehearsalAuto();
+        renderMain();
+        return;
+      }
+      if (sessionState.dancedPhrase.length === 0) return;
+      sessionState.rehearsalActive = true;
+      sessionState.rehearsalAutoPlaying = true;
+      sessionState.rehearsalIntervalId = setInterval(() => {
+        if (!sessionState.rehearsalActive || sessionState.dancedPhrase.length === 0) {
+          stopRehearsalAuto();
+          renderMain();
+          return;
+        }
+        sessionState.rehearsalIndex = (sessionState.rehearsalIndex + 1) % sessionState.dancedPhrase.length;
+        renderMain();
+      }, 8000);
+      renderMain();
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Impossible de copier automatiquement.', 'error');
+      }
+    }
+
+    function copyPhraseToClipboard() {
+      if (sessionState.dancedPhrase.length === 0) return;
+      const lines = sessionState.dancedPhrase.map((item, idx) => {
+        const varPart = item.variation && item.variation.toLowerCase() !== 'normal' ? ` (${item.variation})` : '';
+        const lvlPart = item.type === 'neutral'
+          ? ' [Position neutre]'
+          : item.levelLabel
+            ? ` — Niveau ${item.levelLabel}`
+            : '';
+        return `${idx + 1}. ${item.verbText}${varPart}${lvlPart}`;
+      });
+      const summary = `Phrase Chorégraphique EPS (${sessionState.dancedPhrase.length} mouvements) :\n` + lines.join('\n');
+      copyTextToClipboard(summary, 'Phrase chorégraphique copiée dans le presse-papiers !');
+    }
+
+    function copyAppsScriptCode() {
+      copyTextToClipboard(GOOGLE_APPS_SCRIPT_CODE, 'Code Google Apps Script copié !');
+    }
+
+    function startNewRoundWithRoleRotation() {
+      pauseTimer();
+      stopCueTimer();
+      stopRehearsalAuto();
+      sessionState.rehearsalActive = false;
+      sessionState.remainingSec = sessionState.durationSec;
+      sessionState.queue = [];
+      sessionState.dancedPhrase = [];
+      sessionState.actionHistory = [];
+      drawSixVerbs(true);
+      switchStudentTab('atelier');
+      showToast('Nouveau tour prêt : faites tourner les rôles dans le trinôme !', 'success');
+    }
+
+    /**
+     * NAVIGATION & MODALES
+     */
+    function switchSpace(space) {
+      if (space === 'teacher' && !sessionState.teacherUnlocked) {
+        openTeacherAuthModal();
+        return;
+      }
+      sessionState.space = space;
+      renderAll();
+    }
+
+    function toggleHeaderSpace() {
+      if (sessionState.space === 'teacher') {
+        switchSpace('student');
+      } else {
+        switchSpace('teacher');
+      }
+    }
+
+    function switchStudentTab(tab) {
+      sessionState.space = 'student';
+      sessionState.studentTab = tab;
+      if (tab !== 'phrase') {
+        stopRehearsalAuto();
+      }
+      renderAll();
+    }
+
+    function switchTeacherTab(tab) {
+      sessionState.teacherTab = tab;
+      renderAll();
+    }
+
+    function openTeacherAuthModal() {
+      const modal = document.getElementById('teacher-auth-modal');
+      const input = document.getElementById('teacher-auth-password');
+      const err = document.getElementById('teacher-auth-error');
+      if (err) err.classList.add('hidden');
+      if (input) {
+        input.value = '';
+        input.type = 'password';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input && input.focus(), 50);
+    }
+
+    function closeTeacherAuthModal() {
+      const modal = document.getElementById('teacher-auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('teacher-auth-password');
+      if (input) {
+        input.type = input.type === 'password' ? 'text' : 'password';
+      }
+    }
+
+    function handleTeacherLogin(event) {
+      event.preventDefault();
+      const input = document.getElementById('teacher-auth-password');
+      const err = document.getElementById('teacher-auth-error');
+      const expected = appData.settings.password || DEFAULT_TEACHER_PASSWORD;
+      if (input && input.value.trim() === expected) {
+        sessionState.teacherUnlocked = true;
+        closeTeacherAuthModal();
+        switchSpace('teacher');
+        showToast('Espace Prof déverrouillé.', 'success');
+      } else if (err) {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function openRulesModal() {
+      const modal = document.getElementById('rules-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRulesModal() {
+      const modal = document.getElementById('rules-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openStockSettingsModal() {
+      renderStockSettingsModalBody();
+      const modal = document.getElementById('stock-settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStockSettingsModal() {
+      const modal = document.getElementById('stock-settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderStockSettingsModalBody() {
+      const body = document.getElementById('stock-settings-modal-body');
+      if (!body) return;
+      const currentMode = appData.settings.stockMode;
+      const limitN = Math.max(1, Number(appData.settings.maxUsesPerVerb) || 2);
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <h4 class="text-sm font-black uppercase tracking-wider text-slate-500">1. Gestion du stock des 6 verbes tirés au sort</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${STOCK_MODES.map(m => {
+              const active = m.id === currentMode;
+              return `
+                <button
+                  type="button"
+                  onclick="setStockMode('${m.id}')"
+                  class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                    active ? 'border-indigo-600 bg-indigo-50/80 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'
+                  }"
+                >
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-black text-sm text-slate-900">${escapeHtml(m.title)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-black ${
+                      active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'
+                    }">${active ? 'Actif' : 'Choisir'}</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(m.description)}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${currentMode === 'limited' ? `
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3">
+              <span class="font-extrabold text-sm text-amber-950">Nombre maximum d’utilisations par verbe (N) :</span>
+              <div class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-amber-300">
+                <button type="button" onclick="adjustMaxUsesPerVerb(-1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black cursor-pointer">−</button>
+                <span class="px-3 font-black text-base tabular-nums">${limitN}×</span>
+                <button type="button" onclick="adjustMaxUsesPerVerb(1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black cursor-pointer">+</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-slate-100">
+          <h4 class="text-sm font-black uppercase tracking-wider text-slate-500">2. Options actives dans l'atelier</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button
+              type="button"
+              onclick="toggleActivityOption('levelsEnabled')"
+              class="p-3.5 rounded-2xl border-2 text-left cursor-pointer ${
+                appData.settings.levelsEnabled ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-slate-50'
+              }"
+            >
+              <div class="font-black text-sm">📐 Niveaux : ${appData.settings.levelsEnabled ? 'ON' : 'OFF'}</div>
+              <div class="text-xs text-slate-600 mt-0.5">Bas / Moyen / Haut</div>
+            </button>
+
+            <button
+              type="button"
+              onclick="toggleActivityOption('neutralPositionsEnabled')"
+              class="p-3.5 rounded-2xl border-2 text-left cursor-pointer ${
+                appData.settings.neutralPositionsEnabled ? 'border-sky-500 bg-sky-50' : 'border-slate-200 bg-slate-50'
+              }"
+            >
+              <div class="font-black text-sm">🧍 Positions : ${appData.settings.neutralPositionsEnabled ? 'ON' : 'OFF'}</div>
+              <div class="text-xs text-slate-600 mt-0.5">Debout / Assis / Allongé</div>
+            </button>
+
+            <button
+              type="button"
+              onclick="toggleActivityOption('variationsEnabled')"
+              class="p-3.5 rounded-2xl border-2 text-left cursor-pointer ${
+                appData.settings.variationsEnabled ? 'border-violet-500 bg-violet-50' : 'border-slate-200 bg-slate-50'
+              }"
+            >
+              <div class="font-black text-sm">🎭 Variations : ${appData.settings.variationsEnabled ? 'ON' : 'OFF'}</div>
+              <div class="text-xs text-slate-600 mt-0.5">Normal par défaut</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button
+            type="button"
+            onclick="closeStockSettingsModal()"
+            class="touch-btn px-6 py-2.5 rounded-xl bg-[#131b2e] text-white font-extrabold text-sm cursor-pointer"
+          >
+            Valider et fermer
+          </button>
+        </div>
+      `;
+    }
+
+    function openBulkImportModal() {
+      const modal = document.getElementById('bulk-import-modal');
+      const ta = document.getElementById('bulk-import-textarea');
+      if (ta) ta.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBulkImportModal() {
+      const modal = document.getElementById('bulk-import-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleBulkImportSubmit(event) {
+      event.preventDefault();
+      const ta = document.getElementById('bulk-import-textarea');
+      if (!ta) return;
+
+      const tokens = ta.value
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      let added = 0;
+      tokens.forEach(tok => {
+        const parts = tok.split(';').map(p => p.trim());
+        const text = parts[0];
+        const category = parts[1] || 'Action';
+        if (text && !appData.verbs.some(v => v.text.toLowerCase() === text.toLowerCase())) {
+          appData.verbs.push({
+            id: uid('v'),
+            text: text,
+            category: category,
+            active: true
+          });
+          added += 1;
+        }
+      });
+
+      closeBulkImportModal();
+      if (added > 0) {
+        pushToGoogleSheets(false);
+        renderMain();
+        showToast(`${added} verbe(s) importé(s) et synchronisé(s) !`, 'success');
+      } else {
+        showToast('Aucun nouveau verbe ajouté (doublons ignorés).', 'warning');
+      }
+    }
+
+    /**
+     * ACTIONS DE L'ESPACE PROF
+     */
+    function handleAddVerb(event) {
+      event.preventDefault();
+      const textInput = document.getElementById('prof-new-verb-text');
+      const catSelect = document.getElementById('prof-new-verb-category');
+      if (!textInput) return;
+
+      const text = textInput.value.trim();
+      const category = catSelect ? catSelect.value : 'Action';
+      if (!text) return;
+
+      if (appData.verbs.some(v => v.text.toLowerCase() === text.toLowerCase())) {
+        showToast('Ce verbe existe déjà dans la liste.', 'warning');
+        return;
+      }
+
+      appData.verbs.unshift({
+        id: uid('v'),
+        text: text,
+        category: category,
+        active: true
+      });
+      textInput.value = '';
+      pushToGoogleSheets(false);
+      renderMain();
+    }
+
+    function toggleVerbActive(verbId) {
+      const v = appData.verbs.find(item => item.id === verbId);
+      if (!v) return;
+      v.active = v.active === false ? true : false;
+      pushToGoogleSheets(true);
+      renderMain();
+    }
+
+    function deleteVerb(verbId) {
+      const v = appData.verbs.find(item => item.id === verbId);
+      if (!v) return;
+      openConfirmModal(
+        'Supprimer ce verbe ?',
+        `Voulez-vous vraiment retirer « ${v.text} » de la liste des verbes d'action ?`,
+        () => {
+          appData.verbs = appData.verbs.filter(item => item.id !== verbId);
+          pushToGoogleSheets(false);
+          renderMain();
+        }
+      );
+    }
+
+    function resetDefaultVerbs() {
+      openConfirmModal(
+        'Restaurer la liste par défaut ?',
+        'La liste sera réinitialisée avec les 24 verbes d’action EPS de base.',
+        () => {
+          appData.verbs = JSON.parse(JSON.stringify(DEFAULT_VERBS));
+          drawSixVerbs(true);
+          pushToGoogleSheets(false);
+          renderAll();
+        }
+      );
+    }
+
+    function handleAddVariation(event) {
+      event.preventDefault();
+      const input = document.getElementById('prof-new-variation-text');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (appData.variations.some(v => v.text.toLowerCase() === text.toLowerCase())) {
+        showToast('Cette variation existe déjà.', 'warning');
+        return;
+      }
+
+      appData.variations.push({
+        id: uid('var'),
+        text: text,
+        active: true
+      });
+      input.value = '';
+      pushToGoogleSheets(false);
+      renderMain();
+    }
+
+    function toggleVariationActive(varId) {
+      const vr = appData.variations.find(item => item.id === varId);
+      if (!vr || vr.text.toLowerCase() === 'normal') return;
+      vr.active = vr.active === false ? true : false;
+      pushToGoogleSheets(true);
+      renderMain();
+    }
+
+    function deleteVariation(varId) {
+      const vr = appData.variations.find(item => item.id === varId);
+      if (!vr || vr.text.toLowerCase() === 'normal') return;
+      openConfirmModal(
+        'Supprimer cette variation ?',
+        `Voulez-vous supprimer la variation « ${vr.text} » ?`,
+        () => {
+          appData.variations = appData.variations.filter(item => item.id !== varId);
+          pushToGoogleSheets(false);
+          renderMain();
+        }
+      );
+    }
+
+    function saveProfSettingsForm(event) {
+      event.preventDefault();
+      const durInput = document.getElementById('prof-setting-duration-min');
+      const pwdInput = document.getElementById('prof-setting-password');
+
+      if (durInput) {
+        const mins = Math.max(1, Math.min(30, Number(durInput.value) || 3));
+        appData.settings.defaultDurationSec = mins * 60;
+        if (!sessionState.timerRunning) {
+          sessionState.durationSec = mins * 60;
+          sessionState.remainingSec = mins * 60;
+        }
+      }
+      if (pwdInput && pwdInput.value.trim()) {
+        appData.settings.password = pwdInput.value.trim();
+      }
+      pushToGoogleSheets(false);
+      renderAll();
+    }
+
+    function saveGoogleSheetsUrl(event) {
+      event.preventDefault();
+      const urlInput = document.getElementById('prof-apps-script-url');
+      if (!urlInput) return;
+      appData.settings.appsScriptUrl = urlInput.value.trim();
+      saveLocalData();
+      triggerManualSync(false);
+    }
+
+    /**
+     * RENDU GLOBAL (EN-TÊTE + CONTENU PRINCIPAL)
+     */
+    function renderAll() {
+      renderHeader();
+      renderMain();
+    }
+
+    function renderHeader() {
+      const compact = isHeaderCompact();
+      const compactBar = document.getElementById('header-compact-bar');
+      const fullContent = document.getElementById('header-full-content');
+      const collapseBtn = document.getElementById('header-collapse-btn');
+      const fullRunningPill = document.getElementById('header-full-running-pill');
+
+      if (compactBar && fullContent) {
+        if (compact) {
+          compactBar.classList.remove('hidden');
+          fullContent.classList.add('hidden');
+          updateCompactTimerDisplay();
+
+          const phraseCount = sessionState.dancedPhrase.length;
+          const compactAtelierBtn = document.getElementById('header-compact-atelier-btn');
+          const compactPhraseBtn = document.getElementById('header-compact-phrase-btn');
+
+          if (compactAtelierBtn) {
+            compactAtelierBtn.className = sessionState.studentTab === 'atelier'
+              ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold cursor-pointer'
+              : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-extrabold cursor-pointer';
+          }
+          if (compactPhraseBtn) {
+            compactPhraseBtn.innerHTML = `<span>✨ Phrase (${phraseCount})</span>`;
+            compactPhraseBtn.className = sessionState.studentTab === 'phrase'
+              ? 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm cursor-pointer'
+              : 'inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm cursor-pointer';
+          }
+          return;
+        } else {
+          compactBar.classList.add('hidden');
+          fullContent.classList.remove('hidden');
+        }
+      }
+
+      if (collapseBtn) {
+        if (sessionState.timerRunning && sessionState.space === 'student') {
+          collapseBtn.classList.remove('hidden');
+          collapseBtn.classList.add('inline-flex');
+        } else {
+          collapseBtn.classList.add('hidden');
+          collapseBtn.classList.remove('inline-flex');
+        }
+      }
+
+      if (fullRunningPill) {
+        if (sessionState.timerRunning && sessionState.space === 'student') {
+          fullRunningPill.classList.remove('hidden');
+          fullRunningPill.classList.add('inline-flex');
+          updateCompactTimerDisplay();
+        } else {
+          fullRunningPill.classList.add('hidden');
+          fullRunningPill.classList.remove('inline-flex');
+        }
+      }
+
+      // 1. Bouton Espace Prof / Retour Atelier Élèves
+      const spaceBtn = document.getElementById('header-space-btn');
+      if (spaceBtn) {
+        if (sessionState.space === 'teacher') {
+          spaceBtn.className = 'touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-md cursor-pointer';
+          spaceBtn.innerHTML = '<span>⬅️ Retour Atelier Élèves</span>';
+        } else {
+          spaceBtn.className = 'touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-950/50 cursor-pointer';
+          spaceBtn.innerHTML = `
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Espace Prof</span>
+          `;
+        }
+      }
+
+      // 2. Onglets de navigation (Ligne 2)
+      const tabsContainer = document.getElementById('header-tabs-container');
+      const modeDesc = document.getElementById('header-mode-description');
+      if (tabsContainer) {
+        if (sessionState.space === 'teacher') {
+          const profTabs = [
+            { id: 'verbs', label: `📝 Verbes d'action (${appData.verbs.length})` },
+            { id: 'variations', label: `🎭 Variations (${appData.variations.length})` },
+            { id: 'settings', label: '⚙️ Paramètres & Stock' },
+            { id: 'sync', label: '☁️ Google Sheets & Script' }
+          ];
+          tabsContainer.innerHTML = profTabs.map(t => `
+            <button
+              type="button"
+              onclick="switchTeacherTab('${t.id}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                sessionState.teacherTab === t.id
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+              }"
+            >
+              ${escapeHtml(t.label)}
+            </button>
+          `).join('');
+          if (modeDesc) {
+            modeDesc.textContent = 'Mode Enseignant : Gestion du répertoire de verbes, variations et règles de tirage';
+          }
+        } else {
+          const phraseCount = sessionState.dancedPhrase.length;
+          const studentTabs = [
+            { id: 'atelier', label: '🎭 Atelier Trinôme' },
+            { id: 'phrase', label: `✨ La Phrase Dansée (${phraseCount})` }
+          ];
+          tabsContainer.innerHTML = studentTabs.map(t => `
+            <button
+              type="button"
+              onclick="switchStudentTab('${t.id}')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                sessionState.studentTab === t.id
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+              }"
+            >
+              ${escapeHtml(t.label)}
+            </button>
+          `).join('');
+          if (modeDesc) {
+            modeDesc.textContent = 'Mode actuel : Création et transmission en trinôme (Chorégraphe • Meneur • Danseur)';
+          }
+        }
+      }
+
+      // 3. Barre STOCK interactive (Ligne 3)
+      const stockModesContainer = document.getElementById('header-stock-modes');
+      if (stockModesContainer) {
+        const currentMode = appData.settings.stockMode;
+        const limitN = Math.max(1, Number(appData.settings.maxUsesPerVerb) || 2);
+
+        stockModesContainer.innerHTML = STOCK_MODES.map(m => {
+          const active = m.id === currentMode;
+          return `
+            <button
+              type="button"
+              onclick="setStockMode('${m.id}')"
+              class="touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                active
+                  ? 'bg-amber-500 border-amber-400 text-slate-950 shadow-sm'
+                  : 'bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-300'
+              }"
+            >
+              ${escapeHtml(m.shortLabel)}
+            </button>
+          `;
+        }).join('') + (currentMode === 'limited' ? `
+          <div class="inline-flex items-center gap-1 ml-1 px-2 py-1 rounded-xl bg-amber-950/90 border border-amber-500/50 text-amber-200 text-xs font-black">
+            <button type="button" onclick="adjustMaxUsesPerVerb(-1)" class="w-6 h-6 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 cursor-pointer">−</button>
+            <span class="px-1.5 tabular-nums">${limitN}×</span>
+            <button type="button" onclick="adjustMaxUsesPerVerb(1)" class="w-6 h-6 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 cursor-pointer">+</button>
+          </div>
+        ` : '');
+      }
+
+      // 4. Ligne 4 : Boutons ON/OFF colorés sous Stock (Niveaux d'espace, Positions neutres, Variations)
+      const optionsBar = document.getElementById('header-options-toggle-bar');
+      const hintEl = document.getElementById('header-variation-hint');
+      if (optionsBar) {
+        const toggles = [
+          {
+            key: 'levelsEnabled',
+            icon: '📐',
+            label: 'NIVEAUX',
+            active: appData.settings.levelsEnabled,
+            onBox: 'bg-emerald-950/90 border-emerald-500/70 text-emerald-200 hover:bg-emerald-900/80',
+            onPill: 'bg-emerald-500 text-slate-950'
+          },
+          {
+            key: 'neutralPositionsEnabled',
+            icon: '🧍',
+            label: 'POSITIONS NEUTRES',
+            active: appData.settings.neutralPositionsEnabled,
+            onBox: 'bg-sky-950/90 border-sky-500/70 text-sky-200 hover:bg-sky-900/80',
+            onPill: 'bg-sky-400 text-slate-950'
+          },
+          {
+            key: 'variationsEnabled',
+            icon: '🎭',
+            label: 'VARIATIONS',
+            active: appData.settings.variationsEnabled,
+            onBox: 'bg-violet-950/90 border-violet-500/70 text-violet-200 hover:bg-violet-900/80',
+            onPill: 'bg-violet-400 text-slate-950'
+          }
+        ];
+        optionsBar.innerHTML = toggles.map(t => `
+          <button
+            type="button"
+            onclick="toggleActivityOption('${t.key}')"
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-xl border text-xs font-extrabold transition-all cursor-pointer ${
+              t.active
+                ? t.onBox
+                : 'bg-rose-950/40 border-rose-500/40 text-slate-300 hover:bg-rose-950/60'
+            }"
+          >
+            <span>${t.icon} ${t.label} :</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide ${
+              t.active ? t.onPill : 'bg-rose-600 text-white'
+            }">${t.active ? 'ON' : 'OFF'}</span>
+          </button>
+        `).join('');
+      }
+      if (hintEl) {
+        hintEl.textContent = 'Parcours Chorégraphe : 1. Action → 2. Variation (Normal par défaut) → 3. Niveau';
+      }
+    }
+
+    function renderMain() {
+      const container = document.getElementById('app-main');
+      if (!container) return;
+
+      if (sessionState.space === 'teacher') {
+        renderTeacherSpace(container);
+      } else if (sessionState.studentTab === 'phrase') {
+        renderPhraseTab(container);
+      } else {
+        renderAtelierTab(container);
+      }
+    }
+
+    /**
+     * VUE 1 : ATELIER TRINÔME (CHRONO + ESPACE CHORÉGRAPHE + ESPACE MENEUR)
+     */
+    function renderAtelierTab(container) {
+      const isFinished = sessionState.remainingSec === 0;
+      const isUrgent = sessionState.remainingSec > 0 && sessionState.remainingSec <= 15;
+      const pct = sessionState.durationSec > 0
+        ? Math.max(0, Math.min(100, (sessionState.remainingSec / sessionState.durationSec) * 100))
+        : 0;
+
+      const currentModeObj = STOCK_MODES.find(m => m.id === appData.settings.stockMode) || STOCK_MODES[0];
+      const selectedVerb = sessionState.drawnVerbs.find(v => v.id === sessionState.selectedVerbId) || null;
+      const activeVariations = appData.variations.filter(v => v.active !== false);
+      const reversedQueue = [...sessionState.queue].reverse();
+
+      container.innerHTML = `
+        <div class="space-y-5">
+
+          ${!sessionState.timerRunning ? `
+            <!-- ===============================================================
+                 BANDEAU CHRONOMÈTRE EN HAUT (MASQUÉ DÈS LE LANCEMENT DU CHRONO)
+                 =============================================================== -->
+            <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Gauche : Réglage durée -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">⏱️ Temps imparti par l'enseignant</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${[60, 120, 180, 240, 300].map(sec => `
+                      <button
+                        type="button"
+                        onclick="setTimerDuration(${sec})"
+                        class="touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ${
+                          sessionState.durationSec === sec
+                            ? 'bg-[#131b2e] text-white border-[#131b2e]'
+                            : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                        }"
+                      >
+                        ${sec / 60} min
+                      </button>
+                    `).join('')}
+                    <div class="inline-flex items-center gap-1 ml-1 bg-slate-50 border border-slate-200 rounded-xl p-1">
+                      <button type="button" onclick="adjustTimerDuration(-15)" class="px-2 py-1 rounded-lg hover:bg-slate-200 text-xs font-black text-slate-700 cursor-pointer">-15s</button>
+                      <button type="button" onclick="adjustTimerDuration(15)" class="px-2 py-1 rounded-lg hover:bg-slate-200 text-xs font-black text-slate-700 cursor-pointer">+15s</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Centre : Grand affichage du temps restant -->
+                <div class="flex items-center justify-center">
+                  <div class="px-6 py-2.5 rounded-2xl border-2 text-center min-w-[180px] ${
+                    isFinished
+                      ? 'bg-rose-50 border-rose-300 text-rose-700'
+                      : isUrgent
+                        ? 'bg-amber-50 border-amber-400 text-amber-700 animate-pulse'
+                        : 'bg-slate-50 border-slate-200 text-slate-900'
+                  }">
+                    <div class="text-3xl sm:text-4xl font-black tracking-tight tabular-nums">
+                      ${formatMMSS(sessionState.remainingSec)}
+                    </div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">
+                      ${isFinished ? 'Temps écoulé' : 'Prêt à lancer'}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Droite : Boutons Lancer / Réinitialiser / Voir la Phrase -->
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onclick="toggleTimer()"
+                    class="touch-btn inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm cursor-pointer"
+                  >
+                    <span>▶️ Lancer le chrono</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="resetTimer()"
+                    title="Réinitialiser le chronomètre"
+                    class="touch-btn inline-flex items-center gap-1.5 px-3.5 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm cursor-pointer"
+                  >
+                    <span>🔄 Reset</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="switchStudentTab('phrase')"
+                    class="touch-btn inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-extrabold text-xs sm:text-sm cursor-pointer"
+                  >
+                    <span>✨ Phrase (${sessionState.dancedPhrase.length})</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Barre de progression -->
+              <div class="mt-3.5 h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  class="h-full transition-all duration-500 rounded-full ${
+                    isFinished ? 'bg-rose-500' : isUrgent ? 'bg-amber-500' : 'bg-emerald-500'
+                  }"
+                  style="width: ${pct}%"
+                ></div>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- ===============================================================
+               ZONE DE TRAVAIL EN 2 COLONNES : CHORÉGRAPHE (GAUCHE) | MENEUR (DROITE)
+               =============================================================== -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- =============================================================
+                 COLONNE GAUCHE : ESPACE CHORÉGRAPHE
+                 ============================================================= -->
+            <section class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+              <!-- En-tête Espace Chorégraphe -->
+              <div class="bg-indigo-950 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">Rôle 1 &bull; Composition</span>
+                  <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                    <span>🎨 Espace Chorégraphe</span>
+                  </h2>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="openStockSettingsModal()"
+                    class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 cursor-pointer"
+                  >
+                    ⚙️ ${escapeHtml(currentModeObj.shortLabel)}
+                  </button>
+                  <button
+                    type="button"
+                    onclick="undoLastChoreographerSend()"
+                    ${sessionState.actionHistory.length === 0 ? 'disabled' : ''}
+                    title="Annuler le dernier envoi"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                      sessionState.actionHistory.length > 0
+                        ? 'bg-rose-500/90 hover:bg-rose-500 text-white'
+                        : 'bg-white/5 text-slate-500 cursor-not-allowed'
+                    }"
+                  >
+                    ↩️ Annuler
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5 space-y-5">
+
+                <!-- ÉTAPE 1 : LES 6 VERBES D'ACTION EN STOCK -->
+                <div>
+                  <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                      <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[11px]">1</span>
+                      Choisir un verbe d'action (Stock de 6)
+                    </span>
+                    <button
+                      type="button"
+                      onclick="handleDrawSixVerbsAction()"
+                      class="text-xs font-extrabold text-emerald-700 hover:text-emerald-800 underline cursor-pointer"
+                    >
+                      🎲 Nouveau tirage
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    ${sessionState.drawnVerbs.map(v => {
+                      const isSelected = sessionState.selectedVerbId === v.id;
+                      const exhausted = isVerbExhausted(v.id);
+                      const rem = getVerbRemainingUses(v.id);
+                      return `
+                        <button
+                          type="button"
+                          onclick="selectChoreographerVerb('${v.id}')"
+                          ${exhausted ? 'disabled' : ''}
+                          class="touch-btn relative p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                            exhausted
+                              ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed'
+                              : isSelected
+                                ? 'bg-indigo-600 border-indigo-700 text-white shadow-md ring-2 ring-indigo-200'
+                                : 'bg-slate-50 hover:bg-indigo-50/60 border-slate-200 hover:border-indigo-300 text-slate-900'
+                          }"
+                        >
+                          <div class="font-black text-sm sm:text-base leading-tight">${escapeHtml(v.text)}</div>
+                          ${v.category ? `
+                            <div class="text-[11px] font-semibold mt-1 ${isSelected ? 'text-indigo-200' : 'text-slate-500'}">
+                              ${escapeHtml(v.category)}
+                            </div>
+                          ` : ''}
+                          ${Number.isFinite(rem) ? `
+                            <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                              exhausted
+                                ? 'bg-slate-200 text-slate-500'
+                                : isSelected
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-amber-100 text-amber-800'
+                            }">
+                              ${exhausted ? 'Épuisé' : `${rem}×`}
+                            </span>
+                          ` : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- ÉTAPE 2 : VARIATIONS (SI ACTIVÉES, AVEC "NORMAL" PRÉ-SÉLECTIONNÉ PAR DÉFAUT) -->
+                ${appData.settings.variationsEnabled ? `
+                  <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2.5">
+                      <span class="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[11px]">2</span>
+                        Variation du mouvement
+                      </span>
+                      <span class="text-[11px] font-bold text-slate-400">Normal par défaut</span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                      ${activeVariations.map(vr => {
+                        const isSelected = (sessionState.selectedVariation || 'Normal').toLowerCase() === vr.text.toLowerCase();
+                        return `
+                          <button
+                            type="button"
+                            onclick="selectChoreographerVariation('${escapeHtml(vr.text)}')"
+                            class="touch-btn px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                              isSelected
+                                ? 'bg-violet-600 border-violet-700 text-white shadow-sm ring-2 ring-violet-200'
+                                : 'bg-white hover:bg-violet-50 border-slate-200 text-slate-700'
+                            }"
+                          >
+                            ${isSelected ? '✓ ' : ''}${escapeHtml(vr.text)}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- ÉTAPE 3 : NIVEAUX D'ESPACE CORPOREL (VALIDATION IMMÉDIATE AU CLIC) -->
+                ${appData.settings.levelsEnabled ? `
+                  <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2.5">
+                      <span class="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[11px]">
+                          ${appData.settings.variationsEnabled ? '3' : '2'}
+                        </span>
+                        Niveau d'espace (valide &amp; envoie l'action)
+                      </span>
+                      ${selectedVerb ? `
+                        <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                          Action : ${escapeHtml(selectedVerb.text)}
+                        </span>
+                      ` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      ${SPACE_LEVELS.map(lvl => {
+                        const isPreselected = sessionState.selectedLevelId === lvl.id;
+                        return `
+                          <button
+                            type="button"
+                            onclick="selectChoreographerLevel('${lvl.id}')"
+                            class="touch-btn p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                              isPreselected ? lvl.bgActive : lvl.bgSoft
+                            }"
+                          >
+                            <div class="flex items-center justify-between">
+                              <span class="font-black text-base">${lvl.icon} ${lvl.label}</span>
+                              ${selectedVerb ? `<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-white/80 text-slate-800">Envoyer ➔</span>` : ''}
+                            </div>
+                            <p class="text-[11px] font-semibold opacity-85 mt-1 leading-snug">${lvl.subtitle}</p>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                ` : `
+                  ${selectedVerb ? `
+                    <div class="pt-3">
+                      <button
+                        type="button"
+                        onclick="sendWithoutLevelWhenLevelsOff()"
+                        class="touch-btn w-full py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow-md cursor-pointer"
+                      >
+                        ➔ Envoyer « ${escapeHtml(selectedVerb.text)} » au Meneur
+                      </button>
+                    </div>
+                  ` : ''}
+                `}
+
+                <!-- POSITIONS NEUTRES EN 1 TOUCHE -->
+                ${appData.settings.neutralPositionsEnabled ? `
+                  <div class="pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2.5">
+                      <span class="text-xs font-black uppercase tracking-wider text-slate-600">
+                        🧍 Position neutre (envoi immédiat en 1 touche)
+                      </span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                      ${NEUTRAL_POSITIONS.map(pos => `
+                        <button
+                          type="button"
+                          onclick="sendNeutralPosition('${pos.id}')"
+                          class="touch-btn p-3 rounded-2xl border-2 border-sky-200 bg-sky-50/80 hover:bg-sky-100 text-sky-950 text-center transition-all cursor-pointer"
+                        >
+                          <div class="text-xl mb-0.5">${pos.icon}</div>
+                          <div class="font-black text-xs sm:text-sm">${pos.label}</div>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+              </div>
+            </section>
+
+            <!-- =============================================================
+                 COLONNE DROITE : ESPACE MENEUR (DE DROITE À GAUCHE)
+                 ============================================================= -->
+            <section class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <!-- En-tête Espace Meneur -->
+              <div class="bg-amber-600 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100">Rôle 2 &bull; Annonce orale au Danseur</span>
+                  <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                    <span>🗣️ Espace Meneur</span>
+                  </h2>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-amber-950/30 border border-white/25 text-xs font-extrabold">
+                  ⬅️ Lecture de droite à gauche
+                </span>
+              </div>
+
+              <div class="p-4 sm:p-5 space-y-5 flex-1 flex flex-col justify-between">
+                ${sessionState.queue.length === 0 ? `
+                  <!-- État vide en attente du chorégraphe -->
+                  <div class="my-auto py-12 px-4 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70">
+                    <div class="text-4xl mb-3">👈</div>
+                    <h3 class="text-base sm:text-lg font-black text-slate-800">En attente d'une consigne du Chorégraphe</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+                      Dès que le chorégraphe choisit une action (ou une position neutre), elle apparaît <strong>tout à droite</strong> pour que le meneur l'annonce à voix haute au danseur.
+                    </p>
+                  </div>
+                ` : `
+                  <!-- 1. BANDEAU DE FILE DE DROITE À GAUCHE -->
+                  <div>
+                    <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+                      <span>⬅️ Consignes suivantes (${Math.max(0, sessionState.queue.length - 1)} en attente)</span>
+                      <span class="text-amber-700">À annoncer maintenant ➡️</span>
+                    </div>
+
+                    <div class="queue-scroll flex items-stretch justify-end gap-3 overflow-x-auto pb-2">
+                      ${reversedQueue.map((item, revIdx) => {
+                        const isHead = revIdx === reversedQueue.length - 1; // Tout à droite = queue[0]
+                        const lvlStyle = SPACE_LEVELS.find(l => l.id === item.levelId);
+                        const hasCustomVar = item.variation && item.variation.toLowerCase() !== 'normal';
+
+                        return `
+                          <div class="animate-card-pop relative shrink-0 rounded-2xl border-2 p-3.5 transition-all flex flex-col justify-between ${
+                            isHead
+                              ? 'w-56 sm:w-64 border-amber-500 bg-amber-50/80 shadow-md ring-2 ring-amber-200'
+                              : 'w-40 sm:w-44 border-slate-200 bg-slate-50 opacity-85'
+                          }">
+                            <div class="flex items-center justify-between gap-1 mb-2">
+                              <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${
+                                isHead ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-600'
+                              }">
+                                ${isHead ? '🔥 À annoncer' : `En file #${reversedQueue.length - revIdx}`}
+                              </span>
+                              <button
+                                type="button"
+                                onclick="removeQueuedCue('${item.id}')"
+                                title="Retirer cette consigne de la file"
+                                class="w-6 h-6 rounded-lg hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center text-xs font-black cursor-pointer"
+                              >
+                                ✕
+                              </button>
+                            </div>
+
+                            <div>
+                              <div class="font-black ${isHead ? 'text-xl sm:text-2xl text-slate-950' : 'text-base text-slate-800'} leading-tight">
+                                ${escapeHtml(item.verbText)}
+                              </div>
+
+                              ${hasCustomVar ? `
+                                <div class="mt-1.5">
+                                  <span class="inline-block px-2 py-0.5 rounded-lg bg-violet-600 text-white text-xs font-extrabold">
+                                    🎭 ${escapeHtml(item.variation)}
+                                  </span>
+                                </div>
+                              ` : ''}
+
+                              ${item.type === 'neutral' ? `
+                                <div class="mt-2">
+                                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-extrabold">
+                                    ${item.levelIcon} Position neutre
+                                  </span>
+                                </div>
+                              ` : item.levelLabel ? `
+                                <div class="mt-2">
+                                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                                    lvlStyle ? lvlStyle.badgeClass : 'bg-slate-700 text-white'
+                                  }">
+                                    ${item.levelIcon} Niveau ${escapeHtml(item.levelLabel)}
+                                  </span>
+                                </div>
+                              ` : ''}
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <!-- 2. CARTE DE CONTRÔLE DU MENEUR (REPÈRE 8-10 SEC + VALIDATION) -->
+                  <div class="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50/60 p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Consigne active du Danseur</span>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-950 mt-0.5">
+                          ${escapeHtml(sessionState.queue[0].verbText)}
+                          ${sessionState.queue[0].variation && sessionState.queue[0].variation.toLowerCase() !== 'normal'
+                            ? `<span class="text-violet-700">(${escapeHtml(sessionState.queue[0].variation)})</span>`
+                            : ''}
+                          ${sessionState.queue[0].levelLabel
+                            ? `<span class="text-indigo-700">— ${escapeHtml(sessionState.queue[0].levelLabel)}</span>`
+                            : ''}
+                        </h3>
+                      </div>
+
+                      <div class="text-right">
+                        <div id="meneur-cue-seconds" class="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">
+                          ${sessionState.cueElapsedSec}s
+                        </div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Durée dansée</div>
+                      </div>
+                    </div>
+
+                    <!-- Jauge repère 8 à 10 secondes -->
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span id="meneur-cue-status" class="text-xs font-extrabold ${
+                          sessionState.cueElapsedSec >= 8 && sessionState.cueElapsedSec <= 10
+                            ? 'text-emerald-700'
+                            : sessionState.cueElapsedSec > 10
+                              ? 'text-amber-700'
+                              : 'text-indigo-700'
+                        }">
+                          ${sessionState.cueElapsedSec >= 8 && sessionState.cueElapsedSec <= 10
+                            ? '✅ Zone idéale (8–10 sec) : prêt à valider !'
+                            : sessionState.cueElapsedSec > 10
+                              ? '⏱️ +10 sec : passez à la consigne suivante !'
+                              : 'En cours (objectif : 8 à 10 sec)'}
+                        </span>
+                        <span class="text-[11px] font-bold text-slate-500">Repère : 8–10s</span>
+                      </div>
+                      <div class="h-3 w-full bg-white rounded-full overflow-hidden border border-amber-200 p-0.5">
+                        <div
+                          id="meneur-cue-bar"
+                          class="h-full rounded-full transition-all duration-300 ${
+                            sessionState.cueElapsedSec >= 8 && sessionState.cueElapsedSec <= 10
+                              ? 'bg-emerald-500'
+                              : sessionState.cueElapsedSec > 10
+                                ? 'bg-amber-500'
+                                : 'bg-indigo-500'
+                          }"
+                          style="width: ${Math.min(100, (sessionState.cueElapsedSec / 10) * 100)}%"
+                        ></div>
+                      </div>
+                    </div>
+
+                    <!-- Gros bouton Enlever la consigne -->
+                    <button
+                      type="button"
+                      onclick="validateCurrentMeneurCue()"
+                      class="touch-btn w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base sm:text-lg shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2.5 cursor-pointer"
+                    >
+                      <span>✅ Enlever la consigne (Dansée !)</span>
+                    </button>
+                  </div>
+                `}
+
+                <!-- Pied de carte Meneur : Aperçu rapide des dernières consignes déjà validées -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-slate-500">
+                    Mouvements déjà dansés : <strong class="text-slate-900">${sessionState.dancedPhrase.length}</strong>
+                  </span>
+                  ${sessionState.dancedPhrase.length > 0 ? `
+                    <button
+                      type="button"
+                      onclick="switchStudentTab('phrase')"
+                      class="font-extrabold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    >
+                      Voir la phrase complète ➔
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * VUE 2 : LA PHRASE DANSÉE (BILAN, STATISTIQUES & RÉPÉTITION PAS À PAS)
+     */
+    function renderPhraseTab(container) {
+      const phrase = sessionState.dancedPhrase;
+      const countBas = phrase.filter(p => p.levelId === 'bas').length;
+      const countMoyen = phrase.filter(p => p.levelId === 'moyen').length;
+      const countHaut = phrase.filter(p => p.levelId === 'haut').length;
+      const countNeutre = phrase.filter(p => p.type === 'neutral').length;
+
+      const currentRehearsalItem = (sessionState.rehearsalActive && phrase.length > 0)
+        ? phrase[sessionState.rehearsalIndex]
+        : null;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- En-tête & Actions -->
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Bilan chorégraphique du trinôme</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">✨ La Phrase Chorégraphique Dansée</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                  Suite chronologique des consignes réalisées par le danseur dans le temps imparti.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onclick="switchStudentTab('atelier')"
+                  class="touch-btn px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xs sm:text-sm cursor-pointer"
+                >
+                  ⬅️ Retour Atelier
+                </button>
+
+                ${phrase.length > 0 ? `
+                  <button
+                    type="button"
+                    onclick="toggleRehearsalMode()"
+                    class="touch-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer ${
+                      sessionState.rehearsalActive
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800'
+                    }"
+                  >
+                    ${sessionState.rehearsalActive ? '⏹️ Quitter répétition' : '🎬 Répéter pas à pas'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="copyPhraseToClipboard()"
+                    class="touch-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
+                  >
+                    📋 Copier la phrase
+                  </button>
+                ` : ''}
+
+                <button
+                  type="button"
+                  onclick="startNewRoundWithRoleRotation()"
+                  class="touch-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer"
+                >
+                  🔄 Rotation des rôles
+                </button>
+              </div>
+            </div>
+
+            <!-- Compteurs statistiques par niveaux -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5 pt-5 border-t border-slate-100">
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-center">
+                <div class="text-2xl font-black text-slate-900">${phrase.length}</div>
+                <div class="text-[11px] font-bold uppercase text-slate-500">Total consignes</div>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-center">
+                <div class="text-2xl font-black text-emerald-700">${countBas}</div>
+                <div class="text-[11px] font-bold uppercase text-emerald-800">⬇️ Niveau Bas</div>
+              </div>
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
+                <div class="text-2xl font-black text-amber-700">${countMoyen}</div>
+                <div class="text-[11px] font-bold uppercase text-amber-800">↔️ Niveau Moyen</div>
+              </div>
+              <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-3 text-center">
+                <div class="text-2xl font-black text-indigo-700">${countHaut}</div>
+                <div class="text-[11px] font-bold uppercase text-indigo-800">⬆️ Niveau Haut</div>
+              </div>
+              <div class="col-span-2 sm:col-span-1 rounded-2xl bg-sky-50 border border-sky-200 p-3 text-center">
+                <div class="text-2xl font-black text-sky-700">${countNeutre}</div>
+                <div class="text-[11px] font-bold uppercase text-sky-800">🧍 Positions neutres</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Lecteur de répétition pas à pas (si activé) -->
+          ${currentRehearsalItem ? `
+            <section class="bg-indigo-950 text-white rounded-3xl p-6 shadow-lg border border-indigo-800 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full bg-indigo-800 text-indigo-200 text-xs font-black">
+                  Répétition : Mouvement ${sessionState.rehearsalIndex + 1} / ${phrase.length}
+                </span>
+                <button
+                  type="button"
+                  onclick="toggleRehearsalAuto()"
+                  class="px-4 py-1.5 rounded-xl text-xs font-black cursor-pointer ${
+                    sessionState.rehearsalAutoPlaying
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'bg-emerald-500 text-slate-950'
+                  }"
+                >
+                  ${sessionState.rehearsalAutoPlaying ? '⏸️ Pause lecture auto' : '▶️ Lecture auto (8s / mouv.)'}
+                </button>
+              </div>
+
+              <div class="text-center py-4">
+                <div class="text-3xl sm:text-5xl font-black tracking-tight">
+                  ${escapeHtml(currentRehearsalItem.verbText)}
+                </div>
+                <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  ${currentRehearsalItem.variation && currentRehearsalItem.variation.toLowerCase() !== 'normal' ? `
+                    <span class="px-3.5 py-1.5 rounded-xl bg-violet-600 text-white text-sm font-extrabold">
+                      🎭 Variation : ${escapeHtml(currentRehearsalItem.variation)}
+                    </span>
+                  ` : ''}
+                  ${currentRehearsalItem.levelLabel ? `
+                    <span class="px-3.5 py-1.5 rounded-xl bg-white/15 text-white text-sm font-extrabold">
+                      ${currentRehearsalItem.levelIcon} ${escapeHtml(currentRehearsalItem.levelLabel)}
+                    </span>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onclick="setRehearsalStep(${sessionState.rehearsalIndex - 1})"
+                  class="touch-btn px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 font-extrabold text-sm cursor-pointer"
+                >
+                  ⏮️ Précédent
+                </button>
+                <button
+                  type="button"
+                  onclick="setRehearsalStep(${sessionState.rehearsalIndex + 1})"
+                  class="touch-btn px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 font-extrabold text-sm cursor-pointer"
+                >
+                  Suivant ⏭️
+                </button>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- Frise complète de la phrase dansée -->
+          ${phrase.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center">
+              <div class="text-4xl mb-3">💃</div>
+              <h3 class="text-lg font-black text-slate-800">Aucun mouvement validé pour le moment</h3>
+              <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                Retournez dans l'Atelier Trinôme, composez des consignes et validez-les dans l'Espace Meneur pour construire votre phrase dansée.
+              </p>
+              <button
+                type="button"
+                onclick="switchStudentTab('atelier')"
+                class="touch-btn mt-5 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm cursor-pointer"
+              >
+                Aller à l'Atelier Trinôme
+              </button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              ${phrase.map((item, idx) => {
+                const lvlStyle = SPACE_LEVELS.find(l => l.id === item.levelId);
+                const isHighlighted = sessionState.rehearsalActive && sessionState.rehearsalIndex === idx;
+                const hasCustomVar = item.variation && item.variation.toLowerCase() !== 'normal';
+
+                return `
+                  <div
+                    onclick="${sessionState.rehearsalActive ? `setRehearsalStep(${idx})` : ''}"
+                    class="rounded-2xl border-2 p-4 transition-all ${
+                      sessionState.rehearsalActive ? 'cursor-pointer' : ''
+                    } ${
+                      isHighlighted
+                        ? 'border-indigo-600 bg-indigo-50 ring-4 ring-indigo-200 shadow-md'
+                        : item.type === 'neutral'
+                          ? 'border-sky-300 bg-sky-50/60'
+                          : lvlStyle
+                            ? lvlStyle.cardBorder
+                            : 'border-slate-200 bg-white'
+                    }"
+                  >
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="w-7 h-7 rounded-xl bg-[#131b2e] text-white text-xs font-black flex items-center justify-center">
+                        ${idx + 1}
+                      </span>
+                      <span class="text-[11px] font-bold text-slate-500">
+                        ~${item.dancedDurationSec || 8}s
+                      </span>
+                    </div>
+
+                    <div class="font-black text-lg text-slate-900 leading-snug">
+                      ${escapeHtml(item.verbText)}
+                    </div>
+
+                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      ${hasCustomVar ? `
+                        <span class="px-2.5 py-0.5 rounded-lg bg-violet-600 text-white text-xs font-extrabold">
+                          🎭 ${escapeHtml(item.variation)}
+                        </span>
+                      ` : ''}
+                      ${item.type === 'neutral' ? `
+                        <span class="px-2.5 py-0.5 rounded-lg bg-sky-600 text-white text-xs font-extrabold">
+                          ${item.levelIcon} Position neutre
+                        </span>
+                      ` : item.levelLabel ? `
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${
+                          lvlStyle ? lvlStyle.badgeClass : 'bg-slate-700 text-white'
+                        }">
+                          ${item.levelIcon} Niveau ${escapeHtml(item.levelLabel)}
+                        </span>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    /**
+     * VUE 3 : ESPACE PROF (4 ONGLETS : VERBES, VARIATIONS, PARAMÈTRES, GOOGLE SHEETS)
+     */
+    function renderTeacherSpace(container) {
+      if (sessionState.teacherTab === 'variations') {
+        renderTeacherVariationsTab(container);
+      } else if (sessionState.teacherTab === 'settings') {
+        renderTeacherSettingsTab(container);
+      } else if (sessionState.teacherTab === 'sync') {
+        renderTeacherSyncTab(container);
+      } else {
+        renderTeacherVerbsTab(container);
+      }
+    }
+
+    function renderTeacherVerbsTab(container) {
+      const filter = (sessionState.teacherVerbFilter || '').toLowerCase();
+      const filteredVerbs = appData.verbs.filter(v =>
+        v.text.toLowerCase().includes(filter) || (v.category || '').toLowerCase().includes(filter)
+      );
+      const activeCount = appData.verbs.filter(v => v.active !== false).length;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Formulaire ajout d'un verbe + actions globales -->
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Répertoire de classe</span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900">Liste des verbes d'action (${activeCount} actifs / ${appData.verbs.length})</h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="openBulkImportModal()"
+                  class="touch-btn px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-extrabold text-xs sm:text-sm cursor-pointer"
+                >
+                  📋 Importer une liste
+                </button>
+                <button
+                  type="button"
+                  onclick="resetDefaultVerbs()"
+                  class="touch-btn px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm cursor-pointer"
+                >
+                  🔄 Restaurer défaut (24)
+                </button>
+              </div>
+            </div>
+
+            <form onsubmit="handleAddVerb(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2">
+              <div class="sm:col-span-6">
+                <input
+                  type="text"
+                  id="prof-new-verb-text"
+                  required
+                  placeholder="Nouveau verbe d'action (ex: Tourbillonner, Rebonds...)"
+                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold focus:border-indigo-500 outline-none"
+                />
+              </div>
+              <div class="sm:col-span-3">
+                <select
+                  id="prof-new-verb-category"
+                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold bg-white focus:border-indigo-500 outline-none"
+                >
+                  ${VERB_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <button
+                  type="submit"
+                  class="touch-btn w-full px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm cursor-pointer"
+                >
+                  + Ajouter le verbe
+                </button>
+              </div>
+            </form>
+
+            <!-- Barre de recherche -->
+            <div class="pt-2">
+              <input
+                type="text"
+                value="${escapeHtml(sessionState.teacherVerbFilter)}"
+                oninput="sessionState.teacherVerbFilter = this.value; renderMain();"
+                placeholder="🔍 Filtrer les verbes ou catégories..."
+                class="w-full sm:max-w-md px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:bg-white focus:border-indigo-500 outline-none"
+              />
+            </div>
+          </section>
+
+          <!-- Grille des verbes -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${filteredVerbs.map(v => {
+              const isActive = v.active !== false;
+              return `
+                <div class="rounded-2xl border p-4 flex items-center justify-between gap-3 transition-all ${
+                  isActive ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-100 border-slate-200 opacity-65'
+                }">
+                  <div class="min-w-0">
+                    <div class="font-black text-base text-slate-900 truncate">${escapeHtml(v.text)}</div>
+                    <div class="text-xs font-semibold text-slate-500 mt-0.5">${escapeHtml(v.category || 'Action')}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onclick="toggleVerbActive('${v.id}')"
+                      class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                        isActive
+                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                          : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                      }"
+                    >
+                      ${isActive ? 'Actif' : 'Inactif'}
+                    </button>
+                    <button
+                      type="button"
+                      onclick="deleteVerb('${v.id}')"
+                      title="Supprimer ce verbe"
+                      class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center font-black text-xs cursor-pointer"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeacherVariationsTab(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-violet-600">Paramètre expressif</span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900">🎭 Gestion des Variations Chorégraphiques</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                  La variation <strong>« Normal »</strong> est toujours pré-sélectionnée par défaut pour le chorégraphe. Vos ajouts sont enregistrés dans l'onglet <strong>Variations</strong> de Google Sheets.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleActivityOption('variationsEnabled'); pushToGoogleSheets(true);"
+                class="touch-btn px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer ${
+                  appData.settings.variationsEnabled
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-200 text-slate-700'
+                }"
+              >
+                Variations dans l'atelier : ${appData.settings.variationsEnabled ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            <form onsubmit="handleAddVariation(event)" class="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                id="prof-new-variation-text"
+                required
+                placeholder="Ajouter une variation (ex: Au ralenti, Explosif, Miroir, Déséquilibré...)"
+                class="flex-1 px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold focus:border-violet-500 outline-none"
+              />
+              <button
+                type="submit"
+                class="touch-btn px-6 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm shadow-sm cursor-pointer"
+              >
+                + Ajouter la variation
+              </button>
+            </form>
+          </section>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${appData.variations.map(vr => {
+              const isNormal = vr.text.toLowerCase() === 'normal';
+              const isActive = vr.active !== false;
+              return `
+                <div class="rounded-2xl border p-4 flex items-center justify-between gap-3 ${
+                  isNormal
+                    ? 'bg-violet-50/80 border-violet-300'
+                    : isActive
+                      ? 'bg-white border-slate-200 shadow-sm'
+                      : 'bg-slate-100 border-slate-200 opacity-65'
+                }">
+                  <div>
+                    <div class="font-black text-base text-slate-900">
+                      ${escapeHtml(vr.text)}
+                      ${isNormal ? '<span class="ml-1.5 text-[11px] font-extrabold text-violet-700">(Défaut)</span>' : ''}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${isNormal ? `
+                      <span class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-extrabold">Toujours actif</span>
+                    ` : `
+                      <button
+                        type="button"
+                        onclick="toggleVariationActive('${vr.id}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                          isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                        }"
+                      >
+                        ${isActive ? 'Actif' : 'Inactif'}
+                      </button>
+                      <button
+                        type="button"
+                        onclick="deleteVariation('${vr.id}')"
+                        class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs cursor-pointer"
+                      >
+                        🗑️
+                      </button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeacherSettingsTab(container) {
+      const currentMode = appData.settings.stockMode;
+      const limitN = Math.max(1, Number(appData.settings.maxUsesPerVerb) || 2);
+      const defaultMin = Math.round((Number(appData.settings.defaultDurationSec) || 180) / 60);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- 1. Gestion du stock des 6 verbes -->
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <h2 class="text-xl font-black text-slate-900">⚙️ Règles de gestion du stock des 6 verbes</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${STOCK_MODES.map(m => {
+                const active = m.id === currentMode;
+                return `
+                  <button
+                    type="button"
+                    onclick="setStockMode('${m.id}'); pushToGoogleSheets(true); renderMain();"
+                    class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                      active ? 'border-indigo-600 bg-indigo-50/80 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'
+                    }"
+                  >
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-black text-sm text-slate-900">${escapeHtml(m.title)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-xs font-black ${
+                        active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'
+                      }">${active ? 'Actif' : 'Choisir'}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(m.description)}</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${currentMode === 'limited' ? `
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3">
+                <span class="font-extrabold text-sm text-amber-950">Quota maximum d’utilisations par verbe (N) :</span>
+                <div class="inline-flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-amber-300">
+                  <button type="button" onclick="adjustMaxUsesPerVerb(-1); pushToGoogleSheets(true); renderMain();" class="w-8 h-8 rounded-lg bg-slate-100 font-black cursor-pointer">−</button>
+                  <span class="px-3 font-black text-base tabular-nums">${limitN}×</span>
+                  <button type="button" onclick="adjustMaxUsesPerVerb(1); pushToGoogleSheets(true); renderMain();" class="w-8 h-8 rounded-lg bg-slate-100 font-black cursor-pointer">+</button>
+                </div>
+              </div>
+            ` : ''}
+          </section>
+
+          <!-- 2. Options ON/OFF & Durée par défaut -->
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <h2 class="text-xl font-black text-slate-900">🎛️ Options de l'atelier &amp; Sécurité</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                type="button"
+                onclick="toggleActivityOption('levelsEnabled'); pushToGoogleSheets(true); renderMain();"
+                class="p-4 rounded-2xl border-2 text-left cursor-pointer ${
+                  appData.settings.levelsEnabled ? 'border-emerald-500 bg-emerald-50/70' : 'border-slate-200 bg-slate-50'
+                }"
+              >
+                <div class="font-black text-sm text-slate-900">📐 Niveaux d'espace</div>
+                <div class="text-xs font-extrabold mt-1 ${appData.settings.levelsEnabled ? 'text-emerald-700' : 'text-slate-500'}">
+                  État : ${appData.settings.levelsEnabled ? 'ON (Bas / Moyen / Haut)' : 'OFF (Masqués)'}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onclick="toggleActivityOption('neutralPositionsEnabled'); pushToGoogleSheets(true); renderMain();"
+                class="p-4 rounded-2xl border-2 text-left cursor-pointer ${
+                  appData.settings.neutralPositionsEnabled ? 'border-emerald-500 bg-emerald-50/70' : 'border-slate-200 bg-slate-50'
+                }"
+              >
+                <div class="font-black text-sm text-slate-900">🧍 Positions neutres</div>
+                <div class="text-xs font-extrabold mt-1 ${appData.settings.neutralPositionsEnabled ? 'text-emerald-700' : 'text-slate-500'}">
+                  État : ${appData.settings.neutralPositionsEnabled ? 'ON (Debout / Assis / Allongé)' : 'OFF (Masquées)'}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onclick="toggleActivityOption('variationsEnabled'); pushToGoogleSheets(true); renderMain();"
+                class="p-4 rounded-2xl border-2 text-left cursor-pointer ${
+                  appData.settings.variationsEnabled ? 'border-emerald-500 bg-emerald-50/70' : 'border-slate-200 bg-slate-50'
+                }"
+              >
+                <div class="font-black text-sm text-slate-900">🎭 Variations</div>
+                <div class="text-xs font-extrabold mt-1 ${appData.settings.variationsEnabled ? 'text-emerald-700' : 'text-slate-500'}">
+                  État : ${appData.settings.variationsEnabled ? 'ON (Normal par défaut)' : 'OFF (Masquées)'}
+                </div>
+              </button>
+            </div>
+
+            <form onsubmit="saveProfSettingsForm(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-100 items-end">
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Durée par défaut (minutes)</label>
+                <input
+                  type="number"
+                  id="prof-setting-duration-min"
+                  min="1"
+                  max="30"
+                  value="${defaultMin}"
+                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Mot de passe Espace Prof</label>
+                <input
+                  type="text"
+                  id="prof-setting-password"
+                  value="${escapeHtml(appData.settings.password || DEFAULT_TEACHER_PASSWORD)}"
+                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold"
+                />
+              </div>
+              <div>
+                <button
+                  type="submit"
+                  class="touch-btn w-full px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm cursor-pointer"
+                >
+                  💾 Enregistrer &amp; Synchroniser
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderTeacherSyncTab(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Base de données Cloud</span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900">☁️ Connexion Google Sheets &amp; Apps Script</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Synchronise automatiquement les onglets <strong>Verbes</strong>, <strong>Variations</strong> et <strong>Parametres</strong> avec votre classeur Google Sheets.
+              </p>
+            </div>
+
+            <form onsubmit="saveGoogleSheetsUrl(event)" class="space-y-3">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">URL de l'application Web Google Apps Script (/exec)</label>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="url"
+                  id="prof-apps-script-url"
+                  value="${escapeHtml(appData.settings.appsScriptUrl || '')}"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  class="flex-1 px-4 py-3 rounded-2xl border border-slate-300 text-xs sm:text-sm font-mono text-slate-800 focus:border-indigo-500 outline-none"
+                />
+                <button
+                  type="submit"
+                  class="touch-btn px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shrink-0 cursor-pointer"
+                >
+                  Enregistrer l'URL
+                </button>
+              </div>
+            </form>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onclick="triggerManualSync(false)"
+                class="touch-btn px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
+              >
+                ⬇️ Charger depuis Google Sheets (GET)
+              </button>
+              <button
+                type="button"
+                onclick="pushToGoogleSheets(false)"
+                class="touch-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
+              >
+                ⬆️ Envoyer vers Google Sheets (POST)
+              </button>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-black text-slate-900">📜 Code Google Apps Script complet</h3>
+                <p class="text-xs text-slate-500">À coller dans Extensions &gt; Apps Script de votre Google Sheets.</p>
+              </div>
+              <button
+                type="button"
+                onclick="copyAppsScriptCode()"
+                class="touch-btn px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
+              >
+                📋 Copier le script
+              </button>
+            </div>
+            <pre class="p-4 rounded-2xl bg-[#0b101d] text-emerald-300 text-xs overflow-x-auto max-h-96 leading-relaxed font-mono">${escapeHtml(GOOGLE_APPS_SCRIPT_CODE)}</pre>
+          </section>
+        </div>
+      `;
+    }
+
+    /**
+     * INITIALISATION AU CHARGEMENT DE LA PAGE
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalData();
+      drawSixVerbs(true);
+      renderAll();
+      // Synchronisation silencieuse en arrière-plan avec Google Sheets au démarrage
+      triggerManualSync(true);
+    });
+  </script>
+</body>
+</html>

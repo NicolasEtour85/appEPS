@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escalade EPS — Collège ND Bourgenay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .touch-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.97);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.18s ease-out forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100">
+
+ <!-- BANDEAU SUPÉRIEUR SOMBRE -->
+  <header class="bg-[#131b2e] text-white sticky top-0 z-30 shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3.5 pb-3 space-y-3">
+
+      <!-- Ligne 1 : Accueil, Logo, Titre, Statut Sheets, Recharger, Barème officiel, Espace Prof -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <a
+            href="index.html"
+            title="Retour au portail d'accueil"
+            aria-label="Accueil"
+            class="touch-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 flex items-center justify-center shadow-md shrink-0"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+          </a>
+
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-950/50 shrink-0">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 20l5.5-9.5L13 16l4-6.5L21 20H3z" />
+              <circle cx="14.5" cy="6" r="1.5" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none">Escalade EPS</h1>
+              <span id="sync-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span id="sync-label">Google Sheets synchronisé</span>
+              </span>
+              <button
+                type="button"
+                onclick="triggerManualSync()"
+                class="touch-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold"
+              >
+                <svg id="sync-icon" class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Recharger</span>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 font-medium mt-1">
+              Collège ND Bourgenay &bull; Les Sables d'Olonne
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 ml-auto sm:ml-0">
+          <button
+            type="button"
+            onclick="openBaremeModal()"
+            class="touch-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold"
+          >
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>Barème officiel</span>
+          </button>
+
+          <button
+            type="button"
+            id="header-space-btn"
+            onclick="toggleHeaderSpace()"
+            class="touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-950/50"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Espace Prof</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ligne 2 : Onglets de navigation & description du mode -->
+      <div class="pt-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
+        <div id="header-tabs-container" class="inline-flex items-center p-1 rounded-2xl bg-[#0b101d] border border-slate-800"></div>
+        <p id="header-mode-description" class="text-xs text-slate-400 font-medium hidden md:block">
+          Mode actuel : Enregistrement des voies et calcul de hauteur par élève
+        </p>
+      </div>
+
+      <!-- Ligne 3 : Barre rapide des CLASSES -->
+      <div class="pt-2 border-t border-slate-800/70 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 mr-1">CLASSES :</span>
+        <div id="header-classes-list" class="flex items-center gap-2 shrink-0"></div>
+        <button
+          type="button"
+          id="header-add-class-btn"
+          onclick="openQuickAddClassModal()"
+          class="touch-btn hidden items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0 shadow-sm"
+        >
+          <span>+ Classe</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+
+  <!-- MODALE AUTHENTIFICATION PROF -->
+  <div id="teacher-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-modal border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </span>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Accès Espace Prof</h3>
+            <p class="text-xs text-slate-500">Protection enseignant par mot de passe</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTeacherAuthModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+        <div>
+          <label for="teacher-auth-password" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+            Mot de passe enseignant
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="teacher-auth-password"
+              required
+              autocomplete="off"
+              placeholder="Entrez le mot de passe..."
+              class="w-full px-4 py-3 pr-12 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 outline-none text-base font-bold text-slate-900"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              title="Afficher / masquer le mot de passe"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p id="teacher-auth-error" class="hidden mt-2 text-xs font-bold text-rose-600">
+            Mot de passe incorrect. Réessayez.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTeacherAuthModal()" class="touch-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            Annuler
+          </button>
+          <button type="submit" class="touch-btn px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md">
+            Déverrouiller
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE BARÈME OFFICIEL -->
+  <div id="bareme-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl animate-modal border border-slate-200">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-5">
+        <div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Référentiel EPS 4ème</span>
+          <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Barème officiel — Escalade</h3>
+        </div>
+        <button type="button" onclick="closeBaremeModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="bareme-modal-body" class="space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODALE AJOUT RAPIDE DE CLASSE -->
+  <div id="quick-class-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-modal border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Ajouter une classe</h3>
+        <button type="button" onclick="closeQuickAddClassModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="handleQuickAddClass(event)" class="space-y-4">
+        <div>
+          <label for="quick-class-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+            Nom de la classe (ex : 4ème A)
+          </label>
+          <input
+            type="text"
+            id="quick-class-name-input"
+            required
+            placeholder="4ème A"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 outline-none text-base font-bold text-slate-900"
+          />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeQuickAddClassModal()" class="touch-btn px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Annuler</button>
+          <button type="submit" class="touch-btn px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">Créer la classe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE AJOUT NOUVELLE VOIE -->
+  <div id="route-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl animate-modal border border-slate-200">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">Nouvelle ascension</span>
+          <h3 class="text-xl font-black text-slate-900 mt-1">Enregistrer une voie grimpée</h3>
+        </div>
+        <button type="button" onclick="closeRouteModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="route-modal-body" class="space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- MODALE DÉTAIL DES VOIES D'UN ÉLÈVE -->
+  <div id="teacher-routes-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl animate-modal border border-slate-200">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+        <h3 id="teacher-routes-modal-title" class="text-xl font-black text-slate-900">Détail des voies</h3>
+        <button type="button" onclick="closeTeacherRoutesModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="teacher-routes-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODALE CONFIRMATION -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-modal border border-slate-200">
+      <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 mb-2">Confirmation</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closeConfirmModal()" class="touch-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Annuler</button>
+        <button type="button" id="confirm-yes-btn" class="touch-btn px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS DE NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    const STORAGE_KEY = 'escalade_eps_4eme_ndb_v2';
+    const QUEUE_STORAGE_KEY = 'escalade_eps_4eme_ndb_queue_v1';
+    const GENDER_OVERRIDES_KEY = 'escalade_eps_4eme_ndb_genders_v1';
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyTZ43Smpl65iJYv2pm1xS8ti8SImJ8-xNMUrAIStm2iWOWuPxFJ2x7RwvRgwBM-UaA9Q/exec';
+    const DEFAULT_TEACHER_PASSWORD = 'EPS2026';
+
+    const COMPETENCIES = [
+      {
+        id: 'c1',
+        shortTitle: "1. S'équiper, s'encorder",
+        title: "1. S'équiper, s'encorder pour réaliser une ascension en toute sécurité",
+        studentVisible: true,
+        levels: {
+          1: { label: 'Maîtrise insuffisante', desc: "J'ai besoin d'aide pour m'équiper, m'encorder." },
+          2: { label: 'Maîtrise fragile', desc: "Je mets mon baudrier mais j'ai besoin d'aide pour m'encorder avant la montée." },
+          3: { label: 'Maîtrise satisfaisante', desc: "Je m'encorde correctement, mais peux me tromper parfois. La vérification est indispensable." },
+          4: { label: 'Très bonne maîtrise', desc: 'Je maîtrise les noeuds avec fiabilité.' }
+        }
+      },
+      {
+        id: 'c2',
+        shortTitle: '2. Assurer un grimpeur',
+        title: "2. S'équiper et assurer un grimpeur en toute sécurité",
+        studentVisible: true,
+        levels: {
+          1: { label: 'Maîtrise insuffisante', desc: "J'ai besoin d'aide pour m'installer et pour assurer." },
+          2: { label: 'Maîtrise fragile', desc: 'Je me mets en place mais la vérification est indispensable car je me trompe encore.' },
+          3: { label: 'Maîtrise satisfaisante', desc: "L'assurage est partiellement maîtrisé. Je sais utiliser correctement le grigri et assure, mais je manque parfois d'attention et lâche la ligne de vie." },
+          4: { label: 'Très bonne maîtrise', desc: 'Je suis un assureur fiable et efficace.' }
+        }
+      },
+      {
+        id: 'c3',
+        shortTitle: '3. Réaliser une ascension',
+        title: '3. Réaliser une ascension sur une voie choisie',
+        studentVisible: false,
+        levels: {
+          1: { label: 'Maîtrise insuffisante', desc: 'Je monte rarement au-delà de la 2ème dégaine. Je monte difficilement mes jambes.' },
+          2: { label: 'Maîtrise fragile', desc: 'Je dépasse régulièrement la 2ème dégaine, mais utilise peu mes jambes.' },
+          3: { label: 'Maîtrise satisfaisante', desc: "J'utilise efficacement mes jambes et atteint le sommet de la voie (niveau inférieur à 5a)." },
+          4: { label: 'Très bonne maîtrise', desc: 'Je réalise une ascension maîtrisée par une bonne utilisation des pieds, en utilisant les carres. Je réussis des voies de niveau 5a voire plus.' }
+        }
+      },
+      {
+        id: 'c4',
+        shortTitle: "4. S'investir",
+        title: "4. S'investir",
+        studentVisible: false,
+        levels: {
+          1: { label: 'Maîtrise insuffisante', desc: 'Spectateur des séances et attend que le temps passe.' },
+          2: { label: 'Maîtrise fragile', desc: "L'intermittent : Je participe occasionnellement, quand l'activité me plaît et/ou en fonction de l'équipe et/ou en fonction du score." },
+          3: { label: 'Maîtrise satisfaisante', desc: 'Le joueur : Je participe à chaque activité avec entrain.' },
+          4: { label: 'Très bonne maîtrise', desc: 'Le moteur : Je suis acteur de chaque séance, me rend utile et participe activement, de manière raisonnée.' }
+        }
+      }
+    ];
+
+    const LEVEL_STYLES = {
+      0: {
+        label: 'En attente de validation',
+        badgeBg: 'bg-slate-100 text-slate-600 border-slate-300',
+        cardBg: 'bg-white border-slate-200',
+        dot: 'bg-slate-400',
+        btnActive: 'bg-slate-700 text-white border-slate-700'
+      },
+      1: {
+        label: 'Maîtrise insuffisante',
+        badgeBg: 'bg-red-100 text-red-900 border-red-300',
+        cardBg: 'bg-red-50/70 border-red-300',
+        dot: 'bg-red-500',
+        btnActive: 'bg-red-600 text-white border-red-600 ring-2 ring-red-200'
+      },
+      2: {
+        label: 'Maîtrise fragile',
+        badgeBg: 'bg-amber-100 text-amber-950 border-amber-300',
+        cardBg: 'bg-amber-50/70 border-amber-300',
+        dot: 'bg-yellow-400',
+        btnActive: 'bg-amber-400 text-slate-950 border-amber-500 ring-2 ring-amber-200'
+      },
+      3: {
+        label: 'Maîtrise satisfaisante',
+        badgeBg: 'bg-lime-100 text-lime-950 border-lime-400',
+        cardBg: 'bg-lime-50/70 border-lime-400',
+        dot: 'bg-green-400',
+        btnActive: 'bg-green-500 text-white border-green-600 ring-2 ring-green-200'
+      },
+      4: {
+        label: 'Très bonne maîtrise',
+        badgeBg: 'bg-emerald-100 text-emerald-950 border-emerald-500',
+        cardBg: 'bg-emerald-50/80 border-emerald-500',
+        dot: 'bg-green-700',
+        btnActive: 'bg-green-800 text-white border-green-900 ring-2 ring-emerald-300'
+      }
+    };
+
+    const GRADES = ['Toutes couleurs', '3c', '4a', '4b', '4c', '5a', '5b', '5c', '6a', '6b', '6c'];
+
+    const HEIGHT_OPTIONS = [
+      { label: '1ère dégaine', meters: 3 },
+      { label: '2ème dégaine', meters: 4 },
+      { label: '3ème dégaine', meters: 5 },
+      { label: '4ème dégaine', meters: 6 },
+      { label: '5ème dégaine', meters: 7 },
+      { label: '6ème dégaine', meters: 8 },
+      { label: 'Sommet', meters: 9 }
+    ];
+
+    const TUTORIALS = [
+      {
+        title: '1. Assurage en 5 temps',
+        subtitle: 'Technique de manipulation de la corde et sécurité du grimpeur',
+        videoUrl: 'https://www.youtube-nocookie.com/embed/PEBCLR5Y0rQ?rel=0',
+        youtubeLink: 'https://youtu.be/PEBCLR5Y0rQ?si=VPRZCY5njAiurR39',
+        pdfPreviewUrl: 'https://drive.google.com/file/d/1maJJExjw2K5oxUU8pVpCOW9GehZtXvfv/preview',
+        pdfDirectUrl: 'https://drive.google.com/file/d/1maJJExjw2K5oxUU8pVpCOW9GehZtXvfv/view?usp=sharing',
+        reminderTitle: "RÈGLE D'OR : Ne jamais lâcher le brin du bas",
+        steps: [
+          '1. AVALER : La main haute tire la corde vers le bas pendant que la main basse tire vers le haut.',
+          '2. BLOQUER : La main basse redescend fermement vers la cuisse pour verrouiller le système.',
+          '3. PASSER AU-DESSUS : La main haute lâche le brin du haut et saisit celui du bas au-dessus de la main basse.',
+          '4. REMONTER : La main basse repasse juste au-dessus de la main haute sous le système.',
+          '5. POSITION DÉPART : La main haute remonte saisir le brin supérieur (côté grimpeur).'
+        ]
+      },
+      {
+        title: '2. Le Nœud de 8',
+        subtitle: "S'encorder au pontet du baudrier et doubler son nœud",
+        videoUrl: 'https://www.youtube-nocookie.com/embed/NYRRFw3nhM8?rel=0',
+        youtubeLink: 'https://youtu.be/NYRRFw3nhM8?si=RYLTBCut6lHl6pMj',
+        pdfPreviewUrl: 'https://drive.google.com/file/d/174eZSo4tnD0vAV4vIlQ98jQ5bPw6Bhyx/preview',
+        pdfDirectUrl: 'https://drive.google.com/file/d/174eZSo4tnD0vAV4vIlQ98jQ5bPw6Bhyx/view?usp=sharing',
+        reminderTitle: 'MÉMO LES 3 D : DEVANT • DERRIÈRE • DEDANS',
+        steps: [
+          '1. RÉALISER LE 8 : Je forme une boucle, je passe DEVANT, puis DERRIÈRE, puis DEDANS.',
+          "2. S'ENCORDER AU PONTET : Passer la corde dans les deux points d'encordement du baudrier.",
+          '3. DOUBLER LE NŒUD : Suivre parallèlement le brin initial dans tout le nœud de 8.'
+        ]
+      },
+      {
+        title: "3. Le nœud d'arrêt",
+        subtitle: 'Sécuriser le bout de corde après le nœud de 8',
+        videoUrl: 'https://www.youtube-nocookie.com/embed/-2Kq1fEEoNc?rel=0',
+        youtubeLink: 'https://youtu.be/-2Kq1fEEoNc?si=xg9fRL5mnm7bsPFG',
+        pdfPreviewUrl: 'https://drive.google.com/file/d/1l19l2On7mb1eAW24b0LdAxIpdSNVjyiG/preview',
+        pdfDirectUrl: 'https://drive.google.com/file/d/1l19l2On7mb1eAW24b0LdAxIpdSNVjyiG/view?usp=sharing',
+        reminderTitle: 'SÉCURITÉ : Toujours coller le nœud d’arrêt au nœud de 8',
+        steps: [
+          '1. Enrouler le brin libre autour du brin principal.',
+          '2. Passer le bout de corde dans la boucle formée et serrer contre le nœud de 8.'
+        ]
+      }
+    ];
+
+    let appData = {
+      classes: [],
+      students: [],
+      settings: {
+        appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
+        password: DEFAULT_TEACHER_PASSWORD
+      }
+    };
+
+    const uiState = {
+      space: 'student',
+      studentTab: 'track',
+      tutorialTab: 0,
+      teacherTab: 'eval',
+      selectedClass: null,
+      selectedStudentId: null,
+      teacherSelectedClass: null,
+      studentSearch: '',
+      teacherSearch: '',
+      syncStatus: 'synced',
+      pendingQueue: [],
+      isFlushingQueue: false,
+      autoSyncTimer: null,
+      csvPreviewRows: [],
+      csvForcedClass: '',
+      teacherModalStudentId: null,
+      newRoute: {
+        lane: 1,
+        grade: 'Toutes couleurs',
+        heightLabel: 'Sommet',
+        meters: 9
+      }
+    };
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function buildDeterministicStudentId(className, lastName, firstName, fallbackIndex = 0) {
+      const base = stripAccentsLower(`${className}_${lastName}_${firstName}`).replace(/[^a-z0-9]+/g, '_');
+      return base ? `stu_${base}` : `stu_${fallbackIndex}_${uid('x')}`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function stripAccentsLower(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    const FEMALE_FIRSTNAMES = new Set([
+      'oceane','maelyne','emma','diane','nina','roxanne','lea','lina','gaia','olivia',
+      'anae','lana','romane','enola','alicia','chloe','clara','manon','camille','sarah',
+      'jade','louise','alice','rose','anna','mia','julia','julie','lucie','elena',
+      'eva','zoe','ines','louna','luna','clemence','charlotte','margaux','mathilde','pauline',
+      'marie','laura','elise','jeanne','adele','agathe','amandine','anaelle','anais','apolline',
+      'capucine','celia','constance','elodie','emilie','fanny','faustine','gabrielle','heloise',
+      'iris','justine','leonie','lise','lou','maelle','margot','marine','melissa',
+      'morgane','noemie','salome','solene','tess','thais','valentine','victoire'
+    ]);
+
+    const MALE_FIRSTNAMES = new Set([
+      'ugo','lucas','mateo','matheo','leopold','leo','loup','ezio','soan','valentino',
+      'felix','arthur','sohan','mael','antonin','valentin','hugo','louis','gabriel','raphael',
+      'jules','adam','noah','nathan','ethan','paul','tom','theo','timeo','mathis','enzo',
+      'maxime','clement','baptiste','antoine','alexis','romain','nicolas','julien','thomas',
+      'alexandre','quentin','axel','nolan','evan','noa','liam','aaron','eden','gaspard',
+      'victor','martin','robin','simon','samuel','benjamin','bastien','corentin','dylan',
+      'eliott','florian','guillaume','ilian','kyllian','lenny','lorenzo','malo','marius','mathieu',
+      'maxence','milan','nael','oscar','owen','pierre','rafael','remi','sacha','sasha',
+      'sebastien','titouan','tristan','yanis'
+    ]);
+
+    function inferGenderFromFirstName(firstName) {
+      const first = stripAccentsLower(firstName).split(/[\s-]+/)[0];
+      if (!first) return '';
+      if (FEMALE_FIRSTNAMES.has(first)) return 'F';
+      if (MALE_FIRSTNAMES.has(first)) return 'M';
+      return '';
+    }
+
+    function normalizeGender(val, firstName = '') {
+      const clean = stripAccentsLower(val);
+      if (clean) {
+        if (clean.startsWith('f') || clean.includes('fille') || clean.includes('feminin')) return 'F';
+        if (clean.startsWith('m') || clean.startsWith('g') || clean.includes('garcon') || clean.includes('masculin')) return 'M';
+      }
+      return inferGenderFromFirstName(firstName);
+    }
+
+    function renderGenderBadge(gender, size = 'sm', firstName = '') {
+      const g = normalizeGender(gender, firstName);
+      if (g === 'F') {
+        return size === 'lg'
+          ? '<span title="Fille" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-pink-100 text-pink-600 border border-pink-300 font-black text-base shrink-0">♀</span>'
+          : '<span title="Fille" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-pink-100 text-pink-600 border border-pink-200 font-black text-xs shrink-0">♀</span>';
+      }
+      if (g === 'M') {
+        return size === 'lg'
+          ? '<span title="Garçon" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-sky-100 text-sky-600 border border-sky-300 font-black text-base shrink-0">♂</span>'
+          : '<span title="Garçon" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-100 text-sky-600 border border-sky-200 font-black text-xs shrink-0">♂</span>';
+      }
+      return '';
+    }
+
+    function getDefaultDemoData() {
+      return {
+        classes: ['4ème E'],
+        students: [
+          {
+            id: 'stu_demo_1',
+            className: '4ème E',
+            lastName: 'MARTIN',
+            firstName: 'Léo',
+            gender: 'M',
+            competencies: { c1: 3, c2: 3, c3: 3, c4: 4 },
+            routes: [
+              { id: 'rt_demo_1', lane: 4, grade: '4b', heightLabel: 'Sommet', meters: 9, date: '12/03' },
+              { id: 'rt_demo_2', lane: 9, grade: '5a', heightLabel: 'Sommet', meters: 9, date: '12/03' }
+            ]
+          },
+          {
+            id: 'stu_demo_2',
+            className: '4ème E',
+            lastName: 'BERNARD',
+            firstName: 'Chloé',
+            gender: 'F',
+            competencies: { c1: 4, c2: 3, c3: 4, c4: 4 },
+            routes: [
+              { id: 'rt_demo_3', lane: 12, grade: '5b', heightLabel: 'Sommet', meters: 9, date: '12/03' }
+            ]
+          }
+        ],
+        settings: {
+          appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
+          password: DEFAULT_TEACHER_PASSWORD
+        }
+      };
+    }
+
+    function syncClassesFromStudents() {
+      const set = new Set(appData.classes || []);
+      (appData.students || []).forEach(s => {
+        if (s.className) set.add(s.className);
+      });
+      appData.classes = Array.from(set).sort((a, b) => a.localeCompare(b, 'fr'));
+      if (!uiState.selectedClass || !appData.classes.includes(uiState.selectedClass)) {
+        uiState.selectedClass = appData.classes[0] || null;
+      }
+      if (!uiState.teacherSelectedClass || !appData.classes.includes(uiState.teacherSelectedClass)) {
+        uiState.teacherSelectedClass = appData.classes[0] || null;
+      }
+    }
+
+    function loadSyncQueue() {
+      try {
+        const raw = localStorage.getItem(QUEUE_STORAGE_KEY);
+        uiState.pendingQueue = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(uiState.pendingQueue)) uiState.pendingQueue = [];
+      } catch (e) {
+        uiState.pendingQueue = [];
+      }
+    }
+
+    function saveSyncQueue() {
+      try {
+        localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(uiState.pendingQueue));
+      } catch (e) {
+        console.error('Erreur sauvegarde file sync:', e);
+      }
+    }
+
+    function loadGenderOverrides() {
+      try {
+        const raw = localStorage.getItem(GENDER_OVERRIDES_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveGenderOverride(student, genderVal) {
+      try {
+        const map = loadGenderOverrides();
+        const detId = buildDeterministicStudentId(student.className || '', student.lastName || '', student.firstName || '');
+        if (student.id) map[String(student.id)] = genderVal;
+        map[detId] = genderVal;
+        localStorage.setItem(GENDER_OVERRIDES_KEY, JSON.stringify(map));
+      } catch (e) {
+        console.error('Erreur sauvegarde genre:', e);
+      }
+    }
+
+    function getSavedGenderOverride(student) {
+      const map = loadGenderOverrides();
+      const detId = buildDeterministicStudentId(student.className || '', student.lastName || '', student.firstName || '');
+      return map[String(student.id)] || map[detId] || '';
+    }
+
+    function loadFromLocalStorage() {
+      loadSyncQueue();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.students)) {
+            appData.classes = Array.isArray(parsed.classes) ? parsed.classes : [];
+            appData.students = parsed.students.map((s, idx) => {
+              const detId = buildDeterministicStudentId(s.className || '4ème E', s.lastName || '', s.firstName || '', idx);
+              const overrideG = getSavedGenderOverride({ ...s, id: detId });
+              return {
+                ...s,
+                id: detId,
+                gender: overrideG || normalizeGender(s.gender, s.firstName)
+              };
+            });
+            appData.settings = {
+              appsScriptUrl: (parsed.settings && parsed.settings.appsScriptUrl !== undefined)
+                ? parsed.settings.appsScriptUrl
+                : DEFAULT_APPS_SCRIPT_URL,
+              password: (parsed.settings && parsed.settings.password)
+                ? parsed.settings.password
+                : DEFAULT_TEACHER_PASSWORD
+            };
+            syncClassesFromStudents();
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Erreur lecture localStorage:', err);
+      }
+
+      appData = getDefaultDemoData();
+      syncClassesFromStudents();
+      saveToLocalStorage(false);
+    }
+
+    function saveToLocalStorage(triggerFullSync = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (err) {
+        console.error('Erreur écriture localStorage:', err);
+      }
+      if (triggerFullSync && appData.settings.appsScriptUrl) {
+        pushToGoogleSheets(true);
+      }
+    }
+
+    function enqueueAtomicOperation(op) {
+      uiState.pendingQueue.push({
+        opId: uid('op'),
+        timestamp: Date.now(),
+        ...op
+      });
+      saveSyncQueue();
+      if (appData.settings.appsScriptUrl) {
+        flushSyncQueue(true);
+      }
+    }
+
+    async function flushSyncQueue(isSilent = true) {
+      const url = appData.settings.appsScriptUrl;
+      if (!url || uiState.isFlushingQueue || uiState.pendingQueue.length === 0) return;
+
+      uiState.isFlushingQueue = true;
+      updateSyncBadge('syncing', `Envoi (${uiState.pendingQueue.length})...`);
+
+      try {
+        const batch = [...uiState.pendingQueue];
+        const payload = {
+          action: 'batch_ops',
+          ops: batch,
+          classes: buildClassesPayload()
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        const json = JSON.parse(text);
+
+        if (json && json.status === 'ok') {
+          const processedIds = new Set(batch.map(b => b.opId));
+          uiState.pendingQueue = uiState.pendingQueue.filter(item => !processedIds.has(item.opId));
+          saveSyncQueue();
+
+          if (uiState.pendingQueue.length === 0) {
+            updateSyncBadge('synced');
+          } else {
+            uiState.isFlushingQueue = false;
+            flushSyncQueue(isSilent);
+            return;
+          }
+        } else {
+          throw new Error((json && json.message) || 'Erreur serveur');
+        }
+      } catch (err) {
+        console.warn('File de synchro mise en attente (hors-ligne) :', err);
+        updateSyncBadge('error', `En attente (${uiState.pendingQueue.length})`);
+      } finally {
+        uiState.isFlushingQueue = false;
+      }
+    }
+
+    function updateSyncBadge(status, customLabel) {
+      uiState.syncStatus = status;
+      const pill = document.getElementById('sync-pill');
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const icon = document.getElementById('sync-icon');
+      if (!pill || !dot || !label) return;
+
+      if (icon) icon.classList.remove('animate-spin');
+
+      if (status === 'synced') {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-400 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        label.textContent = customLabel || 'Google Sheets synchronisé';
+      } else if (status === 'syncing') {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/90 border border-amber-500/40 text-amber-300 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0';
+        label.textContent = customLabel || 'Synchronisation...';
+        if (icon) icon.classList.add('animate-spin');
+      } else if (status === 'error') {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/90 border border-rose-500/40 text-rose-300 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+        label.textContent = customLabel || 'Hors-ligne (Local actif)';
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+        label.textContent = customLabel || 'Mode local';
+      }
+    }
+
+    async function triggerManualSync() {
+      if (!appData.settings.appsScriptUrl) {
+        showToast('Aucune URL Google Sheets configurée (voir Espace Prof).', 'info');
+        return;
+      }
+      if (uiState.pendingQueue.length > 0) {
+        await flushSyncQueue(false);
+      }
+      await pullFromGoogleSheets(false);
+    }
+
+    function buildClassesPayload() {
+      return appData.classes.map(clsName => ({
+        id: 'cls_' + clsName.toLowerCase().replace(/[^a-z0-9]/g, '_'),
+        name: clsName,
+        students: appData.students
+          .filter(s => s.className === clsName)
+          .map(s => ({
+            id: s.id,
+            lastName: s.lastName,
+            firstName: s.firstName,
+            gender: getSavedGenderOverride(s) || normalizeGender(s.gender, s.firstName),
+            c1: (s.competencies && s.competencies.c1) || 0,
+            c2: (s.competencies && s.competencies.c2) || 0,
+            c3: (s.competencies && s.competencies.c3) || 0,
+            c4: (s.competencies && s.competencies.c4) || 0,
+            routes: Array.isArray(s.routes) ? s.routes : [],
+            updatedAt: Date.now()
+          }))
+      }));
+    }
+
+    function mergeRemoteWithLocal(remoteData) {
+      if (!remoteData) return false;
+      const pendingAddRouteIds = new Set();
+      const pendingDeleteRouteIds = new Set();
+      const pendingCompMap = {};
+      const pendingGenderMap = {};
+
+      uiState.pendingQueue.forEach(op => {
+        if (op.type === 'add_route' && op.route && op.route.id) pendingAddRouteIds.add(op.route.id);
+        if (op.type === 'delete_route' && op.routeId) pendingDeleteRouteIds.add(op.routeId);
+        if (op.type === 'set_competency' && op.studentId && op.compId) {
+          pendingCompMap[`${op.studentId}_${op.compId}`] = op.value;
+        }
+        if (op.type === 'set_gender' && op.studentId) {
+          pendingGenderMap[op.studentId] = op.gender;
+        }
+      });
+
+      const localById = new Map(appData.students.map(s => [s.id, s]));
+      const mergedStudents = [];
+      const seenIds = new Set();
+
+      remoteData.students.forEach(remStu => {
+        seenIds.add(remStu.id);
+        const locStu = localById.get(remStu.id);
+        const overrideG = getSavedGenderOverride(remStu);
+        if (!locStu) {
+          mergedStudents.push({
+            ...remStu,
+            gender: overrideG || normalizeGender(remStu.gender, remStu.firstName)
+          });
+          return;
+        }
+
+        const routeMap = new Map();
+        (remStu.routes || []).forEach(r => {
+          if (!pendingDeleteRouteIds.has(r.id)) routeMap.set(r.id, r);
+        });
+        (locStu.routes || []).forEach(r => {
+          if (pendingAddRouteIds.has(r.id) && !routeMap.has(r.id)) {
+            routeMap.set(r.id, r);
+          }
+        });
+
+        const mergedComps = { ...(remStu.competencies || { c1: 0, c2: 0, c3: 0, c4: 0 }) };
+        ['c1', 'c2', 'c3', 'c4'].forEach(cid => {
+          const key = `${remStu.id}_${cid}`;
+          if (Object.prototype.hasOwnProperty.call(pendingCompMap, key)) {
+            mergedComps[cid] = pendingCompMap[key];
+          }
+        });
+
+        const resolvedGender = Object.prototype.hasOwnProperty.call(pendingGenderMap, remStu.id)
+          ? pendingGenderMap[remStu.id]
+          : (overrideG || locStu.gender || remStu.gender || inferGenderFromFirstName(remStu.firstName));
+
+        mergedStudents.push({
+          ...remStu,
+          gender: resolvedGender,
+          competencies: mergedComps,
+          routes: Array.from(routeMap.values())
+        });
+      });
+
+      appData.students.forEach(locStu => {
+        if (!seenIds.has(locStu.id) && uiState.pendingQueue.some(op => op.studentId === locStu.id)) {
+          mergedStudents.push(locStu);
+        }
+      });
+
+      const classSet = new Set([...(remoteData.classes || []), ...mergedStudents.map(s => s.className)]);
+      appData.classes = Array.from(classSet).filter(Boolean);
+      appData.students = mergedStudents;
+      syncClassesFromStudents();
+      return true;
+    }
+
+    function normalizeRemotePayload(rawJson) {
+      let obj = rawJson;
+      if (typeof obj === 'string') {
+        try { obj = JSON.parse(obj); } catch (e) { return null; }
+      }
+      if (!obj || typeof obj !== 'object') return null;
+      if (obj.data && typeof obj.data === 'object') obj = obj.data;
+
+      const students = [];
+      const classes = [];
+      const usedIds = new Set();
+
+      function resolveUniqueStudentId(className, lastName, firstName, idx) {
+        const deterministicId = buildDeterministicStudentId(className, lastName, firstName, idx);
+        let candidate = deterministicId;
+        if (usedIds.has(candidate)) {
+          candidate = `${deterministicId}_${idx}`;
+        }
+        usedIds.add(candidate);
+        return candidate;
+      }
+
+      if (Array.isArray(obj.students)) {
+        obj.students.forEach((s, idx) => {
+          const clsName = s.className || s.classe || '4ème E';
+          const lName = (s.lastName || s.nom || '').toUpperCase();
+          const fName = s.firstName || s.prenom || '';
+          students.push({
+            id: resolveUniqueStudentId(clsName, lName, fName, idx),
+            className: clsName,
+            lastName: lName,
+            firstName: fName,
+            gender: normalizeGender(s.gender || s.sexe || '', fName),
+            competencies: s.competencies || {
+              c1: Number(s.c1) || 0,
+              c2: Number(s.c2) || 0,
+              c3: Number(s.c3) || 0,
+              c4: Number(s.c4) || 0
+            },
+            routes: Array.isArray(s.routes) ? s.routes : []
+          });
+        });
+      }
+
+      if (Array.isArray(obj.classes)) {
+        obj.classes.forEach(cls => {
+          if (typeof cls === 'string') {
+            classes.push(cls);
+          } else if (cls && cls.name) {
+            classes.push(cls.name);
+            if (Array.isArray(cls.students) && students.length === 0) {
+              cls.students.forEach((s, idx) => {
+                const lName = (s.lastName || '').toUpperCase();
+                const fName = s.firstName || '';
+                students.push({
+                  id: resolveUniqueStudentId(cls.name, lName, fName, idx),
+                  className: cls.name,
+                  lastName: lName,
+                  firstName: fName,
+                  gender: normalizeGender(s.gender || '', fName),
+                  competencies: s.competencies || {
+                    c1: Number(s.c1) || 0,
+                    c2: Number(s.c2) || 0,
+                    c3: Number(s.c3) || 0,
+                    c4: Number(s.c4) || 0
+                  },
+                  routes: Array.isArray(s.routes) ? s.routes : []
+                });
+              });
+            }
+          }
+        });
+      }
+
+      return { classes, students };
+    }
+
+    async function pullFromGoogleSheets(isSilent = true) {
+      const url = appData.settings.appsScriptUrl;
+      if (!url) {
+        updateSyncBadge('local');
+        return;
+      }
+
+      updateSyncBadge('syncing', 'Chargement...');
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=get&t=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        let rawJson;
+        try {
+          rawJson = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('Réponse non-JSON reçue depuis Google Apps Script.');
+        }
+
+        const normalized = normalizeRemotePayload(rawJson);
+        if (!normalized) {
+          throw new Error('Structure JSON non reconnue.');
+        }
+
+        if (normalized.students.length > 0 || normalized.classes.length > 0) {
+          mergeRemoteWithLocal(normalized);
+          saveToLocalStorage(false);
+          renderApp();
+          if (!isSilent) showToast('Données fusionnées depuis Google Sheets !', 'success');
+        } else if (!isSilent) {
+          showToast('Feuille Google Sheets vierge : données locales conservées.', 'info');
+        }
+
+        updateSyncBadge(uiState.pendingQueue.length > 0 ? 'error' : 'synced');
+      } catch (err) {
+        console.error('Erreur pullFromGoogleSheets:', err);
+        updateSyncBadge('error', 'Hors-ligne (Local actif)');
+        if (!isSilent) {
+          showToast('Impossible de joindre Google Sheets : ' + err.message, 'error');
+        }
+      }
+    }
+
+    async function pushToGoogleSheets(isManual = false) {
+      const url = appData.settings.appsScriptUrl;
+      if (!url) {
+        updateSyncBadge('local');
+        if (isManual) showToast('Aucune URL Google Sheets configurée.', 'info');
+        return;
+      }
+
+      updateSyncBadge('syncing', 'Envoi vers Sheets...');
+      try {
+        const payload = {
+          action: 'sync',
+          classes: buildClassesPayload(),
+          students: appData.students
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        const json = JSON.parse(text);
+
+        if (json && json.status === 'ok') {
+          uiState.pendingQueue = [];
+          saveSyncQueue();
+          updateSyncBadge('synced');
+          if (isManual) showToast('Synchronisation complète vers Google Sheets réussie !', 'success');
+        } else {
+          throw new Error((json && json.message) || 'Réponse serveur invalide');
+        }
+      } catch (err) {
+        console.error('Erreur pushToGoogleSheets:', err);
+        updateSyncBadge('error', 'Erreur synchro (Local OK)');
+        if (isManual) showToast('Échec de l’envoi vers Google Sheets : ' + err.message, 'error');
+      }
+    }
+
+    function computeStudentStats(stu) {
+      const routes = Array.isArray(stu.routes) ? stu.routes : [];
+      const totalMeters = routes.reduce((acc, r) => acc + (Number(r.meters) || 0), 0);
+      const summitRoutes = routes.filter(r => r.heightLabel === 'Sommet' || Number(r.meters) === 9);
+      const summits = summitRoutes.length;
+      const avgMeters = routes.length ? (totalMeters / routes.length).toFixed(1).replace('.', ',') : '0';
+
+      let recordRoute = null;
+      let maxGradeIdx = -1;
+      summitRoutes.forEach(r => {
+        const idx = GRADES.indexOf(r.grade);
+        if (idx >= maxGradeIdx) {
+          maxGradeIdx = idx;
+          recordRoute = r;
+        }
+      });
+
+      return {
+        count: routes.length,
+        totalMeters,
+        summits,
+        avgMeters,
+        recordRoute
+      };
+    }
+
+    function switchSpace(newSpace) {
+      uiState.space = newSpace;
+      renderApp();
+    }
+
+    function toggleHeaderSpace() {
+      if (uiState.space === 'teacher') {
+        switchSpace('student');
+      } else {
+        openTeacherAuthModal();
+      }
+    }
+
+    function selectHeaderClass(clsName) {
+      if (uiState.space === 'teacher') {
+        uiState.teacherSelectedClass = clsName;
+      } else {
+        uiState.selectedClass = clsName;
+        uiState.selectedStudentId = null;
+      }
+      renderApp();
+    }
+
+    function renderHeaderControls() {
+      const spaceBtn = document.getElementById('header-space-btn');
+      const tabsContainer = document.getElementById('header-tabs-container');
+      const modeDesc = document.getElementById('header-mode-description');
+      const classesList = document.getElementById('header-classes-list');
+      const addClassBtn = document.getElementById('header-add-class-btn');
+
+      if (uiState.space === 'teacher') {
+        spaceBtn.className = 'touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md';
+        spaceBtn.innerHTML = '<span>Retour Espace Élève</span>';
+        addClassBtn.classList.remove('hidden');
+        addClassBtn.classList.add('inline-flex');
+
+        const teacherTabs = [
+          { id: 'eval', label: '1. Évaluation (4 compétences)' },
+          { id: 'manage', label: '2. Classes & Élèves (CSV)' },
+          { id: 'sync', label: '3. Google Sheets & Mot de passe' }
+        ];
+        tabsContainer.innerHTML = teacherTabs.map(t => {
+          const active = uiState.teacherTab === t.id;
+          return `<button type="button" onclick="uiState.teacherTab='${t.id}'; renderApp();" class="touch-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+            active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
+          }">${t.label}</button>`;
+        }).join('');
+        modeDesc.textContent = 'Mode actuel : Espace Enseignant (validation des compétences et exports CSV)';
+      } else {
+        spaceBtn.className = 'touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-950/50';
+        spaceBtn.innerHTML = `
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Espace Prof</span>
+        `;
+        addClassBtn.classList.add('hidden');
+        addClassBtn.classList.remove('inline-flex');
+
+        const studentTabs = [
+          { id: 'track', label: '1. Fiche élève & Voies' },
+          { id: 'bilan', label: '2. Classement & Compteurs' },
+          { id: 'tutorials', label: '3. Tutoriels vidéo' }
+        ];
+        tabsContainer.innerHTML = studentTabs.map(t => {
+          const active = uiState.studentTab === t.id;
+          return `<button type="button" onclick="uiState.studentTab='${t.id}'; renderApp();" class="touch-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+            active ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
+          }">${t.label}</button>`;
+        }).join('');
+        modeDesc.textContent = 'Mode actuel : Enregistrement des voies et calcul de hauteur par élève';
+      }
+
+      const activeClass = uiState.space === 'teacher' ? uiState.teacherSelectedClass : uiState.selectedClass;
+      if (appData.classes.length === 0) {
+        classesList.innerHTML = '<span class="text-xs text-slate-400 italic">Aucune classe enregistrée</span>';
+      } else {
+        classesList.innerHTML = appData.classes.map(clsName => {
+          const count = appData.students.filter(s => s.className === clsName).length;
+          const active = clsName === activeClass;
+          return `
+            <button
+              type="button"
+              onclick="selectHeaderClass('${escapeHtml(clsName)}')"
+              class="touch-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                active ? 'bg-white text-slate-900 shadow-sm' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+              }"
+            >
+              <span>${escapeHtml(clsName)}</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[11px] font-black ${
+                active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-700 text-slate-300'
+              }">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderApp() {
+      syncClassesFromStudents();
+      renderHeaderControls();
+      if (uiState.space === 'teacher') {
+        renderTeacherSpace();
+      } else {
+        renderStudentSpace();
+      }
+    }
+
+    function renderStudentSpace() {
+      const main = document.getElementById('app-main');
+      if (uiState.studentTab === 'tutorials') {
+        renderStudentTutorialsTab(main);
+        return;
+      }
+      if (uiState.studentTab === 'bilan') {
+        renderStudentClassBilanTab(main);
+        return;
+      }
+
+      const selectedStudent = appData.students.find(s => String(s.id) === String(uiState.selectedStudentId));
+      if (selectedStudent) {
+        renderStudentDetailView(main, selectedStudent);
+      } else {
+        renderStudentPickerView(main);
+      }
+    }
+
+    function renderStudentPickerView(container) {
+      const clsName = uiState.selectedClass;
+      if (!clsName) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 sm:p-12 text-center border border-slate-200 shadow-sm max-w-xl mx-auto space-y-4">
+            <h2 class="text-2xl font-black text-slate-900">Aucune classe disponible</h2>
+            <p class="text-sm text-slate-600">L'enseignant doit d'abord créer ou importer une classe depuis l'<strong>Espace Prof</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const classStudents = appData.students
+        .filter(s => s.className === clsName)
+        .sort((a, b) => (a.lastName || '').localeCompare(b.lastName || '', 'fr'));
+
+      const q = stripAccentsLower(uiState.studentSearch);
+      const filtered = classStudents.filter(s =>
+        stripAccentsLower(`${s.firstName} ${s.lastName} ${s.lastName} ${s.firstName}`).includes(q)
+      );
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">Classe : ${escapeHtml(clsName)}</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5">Sélectionne ton nom</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Accède à ta fiche personnelle pour voir tes compétences sécurité et ajouter tes voies.</p>
+            </div>
+            <div class="relative w-full md:w-72">
+              <input
+                type="text"
+                value="${escapeHtml(uiState.studentSearch)}"
+                oninput="uiState.studentSearch = this.value; renderStudentSpace();"
+                placeholder="Rechercher mon nom ou prénom..."
+                class="w-full pl-4 pr-10 py-3 rounded-2xl border border-slate-300 text-sm font-bold focus:border-emerald-500 outline-none"
+              />
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-3xl p-8 text-center border border-slate-200">
+              <p class="text-base font-extrabold text-slate-700">Aucun élève trouvé dans cette classe.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${filtered.map(stu => {
+                const stats = computeStudentStats(stu);
+                const c1Style = LEVEL_STYLES[(stu.competencies && stu.competencies.c1) || 0];
+                const c2Style = LEVEL_STYLES[(stu.competencies && stu.competencies.c2) || 0];
+                const safeId = escapeHtml(String(stu.id));
+                return `
+                  <div
+                    onclick="uiState.selectedStudentId='${safeId}'; renderStudentSpace(); window.scrollTo({top:0, behavior:'smooth'});"
+                    class="cursor-pointer bg-white hover:bg-emerald-50/40 rounded-3xl p-5 shadow-sm hover:shadow-md border border-slate-200 hover:border-emerald-400 active:scale-[0.99] transition flex flex-col justify-between space-y-4"
+                  >
+                    <div>
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            ${renderGenderBadge(stu.gender, 'sm', stu.firstName)}
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400 truncate">${escapeHtml(stu.lastName)}</p>
+                          </div>
+                          <h3 class="text-lg font-black text-slate-900 mt-0.5 truncate">${escapeHtml(stu.firstName)}</h3>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-2xl bg-[#131b2e] text-white text-right shrink-0">
+                          <span class="text-base font-black text-emerald-400">${stats.totalMeters}</span>
+                          <span class="text-[11px] font-bold text-slate-300"> m</span>
+                        </div>
+                      </div>
+
+                      <div class="mt-3.5 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl border ${c1Style.badgeBg}">
+                          <span class="font-bold">Encordement</span>
+                          <span class="inline-flex items-center gap-1.5 font-extrabold">
+                            <span class="w-2.5 h-2.5 rounded-full ${c1Style.dot}"></span>
+                            ${c1Style.label}
+                          </span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl border ${c2Style.badgeBg}">
+                          <span class="font-bold">Assurage</span>
+                          <span class="inline-flex items-center gap-1.5 font-extrabold">
+                            <span class="w-2.5 h-2.5 rounded-full ${c2Style.dot}"></span>
+                            ${c2Style.label}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                      <span>${stats.count} voie${stats.count > 1 ? 's' : ''}${stats.recordRoute ? ` • Record : <strong class="text-indigo-700">${escapeHtml(stats.recordRoute.grade)}</strong>` : ''}</span>
+                      <span class="text-emerald-700 font-extrabold">Ouvrir →</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderStudentDetailView(container, stu) {
+      const stats = computeStudentStats(stu);
+      const c1Level = (stu.competencies && stu.competencies.c1) || 0;
+      const c2Level = (stu.competencies && stu.competencies.c2) || 0;
+      const routes = [...(stu.routes || [])].reverse();
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onclick="uiState.selectedStudentId = null; renderStudentSpace();"
+              class="touch-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm border border-slate-200 shadow-sm"
+            >
+              <span>← Changer d'élève</span>
+            </button>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Fiche individuelle Escalade 4ème</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">${escapeHtml(stu.className)}</span>
+                  ${renderGenderBadge(stu.gender, 'lg', stu.firstName)}
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">
+                  ${escapeHtml(stu.firstName)} <span class="uppercase">${escapeHtml(stu.lastName)}</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+                  Vérifie tes niveaux de sécurité validés par l'enseignant, puis enregistre chaque voie montée.
+                </p>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-slate-100">
+                <button
+                  type="button"
+                  onclick="openRouteModal()"
+                  class="touch-btn w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg shadow-emerald-600/20"
+                >
+                  <span>+ Ajouter une nouvelle voie</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-[#131b2e] text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Hauteur totale grimpée</span>
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-slate-200 text-xs font-bold">${stats.count} voie${stats.count > 1 ? 's' : ''}</span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2.5">
+                  <span class="text-5xl sm:text-6xl font-black tracking-tight text-emerald-400">${stats.totalMeters}</span>
+                  <span class="text-2xl font-bold text-slate-300">mètres</span>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-3 gap-2.5 text-center">
+                <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-800">
+                  <p class="text-[11px] font-bold text-slate-400 uppercase">Record (Sommet)</p>
+                  <p class="text-lg sm:text-xl font-black text-amber-300 mt-0.5">
+                    ${stats.recordRoute ? escapeHtml(stats.recordRoute.grade) : '—'}
+                  </p>
+                  ${stats.recordRoute ? `<p class="text-[10px] text-slate-400 font-semibold">Couloir ${stats.recordRoute.lane} • en entier</p>` : ''}
+                </div>
+                <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-800">
+                  <p class="text-[11px] font-bold text-slate-400 uppercase">Sommets atteints</p>
+                  <p class="text-lg sm:text-xl font-black text-white mt-0.5">${stats.summits}</p>
+                </div>
+                <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-800">
+                  <p class="text-[11px] font-bold text-slate-400 uppercase">Moyenne / voie</p>
+                  <p class="text-lg sm:text-xl font-black text-emerald-300 mt-0.5">${stats.avgMeters} m</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">Mes compétences sécurité (évaluées par l'enseignant)</h3>
+              <span class="text-xs font-bold text-slate-500">Lecture seule</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${[COMPETENCIES[0], COMPETENCIES[1]].map((comp, idx) => {
+                const lvl = idx === 0 ? c1Level : c2Level;
+                const st = LEVEL_STYLES[lvl];
+                const lvlObj = lvl ? comp.levels[lvl] : null;
+                return `
+                  <div class="rounded-3xl p-5 sm:p-6 shadow-sm border-2 ${st.cardBg} flex flex-col justify-between space-y-3">
+                    <div>
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${st.badgeBg} mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full ${st.dot}"></span>
+                        ${lvlObj ? escapeHtml(lvlObj.label) : 'En attente de validation prof'}
+                      </span>
+                      <h4 class="text-base sm:text-lg font-black text-slate-900 leading-snug">${escapeHtml(comp.title)}</h4>
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-700 bg-white/85 p-3.5 rounded-2xl border border-slate-200/80 leading-relaxed">
+                      ${lvlObj ? escapeHtml(lvlObj.desc) : "Ton enseignant n'a pas encore validé ce niveau de maîtrise."}
+                    </p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">Historique des voies montées (${routes.length})</h3>
+              <button type="button" onclick="openRouteModal()" class="touch-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">
+                + Ajouter une nouvelle voie
+              </button>
+            </div>
+
+            ${routes.length === 0 ? `
+              <div class="bg-white rounded-3xl p-8 text-center border border-slate-200">
+                <p class="text-base font-extrabold text-slate-800">Aucune voie enregistrée</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Clique sur <strong>+ Ajouter une nouvelle voie</strong> dès que tu descends d'une voie.</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${routes.map((r, idx) => `
+                  <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                      <div class="w-12 h-12 rounded-2xl bg-[#131b2e] text-white flex flex-col items-center justify-center shrink-0">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase leading-none">Couloir</span>
+                        <span class="text-lg font-black text-emerald-400 leading-tight">${escapeHtml(r.lane)}</span>
+                      </div>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-extrabold">${escapeHtml(r.grade)}</span>
+                          <span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">+${r.meters} m</span>
+                        </div>
+                        <p class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(r.heightLabel)}</p>
+                        <p class="text-[11px] font-semibold text-slate-400">Voie #${routes.length - idx}${r.date ? ' • ' + escapeHtml(r.date) : ''}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="confirmDeleteRoute('${escapeHtml(String(r.id))}')"
+                      title="Supprimer cette voie"
+                      class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition shrink-0"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentClassBilanTab(container) {
+      const clsName = uiState.selectedClass;
+      const students = appData.students
+        .filter(s => s.className === clsName)
+        .map(s => ({ ...s, stats: computeStudentStats(s) }))
+        .sort((a, b) => b.stats.totalMeters - a.stats.totalMeters);
+
+      const classTotalMeters = students.reduce((acc, s) => acc + s.stats.totalMeters, 0);
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">Cumul collectif • ${escapeHtml(clsName || '')}</span>
+              <h2 class="text-2xl font-black text-slate-900 mt-1.5">Compteurs de hauteur grimpée</h2>
+            </div>
+            <div class="px-5 py-3 rounded-2xl bg-[#131b2e] text-white text-right">
+              <p class="text-[11px] font-bold text-slate-400 uppercase">Total de la classe</p>
+              <p class="text-2xl sm:text-3xl font-black text-emerald-400">${classTotalMeters} m</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="divide-y divide-slate-100">
+              ${students.map((stu, idx) => `
+                <div class="p-4 sm:px-6 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                    ${renderGenderBadge(stu.gender, 'sm', stu.firstName)}
+                    <div class="truncate">
+                      <p class="text-sm sm:text-base font-black text-slate-900 truncate">${escapeHtml(stu.firstName)} <span class="uppercase">${escapeHtml(stu.lastName)}</span></p>
+                      <p class="text-xs text-slate-500 font-semibold">${stu.stats.count} voie${stu.stats.count > 1 ? 's' : ''}${stu.stats.recordRoute ? ` • Record : ${escapeHtml(stu.stats.recordRoute.grade)}` : ''}</p>
+                    </div>
+                  </div>
+                  <span class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-black text-sm shrink-0">
+                    ${stu.stats.totalMeters} m
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentTutorialsTab(container) {
+      const activeIdx = uiState.tutorialTab || 0;
+      const tut = TUTORIALS[activeIdx] || TUTORIALS[0];
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">Ressources techniques EPS</span>
+              <h2 class="text-2xl font-black text-slate-900 mt-1.5">Tutoriels vidéo — Assurage &amp; Nœuds</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 bg-slate-100 rounded-2xl">
+              ${TUTORIALS.map((item, idx) => `
+                <button
+                  type="button"
+                  onclick="uiState.tutorialTab = ${idx}; renderStudentSpace();"
+                  class="touch-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                    activeIdx === idx
+                      ? 'bg-[#131b2e] text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                  }"
+                >
+                  ${escapeHtml(item.title)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-black text-slate-900">${escapeHtml(tut.title)}</h3>
+                <p class="text-xs sm:text-sm text-slate-500">${escapeHtml(tut.subtitle)}</p>
+              </div>
+              <a
+                href="${escapeHtml(tut.youtubeLink)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="touch-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold"
+              >
+                <span>Ouvrir sur YouTube ↗</span>
+              </a>
+            </div>
+
+            <div class="aspect-video w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shadow-inner">
+              <iframe
+                src="${escapeHtml(tut.videoUrl)}"
+                title="${escapeHtml(tut.title)}"
+                class="w-full h-full"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+              <p class="text-sm font-black text-amber-950">${escapeHtml(tut.reminderTitle)}</p>
+              <ul class="space-y-1 text-xs sm:text-sm font-semibold text-amber-900">
+                ${tut.steps.map(st => `<li>• ${escapeHtml(st)}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-base font-black text-slate-900">Fiche mémo illustrée (PDF)</h4>
+                <a
+                  href="${escapeHtml(tut.pdfDirectUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="touch-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold"
+                >
+                  <span>Ouvrir le PDF en grand ↗</span>
+                </a>
+              </div>
+              <div class="w-full h-[540px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                <iframe src="${escapeHtml(tut.pdfPreviewUrl)}" class="w-full h-full" frameborder="0"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openRouteModal() {
+      uiState.newRoute = { lane: 1, grade: 'Toutes couleurs', heightLabel: 'Sommet', meters: 9 };
+      renderRouteModalBody();
+      const modal = document.getElementById('route-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRouteModal() {
+      const modal = document.getElementById('route-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderRouteModalBody() {
+      const body = document.getElementById('route-modal-body');
+      const { lane, grade, heightLabel, meters } = uiState.newRoute;
+
+      body.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-600">1. Numéro du couloir (1 à 27)</label>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Couloir ${lane}</span>
+          </div>
+          <div class="grid grid-cols-7 sm:grid-cols-9 gap-1.5">
+            ${Array.from({ length: 27 }, (_, i) => i + 1).map(n => `
+              <button
+                type="button"
+                onclick="uiState.newRoute.lane = ${n}; renderRouteModalBody();"
+                class="py-2.5 rounded-xl text-xs font-extrabold border transition ${
+                  lane === n ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }"
+              >${n}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">2. Cotation de la voie</label>
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            ${GRADES.map(g => `
+              <button
+                type="button"
+                onclick="uiState.newRoute.grade = '${escapeHtml(g)}'; renderRouteModalBody();"
+                class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition ${
+                  grade === g ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }"
+              >${escapeHtml(g)}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">3. Hauteur atteinte</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${HEIGHT_OPTIONS.map(h => `
+              <button
+                type="button"
+                onclick="uiState.newRoute.heightLabel = '${escapeHtml(h.label)}'; uiState.newRoute.meters = ${h.meters}; renderRouteModalBody();"
+                class="py-2.5 px-2 rounded-xl text-xs font-extrabold border flex flex-col items-center transition ${
+                  heightLabel === h.label ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }"
+              >
+                <span>${escapeHtml(h.label)}</span>
+                <span class="text-[10px] opacity-80">${h.meters} m</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-xs sm:text-sm font-extrabold text-slate-700">
+            Couloir ${lane} &bull; ${escapeHtml(grade)} &bull; ${escapeHtml(heightLabel)} (+${meters} m)
+          </p>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button type="button" onclick="closeRouteModal()" class="touch-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Annuler</button>
+            <button type="button" onclick="saveNewRoute()" class="touch-btn flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md">Enregistrer</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveNewRoute() {
+      const stu = appData.students.find(s => String(s.id) === String(uiState.selectedStudentId));
+      if (!stu) return;
+      if (!Array.isArray(stu.routes)) stu.routes = [];
+
+      const routeObj = {
+        id: uid('rt'),
+        lane: uiState.newRoute.lane,
+        grade: uiState.newRoute.grade,
+        heightLabel: uiState.newRoute.heightLabel,
+        meters: uiState.newRoute.meters,
+        date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
+      };
+
+      stu.routes.push(routeObj);
+
+      closeRouteModal();
+      saveToLocalStorage(false);
+      enqueueAtomicOperation({
+        type: 'add_route',
+        studentId: stu.id,
+        className: stu.className,
+        lastName: stu.lastName,
+        firstName: stu.firstName,
+        gender: getSavedGenderOverride(stu) || normalizeGender(stu.gender, stu.firstName),
+        route: routeObj
+      });
+      showToast(`Voie enregistrée (+${uiState.newRoute.meters} m) !`, 'success');
+      renderStudentSpace();
+    }
+
+    function confirmDeleteRoute(routeId) {
+      const stu = appData.students.find(s => String(s.id) === String(uiState.selectedStudentId));
+      if (!stu) return;
+      openConfirmModal(
+        'Supprimer cette voie ?',
+        'Cette ascension sera retirée de ton historique et de ton total en mètres.',
+        () => {
+          stu.routes = (stu.routes || []).filter(r => String(r.id) !== String(routeId));
+          saveToLocalStorage(false);
+          enqueueAtomicOperation({
+            type: 'delete_route',
+            studentId: stu.id,
+            routeId: routeId
+          });
+          showToast('Voie supprimée.', 'info');
+          renderStudentSpace();
+        }
+      );
+    }
+
+    function renderTeacherSpace() {
+      const main = document.getElementById('app-main');
+      main.innerHTML = `<div id="teacher-tab-body"></div>`;
+      const body = document.getElementById('teacher-tab-body');
+
+      if (uiState.teacherTab === 'manage') {
+        renderTeacherManageTab(body);
+      } else if (uiState.teacherTab === 'sync') {
+        renderTeacherSyncTab(body);
+      } else {
+        renderTeacherEvalTab(body);
+      }
+    }
+
+    function renderTeacherEvalTab(container) {
+      const clsName = uiState.teacherSelectedClass;
+      if (!clsName) {
+        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200 font-bold text-slate-700">Créez ou importez d'abord une classe dans l'onglet 2.</div>`;
+        return;
+      }
+
+      const students = appData.students
+        .filter(s => s.className === clsName)
+        .sort((a, b) => (a.lastName || '').localeCompare(b.lastName || '', 'fr'));
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-black text-slate-900">Évaluation — <span class="text-emerald-600">${escapeHtml(clsName)}</span></h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Validez les 4 compétences (1 = Rouge, 2 = Jaune, 3 = Vert clair, 4 = Vert foncé).</p>
+            </div>
+            <button type="button" onclick="exportClassCsv('${escapeHtml(clsName)}')" class="touch-btn px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm">
+              Exporter CSV (${escapeHtml(clsName)})
+            </button>
+          </div>
+
+          ${students.length === 0 ? `
+            <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 font-bold text-slate-600">Aucun élève dans cette classe.</div>
+          ` : `
+            <div class="space-y-4">
+              ${students.map(stu => {
+                const stats = computeStudentStats(stu);
+                const comps = stu.competencies || { c1: 0, c2: 0, c3: 0, c4: 0 };
+                const safeId = escapeHtml(String(stu.id));
+                return `
+                  <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                      <div class="flex items-center gap-2.5">
+                        ${renderGenderBadge(stu.gender, 'sm', stu.firstName)}
+                        <div>
+                          <h3 class="text-base sm:text-lg font-black text-slate-900">${escapeHtml(stu.lastName)} <span class="font-bold text-slate-700">${escapeHtml(stu.firstName)}</span></h3>
+                          <p class="text-xs font-bold text-slate-500">${stats.count} voie${stats.count > 1 ? 's' : ''} • <span class="text-emerald-700">${stats.totalMeters} m</span>${stats.recordRoute ? ` • Record : ${escapeHtml(stats.recordRoute.grade)}` : ''}</p>
+                        </div>
+                      </div>
+                      <button type="button" onclick="openTeacherRoutesModal('${safeId}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
+                        Détail des voies
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+                      ${COMPETENCIES.map(comp => {
+                        const val = comps[comp.id] || 0;
+                        return `
+                          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                            <p class="text-xs font-extrabold text-slate-800">${escapeHtml(comp.shortTitle)}</p>
+                            <div class="grid grid-cols-4 gap-1.5">
+                              ${[1, 2, 3, 4].map(lvl => {
+                                const active = val === lvl;
+                                const st = LEVEL_STYLES[lvl];
+                                return `
+                                  <button
+                                    type="button"
+                                    onclick="setStudentCompetency('${safeId}', '${comp.id}', ${lvl})"
+                                    class="py-2 rounded-xl text-xs font-black border flex flex-col items-center ${
+                                      active ? st.btnActive : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                                    }"
+                                  >
+                                    <span>${lvl}</span>
+                                    <span class="w-2 h-2 rounded-full mt-0.5 ${active ? 'bg-white' : st.dot}"></span>
+                                  </button>
+                                `;
+                              }).join('')}
+                            </div>
+                            <p class="text-[11px] font-bold text-slate-600 truncate">${val ? escapeHtml(comp.levels[val].label) : 'Non évalué'}</p>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setStudentCompetency(studentId, compId, levelVal) {
+      const stu = appData.students.find(s => String(s.id) === String(studentId));
+      if (!stu) return;
+      if (!stu.competencies) stu.competencies = { c1: 0, c2: 0, c3: 0, c4: 0 };
+      const newVal = stu.competencies[compId] === levelVal ? 0 : levelVal;
+      stu.competencies[compId] = newVal;
+      saveToLocalStorage(false);
+      enqueueAtomicOperation({
+        type: 'set_competency',
+        studentId: stu.id,
+        className: stu.className,
+        lastName: stu.lastName,
+        firstName: stu.firstName,
+        gender: getSavedGenderOverride(stu) || normalizeGender(stu.gender, stu.firstName),
+        compId: compId,
+        value: newVal
+      });
+      renderTeacherEvalTab(document.getElementById('teacher-tab-body'));
+    }
+
+    function setStudentGender(studentId, genderVal) {
+      const stu = appData.students.find(s => String(s.id) === String(studentId));
+      if (!stu) return;
+      stu.gender = genderVal;
+      saveGenderOverride(stu, genderVal);
+      saveToLocalStorage(true);
+      enqueueAtomicOperation({
+        type: 'set_gender',
+        studentId: stu.id,
+        className: stu.className,
+        lastName: stu.lastName,
+        firstName: stu.firstName,
+        gender: genderVal
+      });
+      renderApp();
+      showToast(`Genre mis à jour (${genderVal === 'F' ? '♀ Fille' : '♂ Garçon'}) pour ${stu.firstName} ${stu.lastName}.`, 'success');
+    }
+
+    function renderTeacherManageTab(container) {
+      const clsName = uiState.teacherSelectedClass || '';
+      const students = appData.students
+        .filter(s => s.className === clsName)
+        .sort((a, b) => (a.lastName || '').localeCompare(b.lastName || '', 'fr'));
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+              <h3 class="text-lg font-black text-slate-900">Importer une liste CSV</h3>
+              <p class="text-xs text-slate-500">Reconnaît automatiquement <strong>Classe</strong>, <strong>Nom</strong>, <strong>Prénom</strong> et <strong>Sexe</strong> (Féminin / Masculin), même depuis Excel français.</p>
+              <input type="file" accept=".csv,.txt" onchange="handleCsvUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-indigo-600 file:text-white cursor-pointer" />
+              ${uiState.csvPreviewRows.length > 0 ? `
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-2">
+                  <p class="font-extrabold">${uiState.csvPreviewRows.length} élève(s) prêt(s) à importer</p>
+                  <button type="button" onclick="confirmCsvImport()" class="touch-btn px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">Confirmer l'import</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+              <h3 class="text-lg font-black text-slate-900">Ajouter un élève manuellement</h3>
+              <form onsubmit="handleAddManualStudent(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <input type="text" id="manual-stu-class" value="${escapeHtml(clsName)}" required placeholder="Classe (ex: 4ème E)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+                  <select id="manual-stu-gender" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                    <option value="">Sexe (auto via prénom)</option>
+                    <option value="F">Fille (♀)</option>
+                    <option value="M">Garçon (♂)</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <input type="text" id="manual-stu-last" required placeholder="NOM" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold uppercase" />
+                  <input type="text" id="manual-stu-first" required placeholder="Prénom" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+                </div>
+                <button type="submit" class="touch-btn w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">Ajouter l'élève</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-black text-slate-900">Élèves de ${escapeHtml(clsName || 'la classe')} (${students.length})</h3>
+              ${clsName ? `<button type="button" onclick="confirmDeleteClass('${escapeHtml(clsName)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold">Supprimer classe</button>` : ''}
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[460px] overflow-y-auto">
+              ${students.map(s => {
+                const curG = getSavedGenderOverride(s) || normalizeGender(s.gender, s.firstName);
+                const safeId = escapeHtml(String(s.id));
+                return `
+                  <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      ${renderGenderBadge(curG, 'sm', s.firstName)}
+                      <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(s.lastName)} ${escapeHtml(s.firstName)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onclick="setStudentGender('${safeId}', 'F')"
+                        title="Définir Fille"
+                        class="w-8 h-8 rounded-lg text-xs font-black border transition ${curG === 'F' ? 'bg-pink-500 text-white border-pink-600 shadow-sm' : 'bg-pink-50 text-pink-600 border-pink-200 hover:bg-pink-100'}"
+                      >♀</button>
+                      <button
+                        type="button"
+                        onclick="setStudentGender('${safeId}', 'M')"
+                        title="Définir Garçon"
+                        class="w-8 h-8 rounded-lg text-xs font-black border transition ${curG === 'M' ? 'bg-sky-500 text-white border-sky-600 shadow-sm' : 'bg-sky-50 text-sky-600 border-sky-200 hover:bg-sky-100'}"
+                      >♂</button>
+                      <button type="button" onclick="confirmDeleteStudent('${safeId}')" class="ml-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Supprimer</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCsvUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const buffer = e.target.result;
+        let text = new TextDecoder('utf-8').decode(buffer);
+        if (text.includes('\uFFFD')) {
+          text = new TextDecoder('windows-1252').decode(buffer);
+        }
+
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+
+        const sep = lines[0].includes(';') ? ';' : ',';
+        const rawHeaders = lines[0].split(sep).map(h => h.replace(/^"|"$/g, '').trim());
+        const normHeaders = rawHeaders.map(stripAccentsLower);
+
+        let classIdx = normHeaders.findIndex(h => h === 'classe' || h === 'division');
+        let lastIdx = normHeaders.findIndex(h => h === 'nom' || h.startsWith('nom '));
+        let firstIdx = normHeaders.findIndex(h => h === 'prenom' || h.startsWith('prenom '));
+        let genderIdx = normHeaders.findIndex(h => h === 'sexe' || h === 'genre');
+        let startRow = 1;
+
+        if (lastIdx === -1 && firstIdx === -1) {
+          lastIdx = 0;
+          firstIdx = rawHeaders.length > 1 ? 1 : -1;
+          startRow = 0;
+        }
+
+        const parsed = [];
+        for (let i = startRow; i < lines.length; i++) {
+          const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+          const lastName = (cols[lastIdx] || '').toUpperCase();
+          const firstName = firstIdx >= 0 ? (cols[firstIdx] || '') : '';
+          const className = (classIdx >= 0 && cols[classIdx]) ? cols[classIdx] : (uiState.teacherSelectedClass || '4ème E');
+          const gender = normalizeGender(genderIdx >= 0 ? cols[genderIdx] : '', firstName);
+          if (lastName || firstName) {
+            parsed.push({ className, lastName, firstName, gender });
+          }
+        }
+
+        uiState.csvPreviewRows = parsed;
+        renderTeacherManageTab(document.getElementById('teacher-tab-body'));
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function confirmCsvImport() {
+      if (!uiState.csvPreviewRows.length) return;
+      let count = 0;
+      uiState.csvPreviewRows.forEach((row, idx) => {
+        const existing = appData.students.find(
+          s => s.className === row.className &&
+               stripAccentsLower(s.lastName) === stripAccentsLower(row.lastName) &&
+               (!s.firstName || !row.firstName || stripAccentsLower(s.firstName) === stripAccentsLower(row.firstName))
+        );
+        if (existing) {
+          if (!existing.firstName && row.firstName) existing.firstName = row.firstName;
+          if (!existing.gender && row.gender) {
+            existing.gender = row.gender;
+            saveGenderOverride(existing, row.gender);
+          }
+        } else {
+          const newStu = {
+            id: buildDeterministicStudentId(row.className, row.lastName, row.firstName, idx),
+            className: row.className,
+            lastName: row.lastName,
+            firstName: row.firstName,
+            gender: normalizeGender(row.gender, row.firstName),
+            competencies: { c1: 0, c2: 0, c3: 0, c4: 0 },
+            routes: []
+          };
+          if (newStu.gender) saveGenderOverride(newStu, newStu.gender);
+          appData.students.push(newStu);
+          count++;
+        }
+      });
+
+      uiState.csvPreviewRows = [];
+      syncClassesFromStudents();
+      saveToLocalStorage(true);
+      renderApp();
+      showToast(`${count} élève(s) importé(s) !`, 'success');
+    }
+
+    function handleAddManualStudent(event) {
+      event.preventDefault();
+      const className = document.getElementById('manual-stu-class').value.trim();
+      const genderRaw = document.getElementById('manual-stu-gender').value;
+      const lastName = document.getElementById('manual-stu-last').value.trim().toUpperCase();
+      const firstRaw = document.getElementById('manual-stu-first').value.trim();
+      const firstName = firstRaw ? firstRaw.charAt(0).toUpperCase() + firstRaw.slice(1) : '';
+      if (!className || !lastName || !firstName) return;
+
+      const resolvedGender = normalizeGender(genderRaw, firstName);
+      const newStu = {
+        id: buildDeterministicStudentId(className, lastName, firstName, appData.students.length),
+        className,
+        lastName,
+        firstName,
+        gender: resolvedGender,
+        competencies: { c1: 0, c2: 0, c3: 0, c4: 0 },
+        routes: []
+      };
+      if (resolvedGender) saveGenderOverride(newStu, resolvedGender);
+      appData.students.push(newStu);
+      uiState.teacherSelectedClass = className;
+      syncClassesFromStudents();
+      saveToLocalStorage(true);
+      renderApp();
+      showToast(`${firstName} ${lastName} ajouté(e) !`, 'success');
+    }
+
+    function confirmDeleteStudent(studentId) {
+      openConfirmModal('Supprimer cet élève ?', 'Toutes ses voies et ses évaluations seront supprimées.', () => {
+        appData.students = appData.students.filter(s => String(s.id) !== String(studentId));
+        saveToLocalStorage(true);
+        renderApp();
+        showToast('Élève supprimé.', 'info');
+      });
+    }
+
+    function confirmDeleteClass(clsName) {
+      openConfirmModal(`Supprimer la classe ${clsName} ?`, 'Tous les élèves de cette classe seront supprimés.', () => {
+        appData.students = appData.students.filter(s => s.className !== clsName);
+        appData.classes = appData.classes.filter(c => c !== clsName);
+        syncClassesFromStudents();
+        saveToLocalStorage(true);
+        renderApp();
+        showToast(`Classe ${clsName} supprimée.`, 'info');
+      });
+    }
+
+    function renderTeacherSyncTab(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-6 max-w-4xl">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Synchronisation Google Sheets &amp; Sécurité</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">URL Google Apps Script active pour la synchronisation multi-tablettes.</p>
+          </div>
+
+          <form onsubmit="handleSaveAppsScriptUrl(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">URL de déploiement Google Apps Script (/exec)</label>
+              <input
+                type="url"
+                id="settings-script-url"
+                value="${escapeHtml(appData.settings.appsScriptUrl || '')}"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Mot de passe Espace Prof</label>
+              <input
+                type="text"
+                id="settings-teacher-pwd"
+                value="${escapeHtml(appData.settings.password || DEFAULT_TEACHER_PASSWORD)}"
+                class="w-full sm:w-64 px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="submit" class="touch-btn px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold">
+                Enregistrer les paramètres
+              </button>
+              <button type="button" onclick="pushToGoogleSheets(true)" class="touch-btn px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold">
+                Envoyer toutes les données vers Sheets
+              </button>
+              <button type="button" onclick="pullFromGoogleSheets(false)" class="touch-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-extrabold">
+                Recharger depuis Sheets
+              </button>
+            </div>
+          </form>
+
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">Besoin de réinitialiser avec une classe d'exemple ?</span>
+            <button type="button" onclick="confirmResetDemoData()" class="touch-btn px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold">
+              Charger classe démo
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSaveAppsScriptUrl(event) {
+      event.preventDefault();
+      const urlVal = document.getElementById('settings-script-url').value.trim();
+      const pwdVal = document.getElementById('settings-teacher-pwd').value.trim() || DEFAULT_TEACHER_PASSWORD;
+      appData.settings.appsScriptUrl = urlVal;
+      appData.settings.password = pwdVal;
+      saveToLocalStorage(false);
+      showToast('Paramètres enregistrés !', 'success');
+      if (urlVal) {
+        pullFromGoogleSheets(false);
+      } else {
+        updateSyncBadge('local');
+      }
+    }
+
+    function confirmResetDemoData() {
+      openConfirmModal('Charger la classe de démonstration ?', 'Les données locales actuelles seront remplacées par la classe 4ème E de démonstration.', () => {
+        appData = getDefaultDemoData();
+        syncClassesFromStudents();
+        saveToLocalStorage(false);
+        renderApp();
+        showToast('Classe de démonstration chargée.', 'info');
+      });
+    }
+
+    function exportClassCsv(clsName) {
+      const students = appData.students
+        .filter(s => s.className === clsName)
+        .sort((a, b) => (a.lastName || '').localeCompare(b.lastName || '', 'fr'));
+
+      const headers = ['Classe', 'Sexe', 'Nom', 'Prénom', 'C1_Encorder', 'C2_Assurer', 'C3_Ascension', 'C4_Investir', 'Nb_Voies', 'Hauteur_Totale_m'];
+      const rows = students.map(s => {
+        const c = s.competencies || {};
+        const stats = computeStudentStats(s);
+        const g = getSavedGenderOverride(s) || normalizeGender(s.gender, s.firstName);
+        return [
+          clsName,
+          g === 'F' ? 'Féminin' : (g === 'M' ? 'Masculin' : ''),
+          s.lastName,
+          s.firstName,
+          c.c1 || '',
+          c.c2 || '',
+          c.c3 || '',
+          c.c4 || '',
+          stats.count,
+          stats.totalMeters
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';');
+      });
+
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Escalade_4eme_${clsName.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Export CSV "${clsName}" téléchargé !`, 'success');
+    }
+
+    function openTeacherAuthModal() {
+      const modal = document.getElementById('teacher-auth-modal');
+      const input = document.getElementById('teacher-auth-password');
+      document.getElementById('teacher-auth-error').classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeTeacherAuthModal() {
+      const modal = document.getElementById('teacher-auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('teacher-auth-password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleTeacherLogin(event) {
+      event.preventDefault();
+      const val = document.getElementById('teacher-auth-password').value.trim();
+      const expected = appData.settings.password || DEFAULT_TEACHER_PASSWORD;
+      if (val === expected) {
+        closeTeacherAuthModal();
+        switchSpace('teacher');
+        showToast('Espace Prof déverrouillé !', 'success');
+      } else {
+        document.getElementById('teacher-auth-error').classList.remove('hidden');
+      }
+    }
+
+    function openBaremeModal() {
+      const body = document.getElementById('bareme-modal-body');
+      body.innerHTML = `
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold text-emerald-950">
+          <span>Barème hauteur des dégaines :</span>
+          <span>1ère = 3m • 2ème = 4m • 3ème = 5m • 4ème = 6m • 5ème = 7m • 6ème = 8m • Sommet = 9m</span>
+        </div>
+        ${COMPETENCIES.map(comp => `
+          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+            <h4 class="text-base font-black text-slate-900">${escapeHtml(comp.title)}</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              ${[1, 2, 3, 4].map(lvl => {
+                const st = LEVEL_STYLES[lvl];
+                return `
+                  <div class="p-3 rounded-2xl border ${st.cardBg} space-y-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full ${st.dot}"></span>
+                      <span class="text-xs font-black text-slate-900">${lvl} • ${escapeHtml(comp.levels[lvl].label)}</span>
+                    </div>
+                    <p class="text-xs text-slate-700">${escapeHtml(comp.levels[lvl].desc)}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+      `;
+      const modal = document.getElementById('bareme-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBaremeModal() {
+      const modal = document.getElementById('bareme-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openQuickAddClassModal() {
+      const modal = document.getElementById('quick-class-modal');
+      const input = document.getElementById('quick-class-name-input');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeQuickAddClassModal() {
+      const modal = document.getElementById('quick-class-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleQuickAddClass(event) {
+      event.preventDefault();
+      const name = document.getElementById('quick-class-name-input').value.trim();
+      if (!name) return;
+      if (!appData.classes.includes(name)) {
+        appData.classes.push(name);
+      }
+      uiState.teacherSelectedClass = name;
+      uiState.selectedClass = name;
+      closeQuickAddClassModal();
+      saveToLocalStorage(true);
+      renderApp();
+      showToast(`Classe "${name}" ajoutée !`, 'success');
+    }
+
+    function openTeacherRoutesModal(studentId) {
+      const stu = appData.students.find(s => String(s.id) === String(studentId));
+      if (!stu) return;
+      const stats = computeStudentStats(stu);
+      document.getElementById('teacher-routes-modal-title').textContent = `${stu.firstName} ${stu.lastName} — ${stats.totalMeters} m (${stats.count} voies)`;
+      const body = document.getElementById('teacher-routes-modal-body');
+      const routes = [...(stu.routes || [])].reverse();
+      body.innerHTML = routes.length === 0
+        ? '<p class="text-sm font-bold text-slate-500 text-center py-6">Aucune voie enregistrée par cet élève.</p>'
+        : `<div class="space-y-2">
+            ${routes.map(r => `
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs sm:text-sm">
+                <span class="font-black text-slate-900">Couloir ${escapeHtml(r.lane)} • ${escapeHtml(r.grade)}</span>
+                <span class="font-extrabold text-emerald-700">${escapeHtml(r.heightLabel)} (+${r.meters} m)</span>
+              </div>
+            `).join('')}
+          </div>`;
+      const modal = document.getElementById('teacher-routes-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTeacherRoutesModal() {
+      const modal = document.getElementById('teacher-routes-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const yesBtn = document.getElementById('confirm-yes-btn');
+      yesBtn.onclick = () => {
+        closeConfirmModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-900 border-emerald-500 text-emerald-100'
+        : type === 'error'
+          ? 'bg-rose-950 border-rose-500 text-rose-100'
+          : 'bg-slate-900 border-slate-700 text-white';
+      el.className = `animate-modal px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold shadow-xl ${colors}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromLocalStorage();
+      renderApp();
+      if (appData.settings.appsScriptUrl) {
+        flushSyncQueue(true).then(() => pullFromGoogleSheets(true));
+      }
+
+      uiState.autoSyncTimer = setInterval(() => {
+        if (!appData.settings.appsScriptUrl || document.hidden) return;
+        if (uiState.pendingQueue.length > 0) {
+          flushSyncQueue(true);
+        } else {
+          pullFromGoogleSheets(true);
+        }
+      }, 25000);
+
+      window.addEventListener('online', () => {
+        if (appData.settings.appsScriptUrl && uiState.pendingQueue.length > 0) {
+          flushSyncQueue(true).then(() => pullFromGoogleSheets(true));
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,3713 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Le Défi des Passes — EPS</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts : Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- QRCode Generator via CDN avec secours automatique -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"
+    onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';"></script>
+
+  <!-- PeerJS via CDN pour synchronisation temps réel multi-appareils -->
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Retour tactile immédiat sur tablette */
+    .touch-btn {
+      min-height: 40px;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .touch-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Conteneur QR Code */
+    #qr-svg-target canvas,
+    #qr-svg-target svg,
+    #qr-svg-target img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 0.75rem;
+      image-rendering: pixelated;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: modalIn 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 overflow-x-hidden antialiased selection:bg-emerald-600 selection:text-white">
+
+ <!-- =====================================================================
+       EN-TÊTE FIXE COMPACT & ADAPTATIF (#131b2e)
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#131b2e] text-white border-b border-slate-800 shadow-lg transition-all">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5">
+
+      <!-- LIGNE UNIQUE PRINCIPALE : Identité, Onglets, Chrono actif, QR Code & Espace Prof -->
+      <div class="py-2 flex flex-wrap items-center justify-between gap-2">
+
+        <!-- Bloc Gauche : Accueil + Logo + Titre + Classe active + Statut + Onglets -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
+          <a
+            href="index.html"
+            title="Retour au portail d'accueil"
+            aria-label="Accueil"
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 flex items-center justify-center shadow shrink-0 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+          </a>
+
+          <div
+            onclick="switchTab('terrain')"
+            title="Accueil Le Défi des Passes"
+            class="cursor-pointer w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow shrink-0 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+            </svg>
+          </div>
+
+          <div class="flex items-center gap-2 min-w-0">
+            <h1
+              onclick="switchTab('terrain')"
+              class="cursor-pointer text-sm sm:text-lg font-black tracking-tight text-white truncate"
+            >
+              Le Défi des Passes
+            </h1>
+
+            <!-- Pastille de la classe active -->
+            <span id="header-class-pill" class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 text-xs font-extrabold truncate max-w-[130px] sm:max-w-none">
+              5ème A (Démo)
+            </span>
+          </div>
+
+          <!-- Onglets intégrés directement dans la barre principale -->
+          <div id="header-tabs-wrapper" class="inline-flex items-center gap-1 bg-[#0b101d] p-1 rounded-xl border border-slate-800">
+            <button type="button" data-tab="terrain" onclick="switchTab('terrain')"
+              class="main-tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap cursor-pointer">
+              🎯 Terrain
+            </button>
+
+            <button id="tab-tableau-btn" type="button" data-tab="tableau" onclick="switchTab('tableau')"
+              class="main-tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span>📊 Tableau</span>
+              <span id="tab-validated-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-black/30 font-black tabular-nums">0/20</span>
+            </button>
+          </div>
+
+          <!-- Pilule d'état Google Sheets + Bouton Recharger -->
+          <div class="flex items-center gap-1.5">
+            <span id="sync-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span id="sync-label">Google Sheets synchronisé</span>
+            </span>
+
+            <button
+              id="btn-manual-sync"
+              type="button"
+              onclick="triggerManualSync(false)"
+              title="Recharger et synchroniser avec Google Sheets"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+            >
+              <svg id="sync-icon" class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Recharger</span>
+            </button>
+          </div>
+
+          <!-- Pilule Rôle & Appareils connectés -->
+          <span id="role-pill" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-bold">
+            <span id="role-badge-text">Mère</span>
+            <span id="peers-count-pill" class="px-1.5 rounded-full bg-slate-700 text-emerald-300 text-[10px] font-extrabold tabular-nums">1 app.</span>
+          </span>
+
+          <button id="btn-switch-to-mother" type="button" onclick="switchToMotherMode()"
+            class="hidden px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+            Repasser Mère
+          </button>
+        </div>
+
+        <!-- Bloc Droit : Chrono actif (quand paramètres masqués) + Bouton Paramètres + QR + Prof -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+
+          <!-- Contrôles chrono compacts (affichés dès que la barre des paramètres est masquée) -->
+          <div id="header-inline-chrono" class="hidden items-center gap-1.5 bg-[#0b101d] border border-emerald-500/40 px-2.5 py-1 rounded-xl">
+            <span class="text-xs">⏱️</span>
+            <span id="header-compact-timer-text" class="font-mono text-sm sm:text-base font-black text-emerald-300 tabular-nums">00:00</span>
+            <button
+              id="btn-inline-chrono-toggle"
+              type="button"
+              onclick="toggleChrono()"
+              title="Pause / Reprendre"
+              class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black cursor-pointer"
+            >
+              ⏸ Pause
+            </button>
+            <button
+              type="button"
+              onclick="resetChrono()"
+              title="Remettre le chrono à zéro"
+              class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-extrabold cursor-pointer"
+            >
+              ↺
+            </button>
+          </div>
+
+          <!-- Bouton Afficher / Masquer les paramètres -->
+          <button
+            id="btn-toggle-params"
+            type="button"
+            onclick="toggleParamsBarVisibility()"
+            title="Afficher ou masquer la barre des paramètres"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-extrabold cursor-pointer"
+          >
+            <span id="btn-toggle-params-label">🔼 Masquer</span>
+          </button>
+
+          <!-- Bouton QR Code -->
+          <button
+            type="button"
+            onclick="openQRModal()"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold cursor-pointer"
+          >
+            <span>📱 QR / Satellite</span>
+            <span id="header-room-code" class="font-mono text-[11px] bg-[#0b101d] border border-slate-700 text-emerald-300 px-1.5 py-0.2 rounded">----</span>
+          </button>
+
+          <!-- Bouton Espace Prof -->
+          <button
+            id="btn-header-prof"
+            type="button"
+            onclick="handleProfButtonClick()"
+            class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm cursor-pointer"
+          >
+            <svg id="prof-lock-svg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span id="btn-header-prof-label">Espace Prof</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LIGNE 2 (PARAMÈTRES & CHRONO) : Masquée automatiquement dès que le chrono est lancé ou en mode Satellite -->
+      <div id="header-params-row" class="py-2 border-t border-slate-800/90 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+
+        <!-- Groupe Gauche : Classe, Camarades, Points Réussite/Échec, Objectif points, Partenaire unique -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+
+          <!-- Sélecteur CLASSE -->
+          <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs font-extrabold text-amber-300">
+            <label for="row2-class-select" class="uppercase tracking-wider text-[11px] cursor-pointer">Classe :</label>
+            <select id="row2-class-select" onchange="changeActiveClass(this.value)"
+              class="bg-transparent text-white text-xs font-extrabold focus:outline-none cursor-pointer pr-1">
+            </select>
+          </div>
+
+          <!-- Paramètre Camarades (- N +) -->
+          <div class="inline-flex items-center gap-1 bg-[#0b101d] border border-slate-700 px-2 py-0.5 rounded-xl">
+            <span class="text-[11px] font-bold text-slate-400">Camarades</span>
+            <button type="button" onclick="adjustParam('partnersCount', -1, 1, 10)" aria-label="Moins de camarades"
+              class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs text-white flex items-center justify-center cursor-pointer">−</button>
+            <span id="param-partners-val" class="w-5 text-center font-black text-xs tabular-nums text-emerald-400">1</span>
+            <button type="button" onclick="adjustParam('partnersCount', 1, 1, 10)" aria-label="Plus de camarades"
+              class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs text-white flex items-center justify-center cursor-pointer">+</button>
+          </div>
+
+          <!-- Paramètre Points Réussite (- N +) -->
+          <div class="inline-flex items-center gap-1 bg-[#0b101d] border border-slate-700 px-2 py-0.5 rounded-xl">
+            <span class="text-[11px] font-bold text-emerald-400">Réussite</span>
+            <button type="button" onclick="adjustParam('pointsSuccess', -1, 1, 100)" aria-label="Moins de points par réussite"
+              class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs text-white flex items-center justify-center cursor-pointer">−</button>
+            <span id="param-pts-success-val" class="w-6 text-center font-black text-xs tabular-nums text-emerald-300">10</span>
+            <button type="button" onclick="adjustParam('pointsSuccess', 1, 1, 100)" aria-label="Plus de points par réussite"
+              class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs text-white flex items-center justify-center cursor-pointer">+</button>
+          </div>
+
+          <!-- Paramètre Points Échec (- N +) -->
+          <div class="inline-flex items-center gap-1 bg-[#0b101d] border border-slate-700 px-2 py-0.5 rounded-xl">
+            <span class="text-[11px] font-bold text-rose-400">Échec</span>
+            <button type="button" onclick="adjustParam('pointsFail', -1, 0, 50)" aria-label="Moins de points par échec"
+              class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs text-white flex items-center justify-center cursor-pointer">−</button>
+            <span id="param-pts-fail-val" class="w-5 text-center font-black text-xs tabular-nums text-rose-300">1</span>
+            <button type="button" onclick="adjustParam('pointsFail', 1, 0, 50)" aria-label="Plus de points par échec"
+              class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs text-white flex items-center justify-center cursor-pointer">+</button>
+          </div>
+
+          <!-- Paramètre Objectif en points (- 5 +) -->
+          <div class="inline-flex items-center gap-1 bg-[#0b101d] border border-slate-700 px-2 py-0.5 rounded-xl">
+            <span class="text-[11px] font-bold text-slate-400">Objectif (pts)</span>
+            <button type="button" onclick="adjustParam('targetPoints', -5, 5, 500)" aria-label="Moins de points objectif"
+              class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs text-white flex items-center justify-center cursor-pointer">−</button>
+            <span id="param-target-val" class="w-7 text-center font-black text-xs tabular-nums text-amber-300">100</span>
+            <button type="button" onclick="adjustParam('targetPoints', 5, 5, 500)" aria-label="Plus de points objectif"
+              class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs text-white flex items-center justify-center cursor-pointer">+</button>
+          </div>
+
+          <!-- Bouton Jamais le même partenaire -->
+          <button id="btn-unique-partners" type="button" onclick="toggleUniquePartners()"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-extrabold bg-emerald-600 border-emerald-500 text-white shadow-sm cursor-pointer">
+            <span id="unique-partners-icon">🤝</span>
+            <span>Partenaire unique : <strong id="unique-partners-state">OUI</strong></span>
+          </button>
+        </div>
+
+        <!-- Groupe Droite : Chronomètre & Bouton Lancer le défi -->
+        <div class="ml-auto flex items-center gap-1.5 bg-[#0b101d] border border-slate-700 px-2.5 py-1 rounded-xl shrink-0">
+          <select id="row2-time-mode" onchange="changeChronoLimit(Number(this.value))" aria-label="Mode chronomètre"
+            class="bg-slate-800 text-white text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 focus:outline-none cursor-pointer">
+            <option value="0">⏱ Chrono ↑</option>
+            <option value="180">⏳ 3 min</option>
+            <option value="300">⏳ 5 min</option>
+            <option value="480">⏳ 8 min</option>
+            <option value="600">⏳ 10 min</option>
+            <option value="720">⏳ 12 min</option>
+            <option value="900">⏳ 15 min</option>
+          </select>
+
+          <div id="chrono-digital-display" class="font-mono text-lg sm:text-xl font-black tracking-wider tabular-nums px-1.5 text-amber-300">
+            00:00
+          </div>
+
+          <button id="btn-chrono-toggle" type="button" onclick="toggleChrono()"
+            class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm whitespace-nowrap cursor-pointer">
+            ▶ Lancer le défi
+          </button>
+          <button type="button" onclick="resetChrono()" title="Remettre le chronomètre à zéro"
+            class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold border border-slate-700 cursor-pointer">
+            ↺
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENU PRINCIPAL
+       ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3.5 sm:py-4">
+
+    <!-- BANDEAU SATELLITE / CONNEXION RAPIDE MULTI-APPAREILS -->
+    <div id="satellite-status-banner" class="hidden mb-3.5 rounded-2xl px-4 py-2.5 bg-indigo-950 text-white border border-indigo-700 shadow-sm flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-black uppercase">Mode Satellite</span>
+        <span id="satellite-banner-text">Connecté à la Tablette Mère — chaque validation s'additionne automatiquement.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="loadClassesFromGoogleSheets(false)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-extrabold cursor-pointer">
+          🔄 Actualiser classe
+        </button>
+        <button type="button" onclick="switchToMotherMode()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+          Repasser Tablette Mère
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         ONGLET 1 : 🎯 SAISIE TERRAIN
+         =================================================================== -->
+    <section id="view-terrain" class="view-section space-y-3.5">
+
+      <!-- ZONE DE VALIDATION RAPIDE -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Zone de validation rapide</span>
+              <span id="nav-rule-summary" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">
+                Défi à 2 élèves • Objectif : 100 pts (+10 / +1) • Partenaire unique
+              </span>
+            </div>
+            <h2 id="action-recap-text" class="text-base sm:text-lg font-black text-slate-900 mt-0.5">
+              Touchez les 2 élèves concernés par le défi
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-reset-current-pick" type="button" onclick="resetCurrentPick()"
+              class="hidden touch-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-extrabold cursor-pointer">
+              ✕ Effacer sélection
+            </button>
+
+            <button id="btn-undo-last" type="button" onclick="undoLastAttempt()"
+              class="touch-btn px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold cursor-pointer">
+              ↩ Annuler la dernière saisie
+            </button>
+
+            <button id="btn-reset-class-terrain" type="button" onclick="confirmResetScores()"
+              class="touch-btn px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold cursor-pointer">
+              🔄 Reset classe
+            </button>
+          </div>
+        </div>
+
+        <!-- Boutons tactiles Réussite / Échec -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-validate-success" type="button" onclick="submitAttempt(true)" disabled
+            class="touch-btn py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-200 disabled:text-slate-400 text-white font-black text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
+            <span>✅ DÉFI RÉUSSI (+10 pts)</span>
+          </button>
+
+          <button id="btn-validate-fail" type="button" onclick="submitAttempt(false)" disabled
+            class="touch-btn py-3.5 px-5 rounded-2xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-200 disabled:text-slate-400 text-white font-black text-sm sm:text-base shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
+            <span>❌ ÉCHEC (+1 pt)</span>
+          </button>
+        </div>
+
+        <p id="duplicate-partner-warning" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold text-center">
+          🚫 Ces élèves ont déjà validé une réussite ensemble (option « Partenaire unique » activée).
+        </p>
+      </div>
+
+      <!-- GRILLE UNIQUE DE SÉLECTION DES ÉLÈVES -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm sm:text-base font-black text-slate-900">Liste des élèves de la classe</h3>
+            <span id="selection-count-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-extrabold tabular-nums">
+              0 / 2 sélectionnés
+            </span>
+          </div>
+
+          <div id="step1-filter-bar" class="flex items-center gap-1">
+            <button type="button" data-sfilter="all" onclick="setStep1Filter('all')"
+              class="step1-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white cursor-pointer">Tous</button>
+            <button type="button" data-sfilter="todo" onclick="setStep1Filter('todo')"
+              class="step1-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 cursor-pointer">En cours</button>
+            <button type="button" data-sfilter="validated" onclick="setStep1Filter('validated')"
+              class="step1-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 cursor-pointer">Validés</button>
+          </div>
+        </div>
+
+        <div id="terrain-grid-students" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5">
+          <!-- Tuiles élèves générées dynamiquement -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ONGLET 2 : 📊 TABLEAU GÉNÉRAL & SUIVI CLASSE
+         =================================================================== -->
+    <section id="view-tableau" class="view-section hidden space-y-4">
+
+      <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+
+        <!-- Indicateurs clés (KPIs) -->
+        <div id="tableau-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Générés dynamiquement -->
+        </div>
+
+        <!-- Filtres & Actions -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-tfilter="all" onclick="setTableFilter('all')" class="tbl-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white cursor-pointer">Tous</button>
+            <button type="button" data-tfilter="validated" onclick="setTableFilter('validated')" class="tbl-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 cursor-pointer">Validés ✅</button>
+            <button type="button" data-tfilter="progress" onclick="setTableFilter('progress')" class="tbl-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 cursor-pointer">En cours</button>
+            <button type="button" data-tfilter="todo" onclick="setTableFilter('todo')" class="tbl-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 cursor-pointer">Non commencés</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="sendResultsToGoogleSheets(false)" class="touch-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer">
+              📤 Envoyer vers Google Sheets
+            </button>
+            <button type="button" onclick="exportResultsCSV()" class="touch-btn px-4 py-2.5 rounded-xl bg-[#131b2e] hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+              ⬇️ Exporter CSV
+            </button>
+            <button type="button" onclick="confirmResetScores()" class="touch-btn px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer">
+              🔄 Reset résultats
+            </button>
+          </div>
+        </div>
+
+        <!-- Tableau Responsive -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-600">
+                <th class="py-3.5 px-4">Élève</th>
+                <th class="py-3.5 px-4">Progression</th>
+                <th class="py-3.5 px-4">Points / Réussites</th>
+                <th class="py-3.5 px-4">Taux %</th>
+                <th class="py-3.5 px-4">Temps validation</th>
+                <th class="py-3.5 px-4 text-right">Détails</th>
+              </tr>
+            </thead>
+            <tbody id="general-table-body" class="divide-y divide-slate-200 text-sm">
+              <!-- Lignes générées dynamiquement -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ONGLET 3 : 🔒 ESPACE PROF (PROTÉGÉ PAR MOT DE PASSE EPS2026)
+         =================================================================== -->
+    <section id="view-prof" class="view-section hidden space-y-5">
+
+      <!-- Bandeau Espace Prof déverrouillé -->
+      <div class="bg-[#131b2e] text-white rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 shadow-md border border-slate-800">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 text-xs font-extrabold">🔓 Espace Professeur Déverrouillé</span>
+          <h2 class="text-lg sm:text-xl font-black mt-1.5">Gestion des Classes, Import CSV &amp; Google Sheets</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="switchTab('terrain')" class="touch-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+            🎯 Retour Terrain
+          </button>
+          <button type="button" onclick="lockProfSpace()" class="touch-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-extrabold cursor-pointer">
+            🔒 Verrouiller
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- BLOC A : CRÉER UNE CLASSE & IMPORTER DES ÉLÈVES PAR CSV -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Bloc A</span>
+            <h3 class="text-base sm:text-lg font-black text-slate-900">Créer une classe &amp; Importer par CSV</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Compatible Pronote, Onde, ÉcoleDirecte, Excel (`;`, `,` ou tabulation) avec gestion automatique des accents et du sexe.</p>
+          </div>
+
+          <!-- Création d'une nouvelle classe -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+            <div>
+              <label for="new-class-name" class="block text-xs font-extrabold text-slate-700 mb-1">Nom de la nouvelle classe</label>
+              <input id="new-class-name" type="text" placeholder="Ex: 6ème B, 4ème A, 2nde 3..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <!-- Import fichier CSV ou Collage direct -->
+            <div class="grid grid-cols-1 gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="touch-btn cursor-pointer px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
+                  <span>📂 Importer un fichier .CSV / .TXT</span>
+                  <input id="prof-csv-file" type="file" accept=".csv,.txt" onchange="handleProfCSVFile(event)" class="hidden" />
+                </label>
+
+                <button type="button" onclick="restoreDemoClass()" class="touch-btn px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
+                  ✨ Charger 5ème A (Démo 20 élèves)
+                </button>
+              </div>
+
+              <div>
+                <label for="prof-csv-paste" class="block text-xs font-bold text-slate-600 mb-1">Ou collez directement la liste d'élèves (Nom;Prénom;Sexe) :</label>
+                <textarea id="prof-csv-paste" rows="4" oninput="parseCSVPreviewFromText(this.value)"
+                  placeholder="Nom;Prénom;Sexe&#10;MARTIN;Lucas;M&#10;BERNARD;Emma;F&#10;DUBOIS;Noah;M"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+            </div>
+
+            <!-- Aperçu des élèves reconnus avant création -->
+            <div id="csv-preview-box" class="hidden bg-white rounded-xl p-3 border border-indigo-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="csv-preview-count" class="text-xs font-extrabold text-indigo-700">0 élève(s) reconnu(s)</span>
+                <button type="button" onclick="clearCSVPreview()" class="text-xs text-slate-400 hover:text-slate-600 font-bold cursor-pointer">Effacer</button>
+              </div>
+              <div id="csv-preview-list" class="max-h-28 overflow-y-auto flex flex-wrap gap-1.5 text-xs"></div>
+            </div>
+
+            <button type="button" onclick="createClassFromPreview()" class="touch-btn w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black shadow-sm cursor-pointer">
+              ✅ Créer la classe avec ces élèves
+            </button>
+          </div>
+
+          <!-- Gestion des classes existantes -->
+          <div class="space-y-3 pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-black uppercase tracking-wider text-slate-500">Effectif de la classe active</h4>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="autoDetectActiveClassGenders()" class="px-2.5 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-bold cursor-pointer">
+                  ♀/♂ Détecter auto
+                </button>
+                <button type="button" onclick="confirmResetScores()" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">
+                  ↺ Vider les scores
+                </button>
+                <button type="button" onclick="confirmDeleteClass()" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold cursor-pointer">
+                  🗑 Supprimer la classe
+                </button>
+              </div>
+            </div>
+
+            <!-- Ajouter un élève individuellement à la classe active -->
+            <form onsubmit="addStudentToActiveClass(event)" class="grid grid-cols-12 gap-2">
+              <input id="single-stu-nom" type="text" required placeholder="NOM"
+                class="col-span-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="single-stu-prenom" type="text" required placeholder="Prénom"
+                class="col-span-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <select id="single-stu-sexe" aria-label="Sexe de l'élève"
+                class="col-span-2 px-2 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                <option value="F">♀ Fille</option>
+                <option value="M">♂ Garçon</option>
+                <option value="">—</option>
+              </select>
+              <button type="submit" class="col-span-2 touch-btn rounded-xl bg-[#131b2e] hover:bg-slate-800 text-white text-xs font-black cursor-pointer">
+                + Ajouter
+              </button>
+            </form>
+
+            <!-- Liste des élèves de la classe active -->
+            <div id="prof-active-students-list" class="max-h-52 overflow-y-auto divide-y divide-slate-100 rounded-2xl border border-slate-200 px-3.5 bg-slate-50/50">
+              <!-- Généré dynamiquement -->
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOC B & BLOC C : GOOGLE SHEETS (CLASSES + RÉSULTATS) & APPS SCRIPT -->
+        <div class="space-y-5">
+
+          <!-- BLOC B : SYNCHRONISATION GOOGLE SHEETS -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Bloc B</span>
+              <h3 class="text-base sm:text-lg font-black text-slate-900">Synchronisation Google Sheets (Classes &amp; Résultats)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Sauvegardez vos classes dans le nuage pour les récupérer sur n'importe quelle tablette.</p>
+            </div>
+
+            <div>
+              <label for="prof-gs-url" class="block text-xs font-extrabold text-slate-700 mb-1">URL de la Web App Google Apps Script</label>
+              <input id="prof-gs-url" type="url" oninput="saveGoogleSheetsUrl(this.value)"
+                placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer text-xs font-bold text-slate-800">
+              <input id="prof-gs-autosync" type="checkbox" onchange="updateSetting('gsAutoSync', this.checked)"
+                class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span>Synchroniser automatiquement les résultats vers Google Sheets à chaque saisie</span>
+            </label>
+
+            <!-- 3 Boutons d'action Google Sheets -->
+            <div class="grid grid-cols-1 gap-2.5">
+              <button type="button" onclick="saveClassesToGoogleSheets()" class="touch-btn w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer">
+                <span>☁️ Sauvegarder mes classes &amp; élèves sur Google Sheets</span>
+              </button>
+
+              <button type="button" onclick="loadClassesFromGoogleSheets(false)" class="touch-btn w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer">
+                <span>📥 Charger mes classes &amp; élèves depuis Google Sheets</span>
+              </button>
+
+              <button type="button" onclick="sendResultsToGoogleSheets(false)" class="touch-btn w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer">
+                <span>📊 Enregistrer les résultats du défi sur Google Sheets</span>
+              </button>
+            </div>
+
+            <div id="gs-feedback-banner" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900">
+              Statut : URL Google Apps Script configurée et prête à synchroniser.
+            </div>
+          </div>
+
+          <!-- BLOC C : CODE GOOGLE APPS SCRIPT PRÊT À COPIER -->
+          <div class="bg-[#131b2e] text-slate-100 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Bloc C</span>
+                <h3 class="text-base font-black text-white">Code Google Apps Script complet</h3>
+              </div>
+              <button type="button" onclick="copyAppsScript()" class="touch-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">
+                📋 Copier le code Google Apps Script
+              </button>
+            </div>
+
+            <ol class="text-xs text-slate-300 space-y-1 list-decimal list-inside">
+              <li>Ouvrez un Google Sheets → <strong>Extensions &gt; Apps Script</strong>.</li>
+              <li>Collez ce code et cliquez sur <strong>Déployer &gt; Nouveau déploiement &gt; Application Web</strong>.</li>
+              <li>Exécuter en tant que <strong>Moi</strong> • Qui a accès : <strong>Tout le monde</strong>.</li>
+              <li>Collez l'URL obtenue dans le Bloc B ci-dessus.</li>
+            </ol>
+
+            <pre id="apps-script-source" class="bg-[#0b101d] border border-slate-800 rounded-2xl p-3.5 text-[11px] font-mono text-emerald-300 overflow-x-auto max-h-56 leading-relaxed select-all">function doGet(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetClasses = ss.getSheetByName("Classes_Eleves");
+    var classesObj = {};
+    if (sheetClasses && sheetClasses.getLastRow() > 1) {
+      var numCols = Math.max(4, sheetClasses.getLastColumn());
+      var rows = sheetClasses.getRange(2, 1, sheetClasses.getLastRow() - 1, numCols).getValues();
+      rows.forEach(function(r) {
+        var cId = String(r[0] || "").trim();
+        var cName = String(r[1] || "").trim();
+        var nom = String(r[2] || "").trim();
+        var prenom = String(r[3] || "").trim();
+        var sexe = String(r[4] || "").trim().toUpperCase();
+        if (!cId || !cName || (!nom && !prenom)) return;
+        if (!classesObj[cId]) {
+          classesObj[cId] = { id: cId, name: cName, students: [] };
+        }
+        classesObj[cId].students.push({
+          id: cId + "_stu_" + (classesObj[cId].students.length + 1),
+          nom: nom,
+          prenom: prenom,
+          sexe: (sexe === "F" || sexe === "M") ? sexe : ""
+        });
+      });
+    }
+    var roomFilter = (e && e.parameter && e.parameter.room) ? String(e.parameter.room).trim() : "";
+    var sheetHist = ss.getSheetByName("Historique_Tentatives");
+    var remoteAttempts = [];
+    if (sheetHist && sheetHist.getLastRow() > 1) {
+      var hRows = sheetHist.getRange(2, 1, sheetHist.getLastRow() - 1, 8).getValues();
+      hRows.forEach(function(r) {
+        var rRoom = String(r[2] || "").trim();
+        if (!roomFilter || rRoom === roomFilter) {
+          remoteAttempts.push({
+            id: String(r[0] || ""),
+            roomCode: rRoom,
+            className: String(r[3] || ""),
+            participantsText: String(r[4] || ""),
+            success: String(r[5] || "") === "Réussi",
+            chronoTime: String(r[6] || "00:00"),
+            source: String(r[7] || "Satellite")
+          });
+        }
+      });
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "ok", classes: classesObj, attempts: remoteAttempts }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (data.action === "saveClasses" && Array.isArray(data.classesList)) {
+      var shClasses = ss.getSheetByName("Classes_Eleves") || ss.insertSheet("Classes_Eleves");
+      shClasses.clearContents();
+      shClasses.appendRow(["ID_Classe", "Nom_Classe", "Nom", "Prénom", "Sexe"]);
+      data.classesList.forEach(function(cls) {
+        (cls.students || []).forEach(function(stu) {
+          shClasses.appendRow([cls.id, cls.name, stu.nom, stu.prenom, stu.sexe || ""]);
+        });
+      });
+    }
+
+    if (data.action === "saveResults") {
+      if (Array.isArray(data.summaryRows) && data.summaryRows.length > 0) {
+        var shBilan = ss.getSheetByName("Bilan_Classe") || ss.insertSheet("Bilan_Classe");
+        shBilan.clearContents();
+        shBilan.appendRow(["Classe", "Nom", "Prénom", "Sexe", "Points", "Objectif_Pts", "Réussites", "Tentatives", "Statut", "Taux (%)", "Temps Validation", "Camarades"]);
+        data.summaryRows.forEach(function(r) {
+          shBilan.appendRow([r.classe, r.nom, r.prenom, r.sexe || "", r.points || 0, r.objectif, r.reussites, r.tentatives, r.statut, r.taux, r.tempsValidation, r.camarades]);
+        });
+      }
+
+      var shHist = ss.getSheetByName("Historique_Tentatives") || ss.insertSheet("Historique_Tentatives");
+      if (shHist.getLastRow() === 0) {
+        shHist.appendRow(["ID_Tentative", "Date_Heure", "Code_Session", "Classe", "Participants", "Résultat", "Chrono", "Appareil"]);
+      }
+
+      if (data.clearHistoryForClass && shHist.getLastRow() > 1) {
+        var targetCls = String(data.clearHistoryForClass).trim();
+        var allH = shHist.getRange(2, 1, shHist.getLastRow() - 1, 8).getValues();
+        var kept = allH.filter(function(r) {
+          return String(r[3] || "").trim() !== targetCls;
+        });
+        shHist.clearContents();
+        shHist.appendRow(["ID_Tentative", "Date_Heure", "Code_Session", "Classe", "Participants", "Résultat", "Chrono", "Appareil"]);
+        if (kept.length > 0) {
+          shHist.getRange(2, 1, kept.length, 8).setValues(kept);
+        }
+      }
+
+      if (Array.isArray(data.newAttempts) && data.newAttempts.length > 0) {
+        var existingIds = {};
+        if (shHist.getLastRow() > 1) {
+          var idVals = shHist.getRange(2, 1, shHist.getLastRow() - 1, 1).getValues();
+          idVals.forEach(function(v) { existingIds[String(v[0])] = true; });
+        }
+        data.newAttempts.forEach(function(a) {
+          if (!existingIds[a.id]) {
+            shHist.appendRow([a.id, a.timestamp, data.roomCode || "", a.className, a.participantsText, a.success ? "Réussi" : "Échec", a.chronoTime, a.source]);
+          }
+        });
+      }
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "ok" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MODALE 1 : QR CODE & CONNEXION SATELLITE MULTI-APPAREILS
+       ===================================================================== -->
+  <div id="modal-qrcode" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="animate-modal bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
+
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Synchronisation multi-appareils</span>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900">QR Code &amp; Mode Tablette Satellite</h3>
+        </div>
+        <button type="button" onclick="closeQRModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        <!-- Colonne Gauche : QR Code + Code PIN de la Tablette Mère -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col items-center text-center space-y-3">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold">
+            <span>Classe :</span>
+            <strong id="qr-modal-class-name">5ème A (Démo)</strong>
+          </div>
+
+          <div id="qr-svg-target" class="w-44 h-44 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-center">
+            <!-- QR Code SVG généré dynamiquement -->
+          </div>
+
+          <div class="w-full bg-[#131b2e] text-white rounded-2xl p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Code PIN de cette session</div>
+            <div id="qr-modal-pin" class="font-mono text-3xl font-black tracking-widest text-emerald-400 mt-0.5">0000</div>
+            <div class="text-[11px] text-slate-300 mt-1">À saisir sur les téléphones / tablettes Satellites</div>
+          </div>
+
+          <button type="button" onclick="copyShareLink()" class="touch-btn w-full py-2 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold cursor-pointer">
+            📋 Copier le lien complet de session
+          </button>
+        </div>
+
+        <!-- Colonne Droite : Rejoindre en Satellite + URL Google Sites + Flux direct -->
+        <div class="space-y-3.5">
+          <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-200 space-y-2.5">
+            <div class="text-xs font-black uppercase tracking-wider text-indigo-800">📲 Connecter cet appareil en Satellite</div>
+            <p class="text-xs text-indigo-950/80 font-medium">
+              Entrez le <strong>code PIN à 4 chiffres</strong> affiché sur la Tablette Mère pour charger automatiquement sa classe et ses paramètres :
+            </p>
+            <div class="flex items-center gap-2">
+              <input id="satellite-pin-input" type="text" inputmode="numeric" maxlength="4" placeholder="Ex: 4829"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-indigo-300 font-mono text-center text-lg font-black tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" onclick="connectAsSatelliteWithPin()" class="touch-btn px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black whitespace-nowrap cursor-pointer">
+                Rejoindre
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-1.5">
+            <label for="custom-share-base-url" class="block text-[11px] font-extrabold text-slate-600">Adresse publique de la page (Google Sites)</label>
+            <input id="custom-share-base-url" type="url" oninput="saveCustomShareBaseUrl(this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
+            <div class="text-[11px] font-black uppercase tracking-wider text-slate-500">Dernières validations reçues</div>
+            <div id="qr-live-feed-list" class="max-h-28 overflow-y-auto space-y-1.5 text-xs">
+              <div class="text-slate-400 font-semibold italic">Aucune validation reçue pour le moment.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE 2 : POP-UP AUTOMATIQUE CODE PIN SATELLITE AU SCAN DU QR CODE
+       ===================================================================== -->
+  <div id="modal-satellite-pin" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="submitSatellitePinPopup(event)" class="animate-modal bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center text-2xl shadow-md">
+        📲
+      </div>
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-black uppercase">Mode Tablette Satellite</span>
+        <h3 class="text-xl font-black text-slate-900 mt-1.5">Saisissez le code PIN de la session</h3>
+        <p id="popup-satellite-subtitle" class="text-xs text-slate-600 mt-1">
+          Entrez le code à <strong>4 chiffres</strong> affiché sous le QR Code de la Tablette Mère pour rejoindre le défi.
+        </p>
+      </div>
+
+      <input id="popup-satellite-pin-input" type="text" inputmode="numeric" maxlength="4" required placeholder="0000"
+        class="w-full py-3.5 px-4 rounded-2xl bg-slate-50 border-2 border-indigo-400 font-mono text-3xl font-black text-center tracking-[0.35em] text-slate-900 focus:outline-none focus:ring-4 focus:ring-indigo-200" />
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="dismissSatellitePinPopup()" class="touch-btn py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+          Plus tard
+        </button>
+        <button type="submit" class="touch-btn py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black shadow-sm cursor-pointer">
+          ✅ Rejoindre le défi
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =====================================================================
+       MODALE 3 : FICHE DÉTAILLÉE D'UN ÉLÈVE
+       ===================================================================== -->
+  <div id="modal-student-detail" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="animate-modal bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span id="detail-stu-class" class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Classe</span>
+          <h3 id="detail-stu-name" class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2 mt-0.5">Élève</h3>
+        </div>
+        <button type="button" onclick="closeStudentDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="detail-stu-kpis" class="grid grid-cols-3 gap-2.5"></div>
+
+      <div>
+        <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2">Camarades validés</h4>
+        <div id="detail-stu-partners" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2">Historique chronologique</h4>
+        <div id="detail-stu-history" class="max-h-52 overflow-y-auto space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE 4 : CONNEXION ESPACE PROF (MOT DE PASSE EPS2026)
+       ===================================================================== -->
+  <div id="modal-prof-login" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="submitProfLogin(event)" class="animate-modal bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center text-xl shadow">🔒</div>
+        <h3 class="text-lg font-black text-slate-900 mt-2">Accès Espace Professeur</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Entrez le mot de passe enseignant pour gérer les classes et Google Sheets.</p>
+      </div>
+
+      <div>
+        <input id="prof-password-input" type="password" required placeholder="Mot de passe (EPS2026)"
+          class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-center font-mono text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="prof-login-error" class="hidden text-xs font-bold text-rose-600 text-center mt-1.5">Mot de passe incorrect.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeProfLoginModal()" class="touch-btn py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+          Annuler
+        </button>
+        <button type="submit" class="touch-btn py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black cursor-pointer">
+          Déverrouiller
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =====================================================================
+       MODALE 5 : CONFIRMATION PERSONNALISÉE (SANS ALERT/CONFIRM NATIF)
+       ===================================================================== -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="animate-modal bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-black text-slate-900">Confirmation</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-600 leading-relaxed">Êtes-vous sûr ?</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeConfirmModal()" class="touch-btn py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+          Annuler
+        </button>
+        <button id="confirm-modal-ok-btn" type="button" class="touch-btn py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEUR DE NOTIFICATIONS TOAST -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- =====================================================================
+       LOGIQUE APPLICATIVE COMPLÈTE
+       ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTES & ÉTAT GLOBAL DE L'APPLICATION
+    // =========================================================================
+    const STORAGE_KEY = 'defi_passes_eps_v3';
+    const PROF_PASSWORD = 'EPS2026';
+    const DEFAULT_GS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyXlazkXNwh86OtmIxNb5W_zT37Ue9TDO6T3qNAhnc9yuhXqqMtTbgDkpD6N5MmLKm-Ig/exec';
+    const DEFAULT_SHARE_BASE_URL = 'https://sites.google.com/college-bourgenay.com/defipasseseps-appndb/full-page-embed';
+
+    const DEMO_STUDENTS = [
+      { id: 'demo_1', nom: 'BERNARD', prenom: 'Emma', sexe: 'F' },
+      { id: 'demo_2', nom: 'BLANC', prenom: 'Lucas', sexe: 'M' },
+      { id: 'demo_3', nom: 'BONNET', prenom: 'Chloé', sexe: 'F' },
+      { id: 'demo_4', nom: 'CHEVALIER', prenom: 'Noah', sexe: 'M' },
+      { id: 'demo_5', nom: 'DUBOIS', prenom: 'Léa', sexe: 'F' },
+      { id: 'demo_6', nom: 'DUPONT', prenom: 'Hugo', sexe: 'M' },
+      { id: 'demo_7', nom: 'DURAND', prenom: 'Manon', sexe: 'F' },
+      { id: 'demo_8', nom: 'FAURE', prenom: 'Léo', sexe: 'M' },
+      { id: 'demo_9', nom: 'FOURNIER', prenom: 'Camille', sexe: 'F' },
+      { id: 'demo_10', nom: 'GARCIA', prenom: 'Gabriel', sexe: 'M' },
+      { id: 'demo_11', nom: 'GARNIER', prenom: 'Inès', sexe: 'F' },
+      { id: 'demo_12', nom: 'GIRARD', prenom: 'Raphaël', sexe: 'M' },
+      { id: 'demo_13', nom: 'LAMBERT', prenom: 'Jade', sexe: 'F' },
+      { id: 'demo_14', nom: 'LAURENT', prenom: 'Arthur', sexe: 'M' },
+      { id: 'demo_15', nom: 'LEFEBVRE', prenom: 'Louise', sexe: 'F' },
+      { id: 'demo_16', nom: 'LEROY', prenom: 'Louis', sexe: 'M' },
+      { id: 'demo_17', nom: 'MARTIN', prenom: 'Alice', sexe: 'F' },
+      { id: 'demo_18', nom: 'MOREAU', prenom: 'Jules', sexe: 'M' },
+      { id: 'demo_19', nom: 'PETIT', prenom: 'Zoé', sexe: 'F' },
+      { id: 'demo_20', nom: 'ROUX', prenom: 'Nathan', sexe: 'M' },
+    ];
+
+    const state = {
+      role: 'mother', // 'mother' | 'satellite'
+      roomCode: '',
+      activeTab: 'terrain',
+      profUnlocked: false,
+      paramsBarHidden: false,
+      step1Filter: 'all',
+      tableFilter: 'all',
+      selectedParticipantIds: [],
+      activeClassId: 'demo_5a',
+      pendingRemoteClassId: '',
+      pendingRemoteClassName: '',
+      classes: {},
+      attemptsByClass: {},
+      deletedAttemptIds: [],
+      deletedClassIds: [],
+      settings: {
+        partnersCount: 1,
+        pointsSuccess: 10,
+        pointsFail: 1,
+        targetPoints: 100,
+        uniquePartners: true,
+        gsWebAppUrl: DEFAULT_GS_WEBAPP_URL,
+        gsAutoSync: true,
+        customShareBaseUrl: DEFAULT_SHARE_BASE_URL,
+      },
+      chrono: {
+        running: false,
+        elapsedSeconds: 0,
+        limitSeconds: 0,
+        intervalId: null,
+      },
+      liveFeed: [],
+      peer: null,
+      connections: [],
+      pollingIntervalId: null,
+      qrHeartbeatId: null,
+      qrPopupShownThisLoad: false,
+      csvPreviewStudents: [],
+    };
+
+    let pendingConfirmAction = null;
+
+    // =========================================================================
+    // 2. UTILITAIRES GÉNÉRAUX, BADGES SEXE & DÉGRADÉ PROGRESSIF
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function generate4DigitPin() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function formatMMSS(totalSeconds) {
+      const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-500',
+        error: 'bg-rose-900 text-rose-50 border-rose-500',
+        warning: 'bg-amber-900 text-amber-50 border-amber-500',
+        info: 'bg-[#131b2e] text-white border-slate-700',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-extrabold transition-all duration-200 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(textarea);
+    }
+
+    function openConfirmModal(title, message, onConfirmCallback) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      pendingConfirmAction = onConfirmCallback;
+      const okBtn = document.getElementById('confirm-modal-ok-btn');
+      okBtn.onclick = function () {
+        const fn = pendingConfirmAction;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    function renderGenderBadge(sexe) {
+      const s = String(sexe || '').trim().toUpperCase();
+      if (s === 'F') {
+        return `<span title="Fille" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-pink-100 border border-pink-300 text-pink-700 text-[10px] font-black shrink-0">♀</span>`;
+      }
+      if (s === 'M') {
+        return `<span title="Garçon" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-100 border border-sky-300 text-sky-700 text-[10px] font-black shrink-0">♂</span>`;
+      }
+      return '';
+    }
+
+    function guessGenderFromFirstName(prenom) {
+      const clean = String(prenom || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .split(/[\s-]/)[0];
+      if (!clean) return '';
+
+      const boysExceptions = new Set([
+        'lucas', 'thomas', 'nicolas', 'mathis', 'yanis', 'ilyes', 'anis', 'alexis', 'baptiste',
+        'maxime', 'antoine', 'alexandre', 'guillaume', 'jeremie', 'noa', 'noah', 'joshua', 'sacha',
+        'andrea', 'elie', 'camille', 'ange', 'louka', 'luca', 'enzo', 'hugo', 'leo', 'theo', 'mateo',
+        'matheo', 'timeo', 'mael', 'nathan', 'ethan', 'nolan', 'evan', 'liam', 'adam', 'gabriel',
+        'raphael', 'arthur', 'louis', 'jules', 'paul', 'victor', 'simon', 'valentin', 'clement',
+        'romain', 'quentin', 'julien', 'florian', 'adrien', 'benjamin', 'samuel', 'david', 'axel',
+        'robin', 'martin', 'pierre', 'jean', 'marc', 'luc', 'elias', 'aaron', 'eden', 'milan'
+      ]);
+      const girlsExceptions = new Set([
+        'chloe', 'zoe', 'ines', 'manon', 'camille', 'jade', 'louise', 'alice', 'emma', 'lea',
+        'lina', 'mila', 'rose', 'anna', 'lena', 'julia', 'lou', 'mia', 'eva', 'nina', 'sarah',
+        'clara', 'lucie', 'julie', 'marie', 'laura', 'pauline', 'oceane', 'charlotte', 'amandine',
+        'margaux', 'margot', 'elise', 'heloise', 'eloise', 'anais', 'solene', 'maelys', 'romane',
+        'agathe', 'jeanne', 'adele', 'victoria', 'elena', 'sofia', 'sophia', 'aya', 'nour', 'inaya',
+        'assia', 'yasmine', 'salome', 'capucine', 'celia', 'alicia', 'melissa', 'morgane', 'marine'
+      ]);
+
+      if (boysExceptions.has(clean)) return 'M';
+      if (girlsExceptions.has(clean)) return 'F';
+      if (clean.endsWith('a') || clean.endsWith('e') || clean.endsWith('ine') || clean.endsWith('elle')) return 'F';
+      return 'M';
+    }
+
+    function getProgressiveGreenStyle(points, targetPoints) {
+      const ratio = targetPoints > 0 ? points / targetPoints : 0;
+      if (ratio >= 1) {
+        return {
+          cardBg: 'bg-blue-200/95 border-blue-600 hover:bg-blue-200',
+          badgeBg: 'bg-blue-600 text-white',
+          barColor: 'bg-blue-600',
+        };
+      }
+      if (ratio >= 0.75) {
+        return {
+          cardBg: 'bg-emerald-200/95 border-emerald-600 hover:bg-emerald-200',
+          badgeBg: 'bg-emerald-700 text-white',
+          barColor: 'bg-emerald-600',
+        };
+      }
+      if (ratio >= 0.5) {
+        return {
+          cardBg: 'bg-lime-200/95 border-lime-600 hover:bg-lime-200',
+          badgeBg: 'bg-lime-700 text-white',
+          barColor: 'bg-lime-600',
+        };
+      }
+      if (ratio >= 0.25) {
+        return {
+          cardBg: 'bg-gradient-to-br from-yellow-200 to-lime-200 border-lime-500 hover:brightness-95',
+          badgeBg: 'bg-lime-600 text-white',
+          barColor: 'bg-lime-500',
+        };
+      }
+      if (ratio > 0) {
+        return {
+          cardBg: 'bg-yellow-200/90 border-yellow-500 hover:bg-yellow-200',
+          badgeBg: 'bg-yellow-500 text-slate-950',
+          barColor: 'bg-yellow-500',
+        };
+      }
+      return {
+        cardBg: 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-slate-50',
+        badgeBg: 'bg-slate-100 text-slate-700',
+        barColor: 'bg-slate-300',
+      };
+    }
+
+    // =========================================================================
+    // 3. PERSISTANCE LOCALE (LOCALSTORAGE)
+    // =========================================================================
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            if (saved.roomCode) state.roomCode = String(saved.roomCode);
+            if (saved.activeClassId) state.activeClassId = String(saved.activeClassId);
+            if (saved.classes && typeof saved.classes === 'object') state.classes = saved.classes;
+            if (saved.attemptsByClass && typeof saved.attemptsByClass === 'object') state.attemptsByClass = saved.attemptsByClass;
+            if (Array.isArray(saved.deletedAttemptIds)) state.deletedAttemptIds = saved.deletedAttemptIds.slice(-400);
+            if (Array.isArray(saved.deletedClassIds)) state.deletedClassIds = saved.deletedClassIds.slice(-100);
+            if (saved.settings && typeof saved.settings === 'object') {
+              state.settings = { ...state.settings, ...saved.settings };
+            }
+          }
+        }
+        // Conserver le rôle Satellite uniquement durant la session active de navigation
+        const sessionRole = sessionStorage.getItem(`${STORAGE_KEY}_role`);
+        const sessionRoom = sessionStorage.getItem(`${STORAGE_KEY}_room`);
+        if (sessionRole === 'satellite' && sessionRoom && /^\d{4}$/.test(sessionRoom)) {
+          state.role = 'satellite';
+          state.roomCode = sessionRoom;
+        } else {
+          state.role = 'mother';
+        }
+      } catch (e) {
+        console.warn('Lecture localStorage impossible:', e);
+      }
+
+      // Toujours utiliser la nouvelle URL Apps Script intégrée par défaut si l'ancienne ou vide était stockée
+      if (!state.settings.gsWebAppUrl || state.settings.gsWebAppUrl.includes('AKfycbz') || state.settings.gsWebAppUrl.includes('AKfycby')) {
+        if (!state.settings.gsWebAppUrl || state.settings.gsWebAppUrl !== DEFAULT_GS_WEBAPP_URL) {
+          state.settings.gsWebAppUrl = DEFAULT_GS_WEBAPP_URL;
+        }
+      }
+      if (!state.settings.customShareBaseUrl) {
+        state.settings.customShareBaseUrl = DEFAULT_SHARE_BASE_URL;
+      }
+
+      if (!state.roomCode || !/^\d{4}$/.test(state.roomCode)) {
+        state.roomCode = generate4DigitPin();
+      }
+
+      if (!state.classes || Object.keys(state.classes).length === 0) {
+        state.classes = {
+          demo_5a: {
+            id: 'demo_5a',
+            name: '5ème A (Démo)',
+            students: JSON.parse(JSON.stringify(DEMO_STUDENTS)),
+          },
+        };
+      }
+
+      if (!state.classes[state.activeClassId]) {
+        state.activeClassId = Object.keys(state.classes)[0];
+      }
+
+      const gsUrlInput = document.getElementById('prof-gs-url');
+      if (gsUrlInput) gsUrlInput.value = state.settings.gsWebAppUrl;
+      const gsAutoInput = document.getElementById('prof-gs-autosync');
+      if (gsAutoInput) gsAutoInput.checked = Boolean(state.settings.gsAutoSync);
+    }
+
+    function saveStateToStorage() {
+      try {
+        const payload = {
+          roomCode: state.role === 'mother' ? state.roomCode : '',
+          activeClassId: state.activeClassId,
+          classes: state.classes,
+          attemptsByClass: state.attemptsByClass,
+          deletedAttemptIds: state.deletedAttemptIds.slice(-400),
+          deletedClassIds: state.deletedClassIds.slice(-100),
+          settings: state.settings,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        if (state.role === 'satellite') {
+          sessionStorage.setItem(`${STORAGE_KEY}_role`, 'satellite');
+          sessionStorage.setItem(`${STORAGE_KEY}_room`, state.roomCode);
+        } else {
+          sessionStorage.removeItem(`${STORAGE_KEY}_role`);
+          sessionStorage.removeItem(`${STORAGE_KEY}_room`);
+        }
+      } catch (e) {
+        console.warn('Écriture localStorage impossible:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. CALCUL STATISTIQUE DES POINTS & PROGRESSION DE LA CLASSE
+    // =========================================================================
+    function computeClassStats(classId) {
+      const cls = state.classes[classId];
+      const students = cls && Array.isArray(cls.students) ? cls.students : [];
+      const attempts = Array.isArray(state.attemptsByClass[classId]) ? state.attemptsByClass[classId] : [];
+
+      const targetPoints = Math.max(1, Number(state.settings.targetPoints) || 100);
+      const ptsSuccess = Math.max(0, Number(state.settings.pointsSuccess) ?? 10);
+      const ptsFail = Math.max(0, Number(state.settings.pointsFail) ?? 1);
+
+      const perStudent = {};
+      students.forEach((stu) => {
+        perStudent[stu.id] = {
+          student: stu,
+          points: 0,
+          successes: 0,
+          totalAttempts: 0,
+          rate: 0,
+          validated: false,
+          validationTime: null,
+          partnersMap: {},
+          attempts: [],
+        };
+      });
+
+      attempts.forEach((att) => {
+        if (!att || !Array.isArray(att.participantIds)) return;
+        const gained = att.success ? ptsSuccess : ptsFail;
+
+        att.participantIds.forEach((pid) => {
+          const entry = perStudent[pid];
+          if (!entry) return;
+
+          entry.totalAttempts += 1;
+          if (att.success) entry.successes += 1;
+          entry.points += gained;
+          entry.attempts.push(att);
+
+          if (!entry.validated && entry.points >= targetPoints) {
+            entry.validated = true;
+            entry.validationTime = att.chronoTime || '00:00';
+          }
+
+          if (att.success) {
+            att.participantIds.forEach((otherId) => {
+              if (otherId !== pid) {
+                entry.partnersMap[otherId] = (entry.partnersMap[otherId] || 0) + 1;
+              }
+            });
+          }
+        });
+      });
+
+      let validatedCount = 0;
+      let totalPoints = 0;
+      let totalSuccesses = 0;
+      let totalAttempts = 0;
+
+      students.forEach((stu) => {
+        const entry = perStudent[stu.id];
+        entry.rate = entry.totalAttempts > 0 ? Math.round((entry.successes / entry.totalAttempts) * 100) : 0;
+        if (entry.validated) validatedCount += 1;
+        totalPoints += entry.points;
+        totalSuccesses += entry.successes;
+        totalAttempts += entry.totalAttempts;
+      });
+
+      const avgRate = totalAttempts > 0 ? Math.round((totalSuccesses / totalAttempts) * 100) : 0;
+
+      return {
+        students,
+        perStudent,
+        validatedCount,
+        totalStudents: students.length,
+        totalPoints,
+        totalSuccesses,
+        totalAttempts,
+        avgRate,
+      };
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, PARAMÈTRES, EN-TÊTE & CHRONOMÈTRE
+    // =========================================================================
+    function switchTab(tabName) {
+      if (state.role === 'satellite' && tabName !== 'terrain') {
+        tabName = 'terrain';
+      }
+      if (tabName === 'prof' && !state.profUnlocked) {
+        handleProfButtonClick();
+        return;
+      }
+
+      state.activeTab = tabName;
+      document.querySelectorAll('.view-section').forEach((sec) => {
+        sec.classList.add('hidden');
+      });
+      const targetSec = document.getElementById(`view-${tabName}`);
+      if (targetSec) targetSec.classList.remove('hidden');
+
+      updateHeaderAndRoleUI();
+
+      if (tabName === 'terrain') {
+        renderTerrainGrids();
+      } else if (tabName === 'tableau') {
+        renderGeneralTable();
+      } else if (tabName === 'prof') {
+        renderProfStudentsList();
+      }
+    }
+
+    function populateClassSelect() {
+      const sel = document.getElementById('row2-class-select');
+      if (!sel) return;
+      const ids = Object.keys(state.classes);
+      sel.innerHTML = ids
+        .map((id) => {
+          const cls = state.classes[id];
+          const count = cls && Array.isArray(cls.students) ? cls.students.length : 0;
+          return `<option value="${escapeHtml(id)}" ${id === state.activeClassId ? 'selected' : ''}>${escapeHtml(cls.name)} (${count})</option>`;
+        })
+        .join('');
+    }
+
+    function changeActiveClass(newClassId) {
+      if (!state.classes[newClassId]) return;
+      state.activeClassId = newClassId;
+      state.selectedParticipantIds = [];
+      saveStateToStorage();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      if (state.activeTab === 'tableau') renderGeneralTable();
+      if (state.activeTab === 'prof') renderProfStudentsList();
+      broadcastToSatellites({ type: 'syncState' });
+      publishSessionConfigToCloud();
+    }
+
+    function adjustParam(key, delta, minVal, maxVal) {
+      const current = Number(state.settings[key]);
+      const next = Math.min(maxVal, Math.max(minVal, (isNaN(current) ? minVal : current) + delta));
+      state.settings[key] = next;
+      state.selectedParticipantIds = [];
+      saveStateToStorage();
+      syncParamsControls();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      if (state.activeTab === 'tableau') renderGeneralTable();
+      broadcastToSatellites({ type: 'syncState' });
+      publishSessionConfigToCloud();
+    }
+
+    function updateSetting(key, value) {
+      state.settings[key] = value;
+      saveStateToStorage();
+    }
+
+    function toggleUniquePartners() {
+      state.settings.uniquePartners = !state.settings.uniquePartners;
+      saveStateToStorage();
+      syncParamsControls();
+      renderTerrainGrids();
+      broadcastToSatellites({ type: 'syncState' });
+      publishSessionConfigToCloud();
+    }
+
+    function syncParamsControls() {
+      const pPartners = document.getElementById('param-partners-val');
+      if (pPartners) pPartners.textContent = String(state.settings.partnersCount || 1);
+
+      const pSuccess = document.getElementById('param-pts-success-val');
+      if (pSuccess) pSuccess.textContent = String(state.settings.pointsSuccess ?? 10);
+
+      const pFail = document.getElementById('param-pts-fail-val');
+      if (pFail) pFail.textContent = String(state.settings.pointsFail ?? 1);
+
+      const pTarget = document.getElementById('param-target-val');
+      if (pTarget) pTarget.textContent = String(state.settings.targetPoints || 100);
+
+      const uniqueBtn = document.getElementById('btn-unique-partners');
+      const uniqueState = document.getElementById('unique-partners-state');
+      if (uniqueBtn && uniqueState) {
+        if (state.settings.uniquePartners) {
+          uniqueState.textContent = 'OUI';
+          uniqueBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-extrabold bg-emerald-600 border-emerald-500 text-white shadow-sm cursor-pointer';
+        } else {
+          uniqueState.textContent = 'NON';
+          uniqueBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-extrabold bg-slate-800 border-slate-700 text-slate-300 cursor-pointer';
+        }
+      }
+    }
+
+    function toggleParamsBarVisibility() {
+      state.paramsBarHidden = !state.paramsBarHidden;
+      syncParamsBarVisibility();
+    }
+
+    function syncParamsBarVisibility() {
+      const row2 = document.getElementById('header-params-row');
+      const inlineChrono = document.getElementById('header-inline-chrono');
+      const toggleLabel = document.getElementById('btn-toggle-params-label');
+      if (!row2 || !inlineChrono || !toggleLabel) return;
+
+      if (state.role === 'satellite') {
+        row2.classList.add('hidden');
+        inlineChrono.classList.add('hidden');
+        inlineChrono.classList.remove('inline-flex');
+        return;
+      }
+
+      if (state.paramsBarHidden) {
+        row2.classList.add('hidden');
+        inlineChrono.classList.remove('hidden');
+        inlineChrono.classList.add('inline-flex');
+        toggleLabel.textContent = '🔽 Paramètres';
+      } else {
+        row2.classList.remove('hidden');
+        inlineChrono.classList.add('hidden');
+        inlineChrono.classList.remove('inline-flex');
+        toggleLabel.textContent = '🔼 Masquer';
+      }
+    }
+
+    function updateHeaderAndRoleUI() {
+      const cls = state.classes[state.activeClassId];
+      const stats = computeClassStats(state.activeClassId);
+
+      const classPill = document.getElementById('header-class-pill');
+      if (classPill) classPill.textContent = cls ? cls.name : 'Classe';
+
+      const roomBadge = document.getElementById('header-room-code');
+      if (roomBadge) roomBadge.textContent = state.roomCode || '----';
+
+      const valBadge = document.getElementById('tab-validated-badge');
+      if (valBadge) valBadge.textContent = `${stats.validatedCount}/${stats.totalStudents}`;
+
+      // Onglets actifs
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-tab') === state.activeTab;
+        btn.className = isCurrent
+          ? 'main-tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap bg-emerald-600 text-white shadow-xs cursor-pointer flex items-center gap-1.5'
+          : 'main-tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer flex items-center gap-1.5';
+      });
+
+      // Mode Satellite vs Tablette Mère
+      const isSatellite = state.role === 'satellite';
+      const satBanner = document.getElementById('satellite-status-banner');
+      const btnMother = document.getElementById('btn-switch-to-mother');
+      const btnToggleParams = document.getElementById('btn-toggle-params');
+      const tabTableauBtn = document.getElementById('tab-tableau-btn');
+      const btnProf = document.getElementById('btn-header-prof');
+      const btnUndo = document.getElementById('btn-undo-last');
+      const btnResetClass = document.getElementById('btn-reset-class-terrain');
+      const filterBar = document.getElementById('step1-filter-bar');
+      const roleBadgeText = document.getElementById('role-badge-text');
+
+      if (roleBadgeText) roleBadgeText.textContent = isSatellite ? 'Satellite' : 'Mère';
+
+      if (isSatellite) {
+        if (satBanner) satBanner.classList.remove('hidden');
+        if (btnMother) btnMother.classList.remove('hidden');
+        if (btnToggleParams) btnToggleParams.classList.add('hidden');
+        if (tabTableauBtn) tabTableauBtn.classList.add('hidden');
+        if (btnProf) btnProf.classList.add('hidden');
+        if (btnUndo) btnUndo.classList.add('hidden');
+        if (btnResetClass) btnResetClass.classList.add('hidden');
+        if (filterBar) filterBar.classList.add('hidden');
+      } else {
+        if (satBanner) satBanner.classList.add('hidden');
+        if (btnMother) btnMother.classList.add('hidden');
+        if (btnToggleParams) btnToggleParams.classList.remove('hidden');
+        if (tabTableauBtn) tabTableauBtn.classList.remove('hidden');
+        if (btnProf) btnProf.classList.remove('hidden');
+        if (btnUndo) btnUndo.classList.remove('hidden');
+        if (btnResetClass) btnResetClass.classList.remove('hidden');
+        if (filterBar) filterBar.classList.remove('hidden');
+      }
+
+      const profLabel = document.getElementById('btn-header-prof-label');
+      if (profLabel) {
+        profLabel.textContent = state.profUnlocked ? 'Espace Prof (Ouvert)' : 'Espace Prof';
+      }
+
+      syncParamsBarVisibility();
+      updatePeersCountUI();
+    }
+
+    function changeChronoLimit(seconds) {
+      state.chrono.limitSeconds = Math.max(0, Number(seconds) || 0);
+      if (!state.chrono.running) {
+        state.chrono.elapsedSeconds = 0;
+      }
+      updateChronoDisplay();
+    }
+
+    function toggleChrono() {
+      if (state.chrono.running) {
+        state.chrono.running = false;
+        if (state.chrono.intervalId) {
+          clearInterval(state.chrono.intervalId);
+          state.chrono.intervalId = null;
+        }
+      } else {
+        state.chrono.running = true;
+        // Masquer automatiquement la barre des paramètres au lancement du chrono
+        if (!state.paramsBarHidden) {
+          state.paramsBarHidden = true;
+          syncParamsBarVisibility();
+        }
+        state.chrono.intervalId = setInterval(() => {
+          state.chrono.elapsedSeconds += 1;
+          if (state.chrono.limitSeconds > 0 && state.chrono.elapsedSeconds >= state.chrono.limitSeconds) {
+            state.chrono.elapsedSeconds = state.chrono.limitSeconds;
+            toggleChrono();
+            showToast('⏳ Temps écoulé ! Fin du chronomètre.', 'warning');
+          }
+          updateChronoDisplay();
+        }, 1000);
+      }
+      updateChronoDisplay();
+    }
+
+    function resetChrono() {
+      if (state.chrono.intervalId) {
+        clearInterval(state.chrono.intervalId);
+        state.chrono.intervalId = null;
+      }
+      state.chrono.running = false;
+      state.chrono.elapsedSeconds = 0;
+      updateChronoDisplay();
+    }
+
+    function updateChronoDisplay() {
+      const displayVal =
+        state.chrono.limitSeconds > 0
+          ? formatMMSS(Math.max(0, state.chrono.limitSeconds - state.chrono.elapsedSeconds))
+          : formatMMSS(state.chrono.elapsedSeconds);
+
+      const mainDisp = document.getElementById('chrono-digital-display');
+      if (mainDisp) mainDisp.textContent = displayVal;
+
+      const compactDisp = document.getElementById('header-compact-timer-text');
+      if (compactDisp) compactDisp.textContent = displayVal;
+
+      const mainBtn = document.getElementById('btn-chrono-toggle');
+      if (mainBtn) {
+        if (state.chrono.running) {
+          mainBtn.textContent = '⏸ Pause';
+          mainBtn.className = 'px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1 shadow-sm whitespace-nowrap cursor-pointer';
+        } else {
+          mainBtn.textContent = state.chrono.elapsedSeconds > 0 ? '▶ Reprendre' : '▶ Lancer le défi';
+          mainBtn.className = 'px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm whitespace-nowrap cursor-pointer';
+        }
+      }
+
+      const inlineBtn = document.getElementById('btn-inline-chrono-toggle');
+      if (inlineBtn) {
+        if (state.chrono.running) {
+          inlineBtn.textContent = '⏸ Pause';
+          inlineBtn.className = 'px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black cursor-pointer';
+        } else {
+          inlineBtn.textContent = '▶ Reprendre';
+          inlineBtn.className = 'px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black cursor-pointer';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. SAISIE TERRAIN & VALIDATION DES TENTATIVES
+    // =========================================================================
+    function setStep1Filter(filter) {
+      state.step1Filter = filter;
+      document.querySelectorAll('.step1-filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-sfilter') === filter;
+        btn.className = active
+          ? 'step1-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white cursor-pointer'
+          : 'step1-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 cursor-pointer';
+      });
+      renderTerrainGrids();
+    }
+
+    function toggleSelectParticipant(studentId) {
+      const requiredCount = (Number(state.settings.partnersCount) || 1) + 1;
+      const idx = state.selectedParticipantIds.indexOf(studentId);
+      if (idx !== -1) {
+        state.selectedParticipantIds.splice(idx, 1);
+      } else {
+        if (state.selectedParticipantIds.length >= requiredCount) {
+          state.selectedParticipantIds.shift();
+        }
+        state.selectedParticipantIds.push(studentId);
+      }
+      renderTerrainGrids();
+    }
+
+    function resetCurrentPick() {
+      state.selectedParticipantIds = [];
+      renderTerrainGrids();
+    }
+
+    function updateActionZoneUI(stats) {
+      const requiredCount = (Number(state.settings.partnersCount) || 1) + 1;
+      const targetPoints = Math.max(1, Number(state.settings.targetPoints) || 100);
+      const ptsSuccess = Math.max(0, Number(state.settings.pointsSuccess) ?? 10);
+      const ptsFail = Math.max(0, Number(state.settings.pointsFail) ?? 1);
+      const selectedCount = state.selectedParticipantIds.length;
+
+      const summaryEl = document.getElementById('nav-rule-summary');
+      if (summaryEl) {
+        summaryEl.textContent = `Défi à ${requiredCount} élèves • Objectif : ${targetPoints} pts (+${ptsSuccess} / +${ptsFail})${state.settings.uniquePartners ? ' • Partenaire unique' : ''}`;
+      }
+
+      const selBadge = document.getElementById('selection-count-badge');
+      if (selBadge) {
+        selBadge.textContent = `${selectedCount} / ${requiredCount} sélectionné${selectedCount > 1 ? 's' : ''}`;
+      }
+
+      const clearBtn = document.getElementById('btn-reset-current-pick');
+      if (clearBtn) {
+        if (selectedCount > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+
+      const recapEl = document.getElementById('action-recap-text');
+      if (recapEl) {
+        if (selectedCount === 0) {
+          recapEl.textContent = `Touchez les ${requiredCount} élèves concernés par le défi`;
+        } else {
+          const names = state.selectedParticipantIds.map((id) => {
+            const stu = stats.perStudent[id]?.student;
+            return stu ? `${stu.prenom} ${stu.nom}` : id;
+          });
+          recapEl.textContent = names.join('  +  ');
+        }
+      }
+
+      // Vérifier si un binôme sélectionné a déjà réussi ensemble
+      let hasDuplicatePair = false;
+      if (state.settings.uniquePartners && selectedCount >= 2) {
+        for (let i = 0; i < selectedCount; i++) {
+          for (let j = i + 1; j < selectedCount; j++) {
+            const idA = state.selectedParticipantIds[i];
+            const idB = state.selectedParticipantIds[j];
+            if ((stats.perStudent[idA]?.partnersMap[idB] || 0) > 0) {
+              hasDuplicatePair = true;
+              break;
+            }
+          }
+        }
+      }
+
+      const dupWarning = document.getElementById('duplicate-partner-warning');
+      if (dupWarning) {
+        if (hasDuplicatePair) dupWarning.classList.remove('hidden');
+        else dupWarning.classList.add('hidden');
+      }
+
+      const isReady = selectedCount === requiredCount;
+      const btnSuccess = document.getElementById('btn-validate-success');
+      const btnFail = document.getElementById('btn-validate-fail');
+
+      if (btnSuccess) {
+        btnSuccess.innerHTML = `<span>✅ DÉFI RÉUSSI (+${ptsSuccess} pt${ptsSuccess > 1 ? 's' : ''})</span>`;
+        btnSuccess.disabled = !isReady || hasDuplicatePair;
+      }
+      if (btnFail) {
+        btnFail.innerHTML = `<span>❌ ÉCHEC (+${ptsFail} pt${ptsFail > 1 ? 's' : ''})</span>`;
+        btnFail.disabled = !isReady;
+      }
+    }
+
+    function renderTerrainGrids() {
+      const grid = document.getElementById('terrain-grid-students');
+      if (!grid) return;
+
+      const stats = computeClassStats(state.activeClassId);
+      const targetPoints = Math.max(1, Number(state.settings.targetPoints) || 100);
+      updateActionZoneUI(stats);
+
+      const students = stats.students.filter((stu) => {
+        if (state.role === 'satellite') return true;
+        const st = stats.perStudent[stu.id];
+        if (state.step1Filter === 'validated') return st.validated;
+        if (state.step1Filter === 'todo') return !st.validated;
+        return true;
+      });
+
+      if (students.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-sm font-bold text-slate-400">Aucun élève à afficher pour ce filtre.</div>`;
+        return;
+      }
+
+      grid.innerHTML = students
+        .map((stu) => {
+          const st = stats.perStudent[stu.id];
+          const selOrder = state.selectedParticipantIds.indexOf(stu.id);
+          const isSelected = selOrder !== -1;
+          const pct = Math.min(100, Math.round((st.points / targetPoints) * 100));
+          const colorStyle = getProgressiveGreenStyle(st.points, targetPoints);
+
+          let alreadyPairedWithSelected = false;
+          if (!isSelected && state.settings.uniquePartners && state.selectedParticipantIds.length > 0) {
+            alreadyPairedWithSelected = state.selectedParticipantIds.some((selId) => (st.partnersMap[selId] || 0) > 0);
+          }
+
+          const cardClasses = isSelected
+            ? 'bg-indigo-700 text-white border-indigo-900 ring-4 ring-amber-300 shadow-md scale-[1.01]'
+            : `${colorStyle.cardBg} text-slate-900 shadow-xs`;
+
+          return `
+            <button
+              type="button"
+              onclick="toggleSelectParticipant('${escapeHtml(stu.id)}')"
+              class="touch-btn relative text-left p-3 rounded-2xl border-2 flex flex-col justify-between gap-2 cursor-pointer ${cardClasses}"
+            >
+              <div class="flex items-start justify-between gap-1.5 w-full">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1">
+                    ${renderGenderBadge(stu.sexe)}
+                    <span class="text-xs sm:text-sm font-black truncate ${isSelected ? 'text-white' : 'text-slate-900'}">${escapeHtml(stu.prenom)}</span>
+                  </div>
+                  <div class="text-[11px] font-bold uppercase truncate ${isSelected ? 'text-indigo-100' : 'text-slate-500'}">${escapeHtml(stu.nom)}</div>
+                </div>
+
+                <span class="px-2 py-0.5 rounded-lg text-[11px] font-black tabular-nums shrink-0 ${isSelected ? 'bg-white text-indigo-700' : colorStyle.badgeBg}">
+                  ${isSelected ? `✔ #${selOrder + 1}` : `${st.points}/${targetPoints} pts`}
+                </span>
+              </div>
+
+              <div class="w-full space-y-1">
+                <div class="w-full h-1.5 rounded-full overflow-hidden ${isSelected ? 'bg-indigo-900/50' : 'bg-slate-200/80'}">
+                  <div class="h-full rounded-full transition-all duration-200 ${isSelected ? 'bg-amber-300' : colorStyle.barColor}" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-bold ${isSelected ? 'text-indigo-100' : 'text-slate-500'}">
+                  <span>${st.successes}✅ • ${st.totalAttempts} essai${st.totalAttempts > 1 ? 's' : ''}</span>
+                  ${
+                    alreadyPairedWithSelected
+                      ? '<span class="text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded font-extrabold">🚫 Déjà fait</span>'
+                      : st.validated
+                      ? `<span class="${isSelected ? 'text-amber-300' : 'text-blue-800'} font-extrabold">✅ Validé</span>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function submitAttempt(isSuccess) {
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+
+      const requiredCount = (Number(state.settings.partnersCount) || 1) + 1;
+      if (state.selectedParticipantIds.length !== requiredCount) {
+        showToast(`Sélectionnez ${requiredCount} élèves avant de valider.`, 'warning');
+        return;
+      }
+
+      const participantsText = state.selectedParticipantIds
+        .map((id) => {
+          const stu = cls.students.find((s) => s.id === id);
+          return stu ? `${stu.nom} ${stu.prenom}` : id;
+        })
+        .join(' + ');
+
+      const attempt = {
+        id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        classId: cls.id,
+        className: cls.name,
+        participantIds: [...state.selectedParticipantIds],
+        participantsText,
+        success: Boolean(isSuccess),
+        chronoTime: formatMMSS(state.chrono.elapsedSeconds),
+        timestamp: new Date().toLocaleTimeString('fr-FR'),
+        source: state.role === 'satellite' ? `Satellite-${state.roomCode}` : 'Mère',
+      };
+
+      if (!Array.isArray(state.attemptsByClass[cls.id])) {
+        state.attemptsByClass[cls.id] = [];
+      }
+      state.attemptsByClass[cls.id].push(attempt);
+      state.liveFeed.unshift(attempt);
+      state.selectedParticipantIds = [];
+
+      saveStateToStorage();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      if (state.activeTab === 'tableau') renderGeneralTable();
+
+      const ptsDelta = isSuccess
+        ? Math.max(0, Number(state.settings.pointsSuccess) ?? 10)
+        : Math.max(0, Number(state.settings.pointsFail) ?? 1);
+      showToast(
+        `${isSuccess ? '✅ Réussi' : '❌ Échec'} (+${ptsDelta} pt${ptsDelta > 1 ? 's' : ''}) : ${participantsText}`,
+        isSuccess ? 'success' : 'info'
+      );
+
+      if (state.role === 'satellite') {
+        state.connections.forEach((conn) => {
+          if (conn && conn.open) {
+            try {
+              conn.send({ type: 'newAttempt', attempt });
+            } catch (e) {}
+          }
+        });
+        if (state.settings.gsWebAppUrl) {
+          sendResultsToGoogleSheets(true, null, [attempt]);
+        }
+      } else {
+        broadcastToSatellites({ type: 'syncState' });
+        if (state.settings.gsAutoSync && state.settings.gsWebAppUrl) {
+          sendResultsToGoogleSheets(true, null, [attempt]);
+        }
+      }
+    }
+
+    function undoLastAttempt() {
+      const list = state.attemptsByClass[state.activeClassId];
+      if (!Array.isArray(list) || list.length === 0) {
+        showToast('Aucune saisie à annuler pour cette classe.', 'warning');
+        return;
+      }
+      const removed = list.pop();
+      if (removed && removed.id && !state.deletedAttemptIds.includes(removed.id)) {
+        state.deletedAttemptIds.push(removed.id);
+      }
+      saveStateToStorage();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      if (state.activeTab === 'tableau') renderGeneralTable();
+      broadcastToSatellites({ type: 'syncState' });
+      showToast(`↩ Saisie annulée : ${removed ? removed.participantsText : ''}`, 'info');
+    }
+
+    // =========================================================================
+    // 7. TABLEAU GÉNÉRAL, FICHE ÉLÈVE & EXPORT CSV
+    // =========================================================================
+    function setTableFilter(filter) {
+      state.tableFilter = filter;
+      document.querySelectorAll('.tbl-filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-tfilter') === filter;
+        btn.className = active
+          ? 'tbl-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white cursor-pointer'
+          : 'tbl-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 cursor-pointer';
+      });
+      renderGeneralTable();
+    }
+
+    function renderGeneralTable() {
+      const kpiBox = document.getElementById('tableau-kpis');
+      const tbody = document.getElementById('general-table-body');
+      if (!kpiBox || !tbody) return;
+
+      const stats = computeClassStats(state.activeClassId);
+      const targetPoints = Math.max(1, Number(state.settings.targetPoints) || 100);
+      const completionPct = stats.totalStudents > 0 ? Math.round((stats.validatedCount / stats.totalStudents) * 100) : 0;
+
+      kpiBox.innerHTML = `
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5">
+          <div class="text-[11px] font-extrabold uppercase text-blue-700">Défis validés</div>
+          <div class="text-2xl font-black text-blue-950 tabular-nums mt-0.5">${stats.validatedCount} / ${stats.totalStudents} <span class="text-sm font-bold text-blue-700">(${completionPct}%)</span></div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+          <div class="text-[11px] font-extrabold uppercase text-emerald-700">Points cumulés classe</div>
+          <div class="text-2xl font-black text-emerald-950 tabular-nums mt-0.5">${stats.totalPoints} pts</div>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">
+          <div class="text-[11px] font-extrabold uppercase text-indigo-700">Réussites / Tentatives</div>
+          <div class="text-2xl font-black text-indigo-950 tabular-nums mt-0.5">${stats.totalSuccesses} / ${stats.totalAttempts}</div>
+        </div>
+        <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3.5">
+          <div class="text-[11px] font-extrabold uppercase text-slate-600">Taux de réussite</div>
+          <div class="text-2xl font-black text-slate-900 tabular-nums mt-0.5">${stats.avgRate}%</div>
+        </div>
+      `;
+
+      const filtered = stats.students.filter((stu) => {
+        const st = stats.perStudent[stu.id];
+        if (state.tableFilter === 'validated') return st.validated;
+        if (state.tableFilter === 'progress') return !st.validated && st.totalAttempts > 0;
+        if (state.tableFilter === 'todo') return st.totalAttempts === 0;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm font-bold text-slate-400">Aucun élève dans cette catégorie.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((stu) => {
+          const st = stats.perStudent[stu.id];
+          const pct = Math.min(100, Math.round((st.points / targetPoints) * 100));
+          const barColor = st.validated
+            ? 'bg-blue-600'
+            : pct >= 60
+            ? 'bg-emerald-600'
+            : pct >= 30
+            ? 'bg-lime-500'
+            : st.points > 0
+            ? 'bg-yellow-500'
+            : 'bg-slate-300';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3 px-4 font-extrabold text-slate-900">
+                <div class="flex items-center gap-1.5">
+                  ${renderGenderBadge(stu.sexe)}
+                  <span>${escapeHtml(stu.nom)} ${escapeHtml(stu.prenom)}</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 w-44">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full ${barColor}" style="width: ${pct}%"></div>
+                  </div>
+                  <span class="text-xs font-black tabular-nums text-slate-600">${pct}%</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 font-extrabold tabular-nums">
+                <span class="${st.validated ? 'text-blue-700' : 'text-slate-900'}">${st.points}/${targetPoints} pts</span>
+                <span class="text-xs text-slate-400 font-semibold">(${st.successes}✅ / ${st.totalAttempts} essai${st.totalAttempts > 1 ? 's' : ''})</span>
+              </td>
+              <td class="py-3 px-4 font-black tabular-nums text-slate-700">${st.rate}%</td>
+              <td class="py-3 px-4 font-mono text-xs font-bold">
+                ${
+                  st.validated
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800">✅ ${escapeHtml(st.validationTime || '00:00')}</span>`
+                    : '<span class="text-slate-400">—</span>'
+                }
+              </td>
+              <td class="py-3 px-4 text-right">
+                <button type="button" onclick="openStudentDetailModal('${escapeHtml(stu.id)}')"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-xs font-extrabold cursor-pointer transition-colors">
+                  Voir fiche
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function openStudentDetailModal(studentId) {
+      const cls = state.classes[state.activeClassId];
+      const stats = computeClassStats(state.activeClassId);
+      const st = stats.perStudent[studentId];
+      if (!st) return;
+
+      const targetPoints = Math.max(1, Number(state.settings.targetPoints) || 100);
+      const ptsSuccess = Math.max(0, Number(state.settings.pointsSuccess) ?? 10);
+      const ptsFail = Math.max(0, Number(state.settings.pointsFail) ?? 1);
+
+      document.getElementById('detail-stu-class').textContent = cls ? cls.name : '';
+      document.getElementById('detail-stu-name').innerHTML = `
+        <button type="button" onclick="toggleStudentGender('${escapeHtml(st.student.id)}', true)" title="Cliquer pour changer Fille / Garçon" class="cursor-pointer hover:scale-110 transition-transform">
+          ${renderGenderBadge(st.student.sexe) || '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-xs">?</span>'}
+        </button>
+        <span>${escapeHtml(st.student.nom)} ${escapeHtml(st.student.prenom)}</span>
+      `;
+
+      document.getElementById('detail-stu-kpis').innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-emerald-700 uppercase">Points</div>
+          <div class="text-xl font-black text-emerald-950 tabular-nums">${st.points} / ${targetPoints}</div>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-indigo-700 uppercase">Réussites / Taux</div>
+          <div class="text-xl font-black text-indigo-950 tabular-nums">${st.successes}/${st.totalAttempts} (${st.rate}%)</div>
+        </div>
+        <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3">
+          <div class="text-[11px] font-bold text-slate-600 uppercase">Validation</div>
+          <div class="text-lg font-black text-slate-900 font-mono">${st.validated ? escapeHtml(st.validationTime || '00:00') : 'En cours'}</div>
+        </div>
+      `;
+
+      const partnerIds = Object.keys(st.partnersMap);
+      const partnersBox = document.getElementById('detail-stu-partners');
+      if (partnerIds.length === 0) {
+        partnersBox.innerHTML = `<span class="text-xs text-slate-400 italic">Aucun partenaire validé pour le moment.</span>`;
+      } else {
+        partnersBox.innerHTML = partnerIds
+          .map((pid) => {
+            const p = stats.perStudent[pid]?.student;
+            const label = p ? `${p.prenom} ${p.nom}` : pid;
+            return `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold">${escapeHtml(label)} (×${st.partnersMap[pid]})</span>`;
+          })
+          .join('');
+      }
+
+      const histBox = document.getElementById('detail-stu-history');
+      if (st.attempts.length === 0) {
+        histBox.innerHTML = `<div class="text-xs text-slate-400 italic py-2">Aucune tentative enregistrée.</div>`;
+      } else {
+        histBox.innerHTML = [...st.attempts]
+          .reverse()
+          .map(
+            (att) => `
+            <div class="px-3.5 py-2.5 rounded-xl border ${att.success ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-black ${att.success ? 'text-emerald-800' : 'text-rose-800'}">${att.success ? `✅ Réussi (+${ptsSuccess} pts)` : `❌ Échec (+${ptsFail} pt)`}</span>
+                <span class="text-slate-700 font-semibold ml-1.5">${escapeHtml(att.participantsText)}</span>
+              </div>
+              <span class="font-mono font-bold text-slate-500 shrink-0">${escapeHtml(att.chronoTime || '00:00')}</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      document.getElementById('modal-student-detail').classList.remove('hidden');
+    }
+
+    function closeStudentDetailModal() {
+      document.getElementById('modal-student-detail').classList.add('hidden');
+    }
+
+    function exportResultsCSV() {
+      const cls = state.classes[state.activeClassId];
+      const stats = computeClassStats(state.activeClassId);
+      const targetPoints = Math.max(1, Number(state.settings.targetPoints) || 100);
+
+      const lines = ['Classe;Nom;Prénom;Sexe;Points;Objectif_Points;Réussites;Tentatives;Statut;Taux (%);Temps Validation'];
+      stats.students.forEach((stu) => {
+        const st = stats.perStudent[stu.id];
+        lines.push(
+          [
+            cls ? cls.name : '',
+            stu.nom,
+            stu.prenom,
+            stu.sexe || '',
+            st.points,
+            targetPoints,
+            st.successes,
+            st.totalAttempts,
+            st.validated ? 'Validé' : 'En cours',
+            st.rate,
+            st.validationTime || '',
+          ].join(';')
+        );
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Defi_Passes_${(cls ? cls.name : 'Classe').replace(/\s+/g, '_')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('⬇️ Export CSV téléchargé.', 'success');
+    }
+
+    // =========================================================================
+    // 8. ESPACE PROF : MOT DE PASSE, IMPORT CSV & GESTION DES ÉLÈVES
+    // =========================================================================
+    function handleProfButtonClick() {
+      if (state.profUnlocked) {
+        switchTab('prof');
+      } else {
+        document.getElementById('prof-password-input').value = '';
+        document.getElementById('prof-login-error').classList.add('hidden');
+        document.getElementById('modal-prof-login').classList.remove('hidden');
+        setTimeout(() => document.getElementById('prof-password-input').focus(), 60);
+      }
+    }
+
+    function submitProfLogin(event) {
+      event.preventDefault();
+      const val = document.getElementById('prof-password-input').value.trim();
+      if (val === PROF_PASSWORD) {
+        state.profUnlocked = true;
+        closeProfLoginModal();
+        updateHeaderAndRoleUI();
+        switchTab('prof');
+        showToast('🔓 Espace Prof déverrouillé.', 'success');
+      } else {
+        document.getElementById('prof-login-error').classList.remove('hidden');
+      }
+    }
+
+    function closeProfLoginModal() {
+      document.getElementById('modal-prof-login').classList.add('hidden');
+    }
+
+    function lockProfSpace() {
+      state.profUnlocked = false;
+      updateHeaderAndRoleUI();
+      switchTab('terrain');
+      showToast('🔒 Espace Prof verrouillé.', 'info');
+    }
+
+    function detectGenderFromToken(raw) {
+      const clean = String(raw || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[.\s]/g, '');
+      if (!clean) return '';
+      if (['F', 'FILLE', 'FEMININ', 'FÉMININ', 'MLLE', 'MME', '♀', 'W', 'FEMALE'].includes(clean)) return 'F';
+      if (['M', 'G', 'H', 'GARCON', 'GARÇON', 'MASCULIN', 'MR', 'MONSIEUR', '♂', 'MALE'].includes(clean)) return 'M';
+      return '';
+    }
+
+    function parseRawCSVText(text) {
+      const lines = String(text || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) return [];
+
+      const firstLine = lines[0];
+      const sep = firstLine.includes(';') ? ';' : firstLine.includes('\t') ? '\t' : ',';
+
+      let nomCol = -1;
+      let prenomCol = -1;
+      let sexeCol = -1;
+      let startRow = 0;
+
+      // Recherche d'une éventuelle ligne d'en-tête dans les 2 premières lignes
+      for (let r = 0; r < Math.min(2, lines.length); r++) {
+        const cols = lines[r].split(sep).map((c) => c.replace(/^"|"$/g, '').trim().toLowerCase());
+        const hasHeaderKeyword = cols.some((c) =>
+          ['nom', 'prenom', 'prénom', 'eleve', 'élève', 'sexe', 'genre', 'civilite', 'civilité'].includes(c)
+        );
+        if (hasHeaderKeyword) {
+          startRow = r + 1;
+          cols.forEach((c, idx) => {
+            if (c === 'nom' || c === 'nom de famille') nomCol = idx;
+            else if (c === 'prenom' || c === 'prénom') prenomCol = idx;
+            else if (['sexe', 'genre', 'civilite', 'civilité', 'f/g', 'm/f'].includes(c)) sexeCol = idx;
+            else if ((c === 'eleve' || c === 'élève' || c === 'eleves' || c === 'élèves') && nomCol === -1) nomCol = idx;
+          });
+          break;
+        }
+      }
+
+      const students = [];
+      for (let i = startRow; i < lines.length; i++) {
+        const cols = lines[i].split(sep).map((c) => c.replace(/^"|"$/g, '').trim());
+        if (cols.every((c) => !c)) continue;
+
+        let nom = '';
+        let prenom = '';
+        let sexe = '';
+
+        if (sexeCol !== -1 && cols[sexeCol]) {
+          sexe = detectGenderFromToken(cols[sexeCol]);
+        }
+
+        if (nomCol !== -1 && prenomCol !== -1) {
+          nom = cols[nomCol] || '';
+          prenom = cols[prenomCol] || '';
+        } else if (nomCol !== -1 && prenomCol === -1) {
+          // Colonne unique "Élèves" (ex: "DUPONT Hugo")
+          const full = cols[nomCol] || '';
+          const parts = full.split(/\s+/);
+          if (parts.length >= 2) {
+            nom = parts[0];
+            prenom = parts.slice(1).join(' ');
+          } else {
+            nom = full;
+          }
+        } else {
+          // Détection automatique sans en-tête
+          const nonDateCols = [];
+          cols.forEach((val) => {
+            if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(val)) return; // ignorer dates de naissance
+            const g = detectGenderFromToken(val);
+            if (g && !sexe) {
+              sexe = g;
+            } else if (val) {
+              nonDateCols.push(val);
+            }
+          });
+
+          if (nonDateCols.length >= 2) {
+            nom = nonDateCols[0];
+            prenom = nonDateCols[1];
+          } else if (nonDateCols.length === 1) {
+            const parts = nonDateCols[0].split(/\s+/);
+            nom = parts[0] || '';
+            prenom = parts.slice(1).join(' ') || '';
+          }
+        }
+
+        if (!nom && !prenom) continue;
+
+        if (!sexe) {
+          sexe = guessGenderFromFirstName(prenom || nom);
+        }
+
+        students.push({
+          id: `stu_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 5)}`,
+          nom: nom.toUpperCase(),
+          prenom: prenom ? prenom.charAt(0).toUpperCase() + prenom.slice(1) : '',
+          sexe,
+        });
+      }
+
+      return students;
+    }
+
+    function handleProfCSVFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const nameInput = document.getElementById('new-class-name');
+      if (nameInput && !nameInput.value.trim()) {
+        nameInput.value = file.name.replace(/\.(csv|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const buffer = e.target.result;
+        let text = new TextDecoder('utf-8').decode(buffer);
+        // Détection automatique encodage Excel Windows-1252 / ISO-8859-1 si caractères de remplacement
+        if (text.includes('\uFFFD')) {
+          text = new TextDecoder('windows-1252').decode(buffer);
+        }
+        document.getElementById('prof-csv-paste').value = text;
+        parseCSVPreviewFromText(text);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseCSVPreviewFromText(text) {
+      state.csvPreviewStudents = parseRawCSVText(text);
+      renderCSVPreview();
+    }
+
+    function renderCSVPreview() {
+      const box = document.getElementById('csv-preview-box');
+      const countEl = document.getElementById('csv-preview-count');
+      const listEl = document.getElementById('csv-preview-list');
+      if (!box || !countEl || !listEl) return;
+
+      if (state.csvPreviewStudents.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      const girls = state.csvPreviewStudents.filter((s) => s.sexe === 'F').length;
+      const boys = state.csvPreviewStudents.filter((s) => s.sexe === 'M').length;
+      countEl.textContent = `${state.csvPreviewStudents.length} élève(s) reconnu(s) (${girls} ♀ / ${boys} ♂)`;
+
+      listEl.innerHTML = state.csvPreviewStudents
+        .map(
+          (s, idx) => `
+          <button type="button" onclick="togglePreviewStudentGender(${idx})" title="Cliquer pour basculer Fille / Garçon"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-200 font-bold text-slate-800 cursor-pointer">
+            ${renderGenderBadge(s.sexe)}
+            <span>${escapeHtml(s.nom)} ${escapeHtml(s.prenom)}</span>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function togglePreviewStudentGender(idx) {
+      const s = state.csvPreviewStudents[idx];
+      if (!s) return;
+      s.sexe = s.sexe === 'F' ? 'M' : 'F';
+      renderCSVPreview();
+    }
+
+    function clearCSVPreview() {
+      state.csvPreviewStudents = [];
+      document.getElementById('prof-csv-paste').value = '';
+      document.getElementById('prof-csv-file').value = '';
+      renderCSVPreview();
+    }
+
+    function createClassFromPreview() {
+      const nameInput = document.getElementById('new-class-name');
+      const className = (nameInput ? nameInput.value : '').trim();
+      if (!className) {
+        showToast('Indiquez un nom de classe avant de créer.', 'warning');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      if (state.csvPreviewStudents.length === 0) {
+        const rawPaste = document.getElementById('prof-csv-paste').value;
+        state.csvPreviewStudents = parseRawCSVText(rawPaste);
+      }
+
+      if (state.csvPreviewStudents.length === 0) {
+        showToast('Importez ou collez au moins un élève avant de créer la classe.', 'warning');
+        return;
+      }
+
+      const newId = `cls_${Date.now()}`;
+      const students = state.csvPreviewStudents.map((s, idx) => ({
+        id: `${newId}_stu_${idx + 1}`,
+        nom: s.nom,
+        prenom: s.prenom,
+        sexe: s.sexe || '',
+      }));
+
+      state.classes[newId] = {
+        id: newId,
+        name: className,
+        students,
+      };
+      state.attemptsByClass[newId] = [];
+      state.activeClassId = newId;
+      state.deletedClassIds = state.deletedClassIds.filter((id) => id !== newId);
+
+      if (nameInput) nameInput.value = '';
+      clearCSVPreview();
+
+      saveStateToStorage();
+      populateClassSelect();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      renderProfStudentsList();
+      showToast(`✅ Classe « ${className} » créée (${students.length} élèves).`, 'success');
+
+      if (state.settings.gsWebAppUrl) {
+        saveClassesToGoogleSheets();
+      }
+    }
+
+    function restoreDemoClass() {
+      state.classes.demo_5a = {
+        id: 'demo_5a',
+        name: '5ème A (Démo)',
+        students: JSON.parse(JSON.stringify(DEMO_STUDENTS)),
+      };
+      state.deletedClassIds = state.deletedClassIds.filter((id) => id !== 'demo_5a');
+      state.activeClassId = 'demo_5a';
+      saveStateToStorage();
+      populateClassSelect();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      renderProfStudentsList();
+      showToast('✨ Classe 5ème A (Démo) chargée.', 'success');
+    }
+
+    function renderProfStudentsList() {
+      const listEl = document.getElementById('prof-active-students-list');
+      if (!listEl) return;
+      const cls = state.classes[state.activeClassId];
+      const students = cls && Array.isArray(cls.students) ? cls.students : [];
+
+      if (students.length === 0) {
+        listEl.innerHTML = `<div class="py-4 text-center text-xs font-bold text-slate-400">Aucun élève dans cette classe.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = students
+        .map(
+          (stu) => `
+          <div class="py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" onclick="toggleStudentGender('${escapeHtml(stu.id)}')" title="Basculer Fille / Garçon"
+                class="cursor-pointer hover:scale-110 transition-transform">
+                ${renderGenderBadge(stu.sexe) || '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">?</span>'}
+              </button>
+              <span class="font-extrabold text-slate-900 truncate">${escapeHtml(stu.nom)} ${escapeHtml(stu.prenom)}</span>
+            </div>
+            <button type="button" onclick="removeStudentFromActiveClass('${escapeHtml(stu.id)}')"
+              class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer shrink-0">
+              Retirer
+            </button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function addStudentToActiveClass(event) {
+      event.preventDefault();
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+
+      const nomEl = document.getElementById('single-stu-nom');
+      const prenomEl = document.getElementById('single-stu-prenom');
+      const sexeEl = document.getElementById('single-stu-sexe');
+
+      const nom = nomEl.value.trim().toUpperCase();
+      const prenom = prenomEl.value.trim();
+      const sexe = sexeEl.value;
+      if (!nom || !prenom) return;
+
+      cls.students.push({
+        id: `${cls.id}_stu_${Date.now()}`,
+        nom,
+        prenom: prenom.charAt(0).toUpperCase() + prenom.slice(1),
+        sexe,
+      });
+
+      nomEl.value = '';
+      prenomEl.value = '';
+      saveStateToStorage();
+      populateClassSelect();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      renderProfStudentsList();
+      showToast(`➕ ${prenom} ${nom} ajouté(e) à ${cls.name}.`, 'success');
+    }
+
+    function toggleStudentGender(studentId, fromDetailModal = false) {
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+      const stu = cls.students.find((s) => s.id === studentId);
+      if (!stu) return;
+
+      stu.sexe = stu.sexe === 'F' ? 'M' : 'F';
+      saveStateToStorage();
+      renderTerrainGrids();
+      if (state.activeTab === 'tableau') renderGeneralTable();
+      if (state.activeTab === 'prof') renderProfStudentsList();
+      if (fromDetailModal) openStudentDetailModal(studentId);
+    }
+
+    function removeStudentFromActiveClass(studentId) {
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+      cls.students = cls.students.filter((s) => s.id !== studentId);
+      state.selectedParticipantIds = state.selectedParticipantIds.filter((id) => id !== studentId);
+      saveStateToStorage();
+      populateClassSelect();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      renderProfStudentsList();
+    }
+
+    function autoDetectActiveClassGenders() {
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+      cls.students.forEach((stu) => {
+        if (!stu.sexe) {
+          stu.sexe = guessGenderFromFirstName(stu.prenom);
+        }
+      });
+      saveStateToStorage();
+      renderTerrainGrids();
+      renderProfStudentsList();
+      showToast('♀/♂ Détection automatique appliquée.', 'success');
+    }
+
+    function confirmResetScores() {
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+      openConfirmModal(
+        'Remettre à zéro les résultats',
+        `Voulez-vous vraiment effacer tous les points et tentatives de la classe « ${cls.name} » ?`,
+        () => {
+          const existing = state.attemptsByClass[state.activeClassId] || [];
+          existing.forEach((a) => {
+            if (a && a.id && !state.deletedAttemptIds.includes(a.id)) {
+              state.deletedAttemptIds.push(a.id);
+            }
+          });
+          state.attemptsByClass[state.activeClassId] = [];
+          state.selectedParticipantIds = [];
+          saveStateToStorage();
+          updateHeaderAndRoleUI();
+          renderTerrainGrids();
+          if (state.activeTab === 'tableau') renderGeneralTable();
+          broadcastToSatellites({ type: 'syncState' });
+          if (state.settings.gsWebAppUrl) {
+            sendResultsToGoogleSheets(true, cls.name, []);
+          }
+          showToast(`🔄 Résultats remis à zéro pour ${cls.name}.`, 'success');
+        }
+      );
+    }
+
+    function confirmDeleteClass() {
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+      openConfirmModal(
+        'Supprimer la classe',
+        `Voulez-vous supprimer définitivement la classe « ${cls.name} » et tous ses élèves ?`,
+        () => {
+          const deletedId = state.activeClassId;
+          if (!state.deletedClassIds.includes(deletedId)) {
+            state.deletedClassIds.push(deletedId);
+          }
+          delete state.classes[deletedId];
+          delete state.attemptsByClass[deletedId];
+
+          if (Object.keys(state.classes).length === 0) {
+            state.classes.demo_5a = {
+              id: 'demo_5a',
+              name: '5ème A (Démo)',
+              students: JSON.parse(JSON.stringify(DEMO_STUDENTS)),
+            };
+            state.deletedClassIds = state.deletedClassIds.filter((id) => id !== 'demo_5a');
+          }
+
+          state.activeClassId = Object.keys(state.classes)[0];
+          state.selectedParticipantIds = [];
+          saveStateToStorage();
+          populateClassSelect();
+          updateHeaderAndRoleUI();
+          renderTerrainGrids();
+          renderProfStudentsList();
+          showToast(`🗑 Classe « ${cls.name} » supprimée.`, 'warning');
+
+          if (state.settings.gsWebAppUrl) {
+            saveClassesToGoogleSheets();
+          }
+        }
+      );
+    }
+
+    function copyAppsScript() {
+      const src = document.getElementById('apps-script-source')?.textContent || '';
+      copyToClipboard(src);
+      showToast('📋 Code Google Apps Script copié dans le presse-papiers.', 'success');
+    }
+
+    // =========================================================================
+    // 9. SYNCHRONISATION GOOGLE SHEETS (CLASSES, RÉSULTATS & RELAIS SATELLITE)
+    // =========================================================================
+    function updateSyncIndicator(status, text) {
+      const pill = document.getElementById('sync-pill');
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const icon = document.getElementById('sync-icon');
+      if (!pill || !dot || !label) return;
+
+      label.textContent = text;
+
+      if (status === 'syncing') {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/90 border border-amber-500/40 text-amber-300 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0';
+        if (icon) icon.classList.add('animate-spin');
+      } else if (status === 'error') {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/90 border border-rose-500/40 text-rose-300 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+        if (icon) icon.classList.remove('animate-spin');
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-400 text-xs font-bold';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function setGsFeedbackBanner(message, isError = false) {
+      const banner = document.getElementById('gs-feedback-banner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.className = isError
+        ? 'p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-900'
+        : 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900';
+    }
+
+    function saveGoogleSheetsUrl(val) {
+      state.settings.gsWebAppUrl = String(val || '').trim();
+      saveStateToStorage();
+    }
+
+    async function triggerManualSync(silent = false) {
+      await loadClassesFromGoogleSheets(silent);
+      if (state.role === 'mother') {
+        await pollRemoteAttemptsFromSheets();
+      }
+    }
+
+    async function saveClassesToGoogleSheets() {
+      const url = state.settings.gsWebAppUrl;
+      if (!url) {
+        showToast('Renseignez l\'URL Google Apps Script dans l\'Espace Prof.', 'warning');
+        return;
+      }
+
+      updateSyncIndicator('syncing', 'Sauvegarde classes...');
+      try {
+        const classesList = Object.values(state.classes);
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveClasses',
+            classesList,
+          }),
+        });
+
+        const text = await response.text();
+        let json = {};
+        try {
+          json = JSON.parse(text);
+        } catch (e) {}
+
+        if (json.status === 'error') {
+          throw new Error(json.message || 'Erreur Apps Script');
+        }
+
+        updateSyncIndicator('synced', 'Google Sheets synchronisé');
+        setGsFeedbackBanner(`Statut : ${classesList.length} classe(s) enregistrée(s) sur Google Sheets.`);
+        showToast('☁️ Classes & élèves enregistrés sur Google Sheets !', 'success');
+      } catch (err) {
+        updateSyncIndicator('error', 'Erreur sauvegarde');
+        setGsFeedbackBanner(`Erreur : ${err.message}. Vérifiez que le déploiement Apps Script est sur « Tout le monde ».`, true);
+        showToast('❌ Échec de la sauvegarde sur Google Sheets.', 'error');
+      }
+    }
+
+    async function loadClassesFromGoogleSheets(silent = false) {
+      const url = state.settings.gsWebAppUrl;
+      if (!url) return;
+
+      updateSyncIndicator('syncing', 'Synchronisation...');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const roomFilterParam = state.role === 'satellite' && state.roomCode ? state.roomCode : '';
+        const queryUrl = `${url}${sep}room=${encodeURIComponent(roomFilterParam)}&t=${Date.now()}`;
+        const res = await fetch(queryUrl);
+        const json = await res.json();
+
+        if (json && json.status === 'ok' && json.classes && typeof json.classes === 'object') {
+          const remoteIds = Object.keys(json.classes);
+          if (remoteIds.length > 0) {
+            const merged = { ...state.classes };
+            remoteIds.forEach((cId) => {
+              if (state.deletedClassIds.includes(cId)) return;
+              const remCls = json.classes[cId];
+              const localCls = state.classes[cId];
+
+              // Conserver le sexe local si Google Sheets ne l'avait pas encore
+              const mergedStudents = (remCls.students || []).map((rStu) => {
+                let sexe = rStu.sexe || '';
+                if (!sexe && localCls && Array.isArray(localCls.students)) {
+                  const match = localCls.students.find(
+                    (l) =>
+                      l.nom.trim().toUpperCase() === rStu.nom.trim().toUpperCase() &&
+                      l.prenom.trim().toLowerCase() === rStu.prenom.trim().toLowerCase()
+                  );
+                  if (match && match.sexe) sexe = match.sexe;
+                }
+                if (!sexe) sexe = guessGenderFromFirstName(rStu.prenom);
+                return { ...rStu, sexe };
+              });
+
+              merged[cId] = {
+                id: cId,
+                name: remCls.name,
+                students: mergedStudents,
+              };
+            });
+
+            state.classes = merged;
+            if (!state.classes[state.activeClassId]) {
+              state.activeClassId = Object.keys(state.classes)[0];
+            }
+            applyPendingRemoteClassIfMatched();
+            saveStateToStorage();
+            populateClassSelect();
+            updateHeaderAndRoleUI();
+            renderTerrainGrids();
+            if (state.activeTab === 'tableau') renderGeneralTable();
+            if (state.activeTab === 'prof') renderProfStudentsList();
+          }
+        }
+
+        // Analyser les configurations de session publiées sur Google Sheets
+        if (json && Array.isArray(json.attempts)) {
+          if (state.role === 'satellite') {
+            applySessionConfigFromAttempts(json.attempts, !silent);
+          } else {
+            checkActiveQrScanBroadcast(json.attempts);
+          }
+        }
+
+        updateSyncIndicator('synced', 'Google Sheets synchronisé');
+        setGsFeedbackBanner(`Statut : Classes chargées depuis Google Sheets (${Object.keys(state.classes).length} classe(s)).`);
+        if (!silent) showToast('📥 Classes synchronisées depuis Google Sheets.', 'success');
+      } catch (err) {
+        updateSyncIndicator('error', 'Hors ligne / Erreur');
+        if (!silent) showToast('❌ Impossible de charger Google Sheets.', 'error');
+      }
+    }
+
+    function checkActiveQrScanBroadcast(attemptsList) {
+      if (state.qrPopupShownThisLoad || state.role === 'satellite') return;
+      if (!Array.isArray(attemptsList) || attemptsList.length === 0) return;
+
+      const configRows = attemptsList.filter(
+        (a) =>
+          a &&
+          (String(a.id || '').startsWith('SESSION_CONFIG_') ||
+            String(a.participantsText || '').trim().startsWith('{'))
+      );
+      if (configRows.length === 0) return;
+
+      // Trouver la diffusion QR la plus récente
+      let latestCfg = null;
+      let latestRoom = '';
+      configRows.forEach((row) => {
+        try {
+          const parsed = JSON.parse(row.participantsText);
+          if (parsed && typeof parsed === 'object') {
+            if (!latestCfg || Number(parsed.ts || 0) >= Number(latestCfg.ts || 0)) {
+              latestCfg = parsed;
+              latestRoom = String(row.roomCode || '').trim();
+            }
+          }
+        } catch (e) {}
+      });
+
+      if (!latestCfg || latestCfg.qrActive !== true) return;
+      if (!latestRoom || latestRoom === state.roomCode) return;
+
+      const ageMs = Date.now() - Number(latestCfg.ts || 0);
+      if (ageMs >= 0 && ageMs <= 120000) {
+        state.qrPopupShownThisLoad = true;
+        openSatellitePinPopup(latestCfg.cname || '');
+      }
+    }
+
+    function applyPendingRemoteClassIfMatched() {
+      if (!state.pendingRemoteClassId && !state.pendingRemoteClassName) return false;
+      let matchedId = '';
+      if (state.pendingRemoteClassId && state.classes[state.pendingRemoteClassId]) {
+        matchedId = state.pendingRemoteClassId;
+      } else if (state.pendingRemoteClassName) {
+        const targetNorm = state.pendingRemoteClassName.trim().toLowerCase();
+        matchedId =
+          Object.keys(state.classes).find(
+            (id) => (state.classes[id].name || '').trim().toLowerCase() === targetNorm
+          ) || '';
+      }
+      if (matchedId) {
+        state.activeClassId = matchedId;
+        state.pendingRemoteClassId = '';
+        state.pendingRemoteClassName = '';
+        return true;
+      }
+      return false;
+    }
+
+    function applySessionConfigFromAttempts(attemptsList, notifyUser = false) {
+      if (!Array.isArray(attemptsList) || attemptsList.length === 0) return;
+      const configRows = attemptsList.filter(
+        (a) =>
+          a &&
+          (String(a.id || '').startsWith('SESSION_CONFIG_') ||
+            String(a.participantsText || '').trim().startsWith('{'))
+      );
+      if (configRows.length === 0) return;
+
+      const matchingRows = state.roomCode
+        ? configRows.filter((r) => String(r.roomCode || '').trim() === state.roomCode)
+        : configRows;
+      const pool = matchingRows.length > 0 ? matchingRows : configRows;
+      const latest = pool[pool.length - 1];
+      try {
+        const cfg = JSON.parse(latest.participantsText);
+        if (cfg && typeof cfg === 'object') {
+          if (typeof cfg.pc === 'number') state.settings.partnersCount = cfg.pc;
+          if (typeof cfg.tp === 'number') state.settings.targetPoints = cfg.tp;
+          if (typeof cfg.ps === 'number') state.settings.pointsSuccess = cfg.ps;
+          if (typeof cfg.pf === 'number') state.settings.pointsFail = cfg.pf;
+          if (typeof cfg.up === 'boolean') state.settings.uniquePartners = cfg.up;
+          if (cfg.cid) state.pendingRemoteClassId = String(cfg.cid);
+          if (cfg.cname) state.pendingRemoteClassName = String(cfg.cname);
+        }
+      } catch (e) {
+        if (latest.className) state.pendingRemoteClassName = String(latest.className);
+      }
+
+      const switched = applyPendingRemoteClassIfMatched();
+      saveStateToStorage();
+      syncParamsControls();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      if (switched && notifyUser) {
+        const cls = state.classes[state.activeClassId];
+        showToast(`📲 Synchronisé sur la classe : ${cls ? cls.name : ''}`, 'success');
+      }
+    }
+
+    async function publishSessionConfigToCloud(qrActiveFlag = false) {
+      if (state.role !== 'mother' || !state.settings.gsWebAppUrl || !state.roomCode) return;
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+
+      const cfgPayload = JSON.stringify({
+        qrActive: Boolean(qrActiveFlag),
+        ts: Date.now(),
+        cid: cls.id,
+        cname: cls.name,
+        pc: Number(state.settings.partnersCount) || 1,
+        tp: Number(state.settings.targetPoints) || 100,
+        ps: Number(state.settings.pointsSuccess) ?? 10,
+        pf: Number(state.settings.pointsFail) ?? 1,
+        up: Boolean(state.settings.uniquePartners),
+      });
+
+      const configMarker = {
+        id: `SESSION_CONFIG_${state.roomCode}_${Date.now()}`,
+        classId: cls.id,
+        className: cls.name,
+        participantsText: cfgPayload,
+        success: true,
+        chronoTime: '00:00',
+        timestamp: new Date().toLocaleTimeString('fr-FR'),
+        source: 'CONFIG',
+      };
+
+      await sendResultsToGoogleSheets(true, null, [configMarker], true);
+    }
+
+    async function sendResultsToGoogleSheets(silent = false, clearHistoryForClass = null, onlyNewAttempts = null, skipSummary = false) {
+      const url = state.settings.gsWebAppUrl;
+      if (!url) {
+        if (!silent) showToast('Renseignez l\'URL Google Apps Script dans l\'Espace Prof.', 'warning');
+        return;
+      }
+
+      const cls = state.classes[state.activeClassId];
+      if (!cls) return;
+
+      const stats = computeClassStats(state.activeClassId);
+      const targetPoints = Math.max(1, Number(state.settings.targetPoints) || 100);
+
+      // Un satellite ou une balise QR ne réécrit pas le Bilan_Classe global
+      const summaryRows =
+        state.role === 'mother' && !skipSummary
+          ? stats.students.map((stu) => {
+              const st = stats.perStudent[stu.id];
+              const partnerNames = Object.keys(st.partnersMap)
+                .map((pid) => {
+                  const p = stats.perStudent[pid]?.student;
+                  return p ? `${p.prenom} ${p.nom} (${st.partnersMap[pid]})` : '';
+                })
+                .filter(Boolean)
+                .join(', ');
+
+              return {
+                classe: cls.name,
+                nom: stu.nom,
+                prenom: stu.prenom,
+                sexe: stu.sexe || '',
+                points: st.points,
+                objectif: targetPoints,
+                reussites: st.successes,
+                tentatives: st.totalAttempts,
+                statut: st.validated ? 'Validé' : 'En cours',
+                taux: st.rate,
+                tempsValidation: st.validationTime || '',
+                camarades: partnerNames,
+              };
+            })
+          : [];
+
+      const newAttempts = Array.isArray(onlyNewAttempts)
+        ? onlyNewAttempts
+        : state.attemptsByClass[state.activeClassId] || [];
+
+      if (!silent) updateSyncIndicator('syncing', 'Envoi résultats...');
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveResults',
+            roomCode: state.roomCode,
+            clearHistoryForClass,
+            summaryRows,
+            newAttempts,
+          }),
+        });
+
+        const text = await res.text();
+        let json = {};
+        try {
+          json = JSON.parse(text);
+        } catch (e) {}
+
+        if (json.status === 'error') {
+          throw new Error(json.message || 'Erreur Apps Script');
+        }
+
+        updateSyncIndicator('synced', 'Google Sheets synchronisé');
+        if (!silent) {
+          setGsFeedbackBanner(`Statut : Résultats de « ${cls.name} » enregistrés sur Google Sheets.`);
+          showToast('📊 Résultats enregistrés sur Google Sheets !', 'success');
+        }
+      } catch (err) {
+        updateSyncIndicator('error', 'Erreur synchro');
+        if (!silent) {
+          showToast('❌ Erreur lors de l\'envoi vers Google Sheets.', 'error');
+        }
+      }
+    }
+
+    async function pollRemoteAttemptsFromSheets() {
+      const url = state.settings.gsWebAppUrl;
+      if (!url || !state.roomCode || state.role !== 'mother') return;
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}room=&t=${Date.now()}`);
+        const json = await res.json();
+        if (!json || json.status !== 'ok' || !Array.isArray(json.attempts)) return;
+
+        // Vérifier aussi si un QR Code vient d'être affiché sur la Tablette Mère
+        checkActiveQrScanBroadcast(json.attempts);
+
+        let addedCount = 0;
+        json.attempts.forEach((rem) => {
+          if (!rem.id || state.deletedAttemptIds.includes(rem.id)) return;
+          if (String(rem.id).startsWith('SESSION_CONFIG_') || String(rem.participantsText || '').trim().startsWith('{')) return;
+          if (String(rem.roomCode || '').trim() !== state.roomCode) return;
+
+          const targetClassId =
+            Object.keys(state.classes).find((cId) => state.classes[cId].name === rem.className) || state.activeClassId;
+          const cls = state.classes[targetClassId];
+          if (!cls) return;
+
+          if (!Array.isArray(state.attemptsByClass[targetClassId])) {
+            state.attemptsByClass[targetClassId] = [];
+          }
+
+          if (state.attemptsByClass[targetClassId].some((a) => a.id === rem.id)) return;
+
+          // Rapprochement des noms des participants avec les IDs de la classe locale
+          const tokens = String(rem.participantsText || '')
+            .split('+')
+            .map((t) => t.trim().toLowerCase())
+            .filter(Boolean);
+
+          const matchedIds = [];
+          tokens.forEach((tok) => {
+            const stu = cls.students.find((s) => {
+              const full1 = `${s.nom} ${s.prenom}`.toLowerCase();
+              const full2 = `${s.prenom} ${s.nom}`.toLowerCase();
+              return full1 === tok || full2 === tok;
+            });
+            if (stu && !matchedIds.includes(stu.id)) matchedIds.push(stu.id);
+          });
+
+          if (matchedIds.length > 0) {
+            const att = {
+              id: rem.id,
+              classId: targetClassId,
+              className: cls.name,
+              participantIds: matchedIds,
+              participantsText: rem.participantsText,
+              success: Boolean(rem.success),
+              chronoTime: rem.chronoTime || '00:00',
+              timestamp: new Date().toLocaleTimeString('fr-FR'),
+              source: rem.source || 'Satellite',
+            };
+            state.attemptsByClass[targetClassId].push(att);
+            state.liveFeed.unshift(att);
+            addedCount += 1;
+          }
+        });
+
+        if (addedCount > 0) {
+          saveStateToStorage();
+          updateHeaderAndRoleUI();
+          renderTerrainGrids();
+          if (state.activeTab === 'tableau') renderGeneralTable();
+          renderLiveFeedModal();
+          broadcastToSatellites({ type: 'syncState' });
+          showToast(`📲 +${addedCount} validation(s) reçue(s) d'un Satellite !`, 'success');
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 10. QR CODE, POP-UP CODE PIN SATELLITE & SYNCHRONISATION PEERJS
+    // =========================================================================
+    function getShareUrl() {
+      let base = (state.settings.customShareBaseUrl || '').trim();
+      if (!base) {
+        const loc = window.location.href.split('?')[0].split('#')[0];
+        base = loc.startsWith('http') && !loc.includes('googleusercontent.com') ? loc : DEFAULT_SHARE_BASE_URL;
+      }
+      const cls = state.classes[state.activeClassId];
+      const sep = base.includes('?') ? '&' : '?';
+      const qs = new URLSearchParams({
+        qr: '1',
+        room: state.roomCode,
+        role: 'satellite',
+        cid: state.activeClassId || '',
+        cname: cls ? cls.name : '',
+        pc: String(state.settings.partnersCount || 1),
+        tp: String(state.settings.targetPoints || 100),
+        ps: String(state.settings.pointsSuccess ?? 10),
+        pf: String(state.settings.pointsFail ?? 1),
+        up: state.settings.uniquePartners ? '1' : '0',
+      });
+      return `${base}${sep}${qs.toString()}`;
+    }
+
+    function openQRModal() {
+      const baseInput = document.getElementById('custom-share-base-url');
+      if (baseInput) baseInput.value = state.settings.customShareBaseUrl || DEFAULT_SHARE_BASE_URL;
+      const pinEl = document.getElementById('qr-modal-pin');
+      if (pinEl) pinEl.textContent = state.roomCode;
+      const clsEl = document.getElementById('qr-modal-class-name');
+      const cls = state.classes[state.activeClassId];
+      if (clsEl && cls) clsEl.textContent = cls.name;
+
+      renderQRCodeSVG();
+      renderLiveFeedModal();
+      publishSessionConfigToCloud(true);
+
+      if (state.qrHeartbeatId) clearInterval(state.qrHeartbeatId);
+      state.qrHeartbeatId = setInterval(() => {
+        publishSessionConfigToCloud(true);
+      }, 45000);
+
+      document.getElementById('modal-qrcode').classList.remove('hidden');
+    }
+
+    function closeQRModal() {
+      if (state.qrHeartbeatId) {
+        clearInterval(state.qrHeartbeatId);
+        state.qrHeartbeatId = null;
+      }
+      document.getElementById('modal-qrcode').classList.add('hidden');
+    }
+
+    function saveCustomShareBaseUrl(val) {
+      state.settings.customShareBaseUrl = String(val || '').trim();
+      saveStateToStorage();
+      renderQRCodeSVG();
+    }
+
+    function copyShareLink() {
+      const url = getShareUrl();
+      copyToClipboard(url);
+      showToast('📋 Lien de session copié dans le presse-papiers.', 'success');
+    }
+
+    function renderQRCodeSVG() {
+      const target = document.getElementById('qr-svg-target');
+      if (!target) return;
+
+      const shareUrl = getShareUrl();
+
+      if (typeof qrcode === 'function') {
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(shareUrl);
+          qr.make();
+          target.innerHTML = qr.createSvgTag(4, 2);
+          return;
+        } catch (err) {
+          console.warn('Fallback QRCode SVG activé:', err);
+        }
+      }
+
+      try {
+        target.innerHTML = buildBuiltInQrSvg(shareUrl);
+      } catch (err) {
+        target.innerHTML = `<div class="text-xs font-bold text-slate-400 p-2">Code PIN : ${escapeHtml(state.roomCode)}</div>`;
+      }
+    }
+
+    function buildBuiltInQrSvg(text) {
+      const bytes = new TextEncoder().encode(String(text || ''));
+      const CAP_L = [0, 17, 32, 53, 78, 106, 134, 154, 192, 230, 271];
+      const BLOCKS_L = [
+        null,
+        [[1, 26, 19]],
+        [[1, 44, 34]],
+        [[1, 70, 55]],
+        [[1, 100, 80]],
+        [[1, 134, 108]],
+        [[2, 86, 68]],
+        [[2, 98, 78]],
+        [[2, 121, 97]],
+        [[2, 146, 116]],
+        [[2, 86, 68], [2, 87, 69]],
+      ];
+      const ALIGN = [
+        [],
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+      ];
+      const VER_BITS = [0, 0, 0, 0, 0, 0, 0, 0x07c94, 0x085bc, 0x09a99, 0x0a4d3];
+
+      let ver = 1;
+      while (ver <= 10 && bytes.length > CAP_L[ver]) ver++;
+      if (ver > 10) throw new Error('Texte trop long');
+
+      const groups = BLOCKS_L[ver];
+      let totalDataCw = 0;
+      groups.forEach(([cnt, , dCw]) => {
+        totalDataCw += cnt * dCw;
+      });
+
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      };
+
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, ver <= 9 ? 8 : 16);
+      bytes.forEach((b) => pushBits(b, 8));
+      const maxBits = totalDataCw * 8;
+      pushBits(0, Math.min(4, maxBits - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let byte = 0;
+        for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i + b];
+        dataCw.push(byte);
+      }
+      const pads = [0xec, 0x11];
+      let pIdx = 0;
+      while (dataCw.length < totalDataCw) {
+        dataCw.push(pads[pIdx % 2]);
+        pIdx++;
+      }
+
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+      const rsGenPoly = (deg) => {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      };
+      const rsCompute = (data, ecLen) => {
+        const gen = rsGenPoly(ecLen);
+        const rem = new Array(ecLen).fill(0);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          rem.shift();
+          rem.push(0);
+          for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+        return rem;
+      };
+
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      groups.forEach(([cnt, totCw, dCw]) => {
+        const ecLen = totCw - dCw;
+        for (let b = 0; b < cnt; b++) {
+          const slice = dataCw.slice(offset, offset + dCw);
+          offset += dCw;
+          dataBlocks.push(slice);
+          ecBlocks.push(rsCompute(slice, ecLen));
+        }
+      });
+
+      const finalCw = [];
+      const maxDataLen = Math.max(...dataBlocks.map((b) => b.length));
+      for (let i = 0; i < maxDataLen; i++) {
+        dataBlocks.forEach((b) => {
+          if (i < b.length) finalCw.push(b[i]);
+        });
+      }
+      const maxEcLen = Math.max(...ecBlocks.map((b) => b.length));
+      for (let i = 0; i < maxEcLen; i++) {
+        ecBlocks.forEach((b) => {
+          if (i < b.length) finalCw.push(b[i]);
+        });
+      }
+
+      const size = 17 + 4 * ver;
+      const mod = Array.from({ length: size }, () => new Uint8Array(size));
+      const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+      const setFunc = (r, c, dark) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          mod[r][c] = dark ? 1 : 0;
+          isFunc[r][c] = 1;
+        }
+      };
+
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const inInner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            setFunc(r0 + dr, c0 + dc, inOuter && (onBorder || inInner));
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      const centers = ALIGN[ver];
+      for (let i = 0; i < centers.length; i++) {
+        for (let j = 0; j < centers.length; j++) {
+          const r = centers[i];
+          const c = centers[j];
+          if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            }
+          }
+        }
+      }
+
+      for (let i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+
+      for (let i = 0; i <= 8; i++) {
+        if (!isFunc[8][i]) setFunc(8, i, 0);
+        if (!isFunc[i][8]) setFunc(i, 8, 0);
+      }
+      for (let i = 0; i < 8; i++) setFunc(8, size - 1 - i, 0);
+      for (let i = 0; i < 7; i++) setFunc(size - 1 - i, 8, 0);
+      setFunc(4 * ver + 9, 8, 1);
+
+      if (ver >= 7) {
+        const vBits = VER_BITS[ver];
+        for (let i = 0; i < 18; i++) {
+          const bit = (vBits >>> i) & 1;
+          const a = Math.floor(i / 3);
+          const b = (i % 3) + size - 11;
+          setFunc(a, b, bit);
+          setFunc(b, a, bit);
+        }
+      }
+
+      const allBits = [];
+      finalCw.forEach((cw) => {
+        for (let b = 7; b >= 0; b--) allBits.push((cw >>> b) & 1);
+      });
+
+      let bitIdx = 0;
+      let upward = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col = 5;
+        for (let step = 0; step < size; step++) {
+          const r = upward ? size - 1 - step : step;
+          for (let dx = 0; dx < 2; dx++) {
+            const c = col - dx;
+            if (!isFunc[r][c]) {
+              const rawBit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              const masked = ((r + c) & 1) === 0 ? rawBit ^ 1 : rawBit;
+              mod[r][c] = masked;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      const fmt = 0x77c4; // Level L, Mask 0
+      for (let i = 0; i < 15; i++) {
+        const bit = (fmt >>> i) & 1;
+        if (i < 6) setFunc(i, 8, bit);
+        else if (i < 8) setFunc(i + 1, 8, bit);
+        else setFunc(size - 15 + i, 8, bit);
+
+        if (i < 8) setFunc(8, size - 1 - i, bit);
+        else if (i < 9) setFunc(8, 15 - i, bit);
+        else setFunc(8, 14 - i, bit);
+      }
+
+      const pad = 2;
+      const total = size + pad * 2;
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (mod[r][c]) {
+            rects += `<rect x="${c + pad}" y="${r + pad}" width="1" height="1"/>`;
+          }
+        }
+      }
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="176" height="176" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#ffffff"/><g fill="#0f172a">${rects}</g></svg>`;
+    }
+
+    function renderLiveFeedModal() {
+      const box = document.getElementById('qr-live-feed-list');
+      if (!box) return;
+
+      if (state.liveFeed.length === 0) {
+        box.innerHTML = `<div class="text-slate-400 font-semibold italic">Aucune validation reçue pour le moment.</div>`;
+        return;
+      }
+
+      box.innerHTML = state.liveFeed
+        .slice(0, 12)
+        .map(
+          (item) => `
+          <div class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800 truncate">${item.success ? '✅' : '❌'} ${escapeHtml(item.participantsText)}</span>
+            <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(item.source || '')}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function openSatellitePinPopup(classNameHint = '') {
+      const modal = document.getElementById('modal-satellite-pin');
+      const input = document.getElementById('popup-satellite-pin-input');
+      const sub = document.getElementById('popup-satellite-subtitle');
+      if (!modal || !input) return;
+      if (sub) {
+        sub.innerHTML = classNameHint
+          ? `Session détectée (<strong>${escapeHtml(classNameHint)}</strong>). Entrez le code à <strong>4 chiffres</strong> affiché sous le QR Code :`
+          : `Entrez le code à <strong>4 chiffres</strong> affiché sous le QR Code de la Tablette Mère pour rejoindre le défi.`;
+      }
+      input.value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function dismissSatellitePinPopup() {
+      const modal = document.getElementById('modal-satellite-pin');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function submitSatellitePinPopup(event) {
+      event.preventDefault();
+      const input = document.getElementById('popup-satellite-pin-input');
+      const code = String(input ? input.value : '').trim();
+      if (!/^\d{4}$/.test(code)) {
+        showToast('Saisissez un code PIN valide à 4 chiffres.', 'warning');
+        return;
+      }
+      applySatelliteConnection(code);
+    }
+
+    function connectAsSatelliteWithPin() {
+      const input = document.getElementById('satellite-pin-input');
+      const code = String(input ? input.value : '').trim();
+      if (!/^\d{4}$/.test(code)) {
+        showToast('Saisissez le code PIN à 4 chiffres de la Tablette Mère.', 'warning');
+        if (input) input.focus();
+        return;
+      }
+      applySatelliteConnection(code);
+    }
+
+    function applySatelliteConnection(code) {
+      state.role = 'satellite';
+      state.roomCode = code;
+      saveStateToStorage();
+      closeQRModal();
+      dismissSatellitePinPopup();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      initPeerConnection();
+      loadClassesFromGoogleSheets(false);
+      showToast(`📲 Connexion Satellite (Session ${code})...`, 'info');
+    }
+
+    function switchToMotherMode() {
+      state.role = 'mother';
+      state.roomCode = generate4DigitPin();
+      saveStateToStorage();
+      updateHeaderAndRoleUI();
+      renderTerrainGrids();
+      initPeerConnection();
+      publishSessionConfigToCloud();
+      showToast(`👑 Retour en mode Tablette Mère (Code PIN : ${state.roomCode}).`, 'success');
+    }
+
+    function initPeerConnection() {
+      if (typeof Peer !== 'function' || !state.roomCode) return;
+
+      if (state.peer) {
+        try {
+          state.peer.destroy();
+        } catch (e) {}
+        state.peer = null;
+        state.connections = [];
+      }
+
+      const motherPeerId = `defi-passes-eps-v3-${state.roomCode}-mother`;
+
+      try {
+        if (state.role === 'mother') {
+          state.peer = new Peer(motherPeerId);
+          state.peer.on('connection', (conn) => {
+            setupDataConnection(conn);
+          });
+        } else {
+          state.peer = new Peer();
+          state.peer.on('open', () => {
+            const conn = state.peer.connect(motherPeerId, { reliable: true });
+            setupDataConnection(conn);
+          });
+        }
+      } catch (err) {
+        console.warn('PeerJS non disponible sur ce réseau:', err);
+      }
+    }
+
+    function setupDataConnection(conn) {
+      if (!conn) return;
+      state.connections.push(conn);
+
+      conn.on('open', () => {
+        updatePeersCountUI();
+        if (state.role === 'mother') {
+          conn.send({
+            type: 'syncState',
+            classes: state.classes,
+            activeClassId: state.activeClassId,
+            attemptsByClass: state.attemptsByClass,
+            settings: state.settings,
+          });
+        }
+      });
+
+      conn.on('data', (data) => {
+        if (!data || typeof data !== 'object') return;
+
+        if (data.type === 'newAttempt' && data.attempt && state.role === 'mother') {
+          const att = data.attempt;
+          const targetClassId = att.classId && state.classes[att.classId] ? att.classId : state.activeClassId;
+          if (!Array.isArray(state.attemptsByClass[targetClassId])) {
+            state.attemptsByClass[targetClassId] = [];
+          }
+          if (!state.attemptsByClass[targetClassId].some((a) => a.id === att.id)) {
+            state.attemptsByClass[targetClassId].push(att);
+            state.liveFeed.unshift(att);
+            saveStateToStorage();
+            updateHeaderAndRoleUI();
+            renderTerrainGrids();
+            if (state.activeTab === 'tableau') renderGeneralTable();
+            renderLiveFeedModal();
+            broadcastToSatellites({ type: 'syncState' });
+            showToast(`📲 Reçu du Satellite : ${att.participantsText}`, 'success');
+          }
+        }
+
+        if (data.type === 'syncState' && state.role === 'satellite') {
+          if (data.classes) state.classes = data.classes;
+          if (data.activeClassId) state.activeClassId = data.activeClassId;
+          if (data.attemptsByClass) state.attemptsByClass = data.attemptsByClass;
+          if (data.settings) {
+            state.settings = { ...state.settings, ...data.settings };
+          }
+          saveStateToStorage();
+          syncParamsControls();
+          updateHeaderAndRoleUI();
+          renderTerrainGrids();
+        }
+      });
+
+      conn.on('close', () => {
+        state.connections = state.connections.filter((c) => c !== conn);
+        updatePeersCountUI();
+      });
+    }
+
+    function broadcastToSatellites(payload) {
+      if (state.role !== 'mother') return;
+      const msg =
+        payload.type === 'syncState'
+          ? {
+              type: 'syncState',
+              classes: state.classes,
+              activeClassId: state.activeClassId,
+              attemptsByClass: state.attemptsByClass,
+              settings: state.settings,
+            }
+          : payload;
+
+      state.connections.forEach((conn) => {
+        if (conn && conn.open) {
+          try {
+            conn.send(msg);
+          } catch (e) {}
+        }
+      });
+    }
+
+    function updatePeersCountUI() {
+      const pill = document.getElementById('peers-count-pill');
+      if (!pill) return;
+      const openCount = state.connections.filter((c) => c && c.open).length + 1;
+      pill.textContent = `${openCount} app.`;
+    }
+
+    // =========================================================================
+    // 11. INITIALISATION AU CHARGEMENT DE LA PAGE
+    // =========================================================================
+    function detectUrlParams() {
+      const sources = [window.location.search, window.location.hash.replace(/^#/, '?')];
+      try {
+        if (document.referrer && document.referrer.includes('?')) {
+          sources.push('?' + document.referrer.split('?')[1]);
+        }
+      } catch (e) {}
+
+      let isQrScan = false;
+      let foundRole = '';
+      let foundRoom = '';
+
+      sources.forEach((src) => {
+        if (!src) return;
+        const params = new URLSearchParams(src);
+        if (params.get('qr') === '1') isQrScan = true;
+        if (params.get('role')) foundRole = params.get('role').trim().toLowerCase();
+        if (params.get('room')) foundRoom = params.get('room').trim().toUpperCase();
+        if (params.get('cid')) state.pendingRemoteClassId = params.get('cid').trim();
+        if (params.get('cname')) state.pendingRemoteClassName = params.get('cname').trim();
+        if (params.get('pc')) state.settings.partnersCount = Math.max(1, Number(params.get('pc')) || 1);
+        if (params.get('tp')) state.settings.targetPoints = Math.max(1, Number(params.get('tp')) || 100);
+        if (params.get('ps') !== null) state.settings.pointsSuccess = Math.max(0, Number(params.get('ps')) ?? 10);
+        if (params.get('pf') !== null) state.settings.pointsFail = Math.max(0, Number(params.get('pf')) ?? 1);
+        if (params.get('up') !== null) state.settings.uniquePartners = params.get('up') === '1' || params.get('up') === 'true';
+      });
+
+      applyPendingRemoteClassIfMatched();
+
+      if (isQrScan || foundRole === 'satellite' || foundRoom) {
+        state.qrPopupShownThisLoad = true;
+        openSatellitePinPopup();
+      }
+    }
+
+    window.onload = async function () {
+      loadStateFromStorage();
+      populateClassSelect();
+      syncParamsControls();
+      updateChronoDisplay();
+      updateHeaderAndRoleUI();
+      switchTab('terrain');
+      detectUrlParams();
+      initPeerConnection();
+
+      // Synchronisation automatique Google Sheets au démarrage
+      await triggerManualSync(true);
+
+      // Re-vérification rapide dans les 4 premières secondes (utile si le QR code vient juste d'être ouvert)
+      setTimeout(() => {
+        if (state.role === 'mother' && !state.qrPopupShownThisLoad) {
+          pollRemoteAttemptsFromSheets();
+        }
+      }, 1800);
+      setTimeout(() => {
+        if (state.role === 'mother' && !state.qrPopupShownThisLoad) {
+          pollRemoteAttemptsFromSheets();
+        }
+      }, 4000);
+
+      // Actualisation périodique (Tablette Mère : saisies des Satellites ; Satellite : classe & paramètres actifs)
+      state.pollingIntervalId = setInterval(() => {
+        if (state.role === 'mother') {
+          pollRemoteAttemptsFromSheets();
+        } else {
+          loadClassesFromGoogleSheets(true);
+        }
+      }, 5000);
+    };
+  </script>
+</body>
+</html>

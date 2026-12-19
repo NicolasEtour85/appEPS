@@ -1,0 +1,3860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChronoHaiesEPS — Collège ND Bourgenay</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts : Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            carbon: {
+              950: '#070a0f',
+              900: '#0d121b',
+              850: '#131b28',
+              800: '#1a2434',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .touch-btn {
+      min-height: 40px;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .touch-btn:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-modal {
+      animation: modalIn 0.18s ease-out forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Molette tactile crantée */
+    .jog-wheel-surface {
+      background: linear-gradient(
+        90deg,
+        #070a0f 0%,
+        #162030 18%,
+        #223047 50%,
+        #162030 82%,
+        #070a0f 100%
+      );
+      box-shadow:
+        inset 0 2px 6px rgba(255, 255, 255, 0.08),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.75),
+        0 6px 20px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+      user-select: none;
+      cursor: ew-resize;
+    }
+
+    .jog-wheel-surface:active {
+      cursor: grabbing;
+    }
+
+    .jog-tick-major {
+      width: 2px;
+      height: 26px;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .jog-tick-minor {
+      width: 1.5px;
+      height: 14px;
+      background-color: rgba(148, 163, 184, 0.42);
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    /* Curseur timeline vidéo */
+    input[type='range'].chrono-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type='range'].chrono-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+
+    input[type='range'].chrono-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      margin-top: -5px;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+
+    input[type='range'].chrono-slider::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+
+    input[type='range'].chrono-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+
+    @keyframes recordPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+      }
+      100% {
+        box-shadow: 0 0 0 16px rgba(16, 185, 129, 0);
+      }
+    }
+
+    .pulse-recorded {
+      animation: recordPulse 0.45s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 overflow-x-hidden antialiased selection:bg-emerald-600 selection:text-white">
+
+ <!-- =====================================================================
+       EN-TÊTE FIXE STYLE ACROSCORE / ESCALADE EPS (3 NIVEAUX)
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#131b2e] text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <!-- Ligne 1 : Accueil, Logo, Titre, Statut Google Sheets, Recharger (gauche) + App autonome & Espace Prof (haut droite) -->
+      <div class="py-3 sm:py-3.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-3">
+        <!-- Bloc gauche -->
+        <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+          <a
+            href="index.html"
+            title="Retour au portail d'accueil"
+            aria-label="Accueil"
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 flex items-center justify-center shadow-md shrink-0 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+          >
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+            </svg>
+          </a>
+          <div
+            id="header-logo-btn"
+            title="Accueil ChronoHaiesEPS"
+            class="cursor-pointer w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-950/60 shrink-0 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+          >
+            <!-- Logo Course de Haies (Coureur franchissant une haie) -->
+            <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <!-- Tête du coureur -->
+              <circle cx="13.5" cy="4.5" r="1.8" fill="currentColor" stroke="none" />
+              <!-- Buste, bras et jambe d'attaque franchissant la haie -->
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 9.5l3.5-1.5 3 2 3.5-1" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8l-1.5 4 4.5-1.5 3.5 1.5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 12l-3 2.5-2.5-.5" />
+              <!-- Haie d'athlétisme -->
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 16.5h9" stroke-width="2.5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12.5 16.5V21M18.5 16.5V21M10.5 21h4M16.5 21h4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1
+                id="header-title-btn"
+                class="cursor-pointer text-lg sm:text-2xl font-black tracking-tight text-white whitespace-nowrap"
+              >
+                ChronoHaiesEPS
+              </h1>
+              <!-- Groupe solidaire : Pilule Google Sheets + Bouton Recharger côte à côte -->
+              <div class="inline-flex items-center gap-2 shrink-0">
+                <span id="sync-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-950/90 border border-sky-500/40 text-sky-300 text-xs font-bold whitespace-nowrap shrink-0">
+                  <span id="sync-dot" class="w-2 h-2 rounded-full bg-sky-400 animate-ping shrink-0"></span>
+                  <span id="sync-label">Synchronisation...</span>
+                </span>
+                <button
+                  id="btn-manual-sync"
+                  type="button"
+                  title="Recharger / Synchroniser avec Google Sheets"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 text-xs font-bold whitespace-nowrap shrink-0 transition"
+                >
+                  <svg id="sync-icon" class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span>Recharger</span>
+                </button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-slate-400 mt-0.5 truncate">
+              Collège ND Bourgenay &bull; Les Sables d'Olonne
+            </p>
+          </div>
+        </div>
+
+        <!-- Bloc droit : App autonome + Espace Prof / Élève toujours en haut à droite -->
+        <div class="ml-auto flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            id="btn-download-app"
+            type="button"
+            title="Télécharger le fichier HTML autonome"
+            class="touch-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold"
+          >
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>App autonome</span>
+          </button>
+
+          <button
+            id="header-space-btn"
+            type="button"
+            class="touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-950/50"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Espace Prof</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ligne 2 : Onglets de navigation & indicateur de mode actuel -->
+      <div class="py-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
+        <div id="header-tabs-container" class="inline-flex flex-wrap items-center gap-1.5 bg-[#0b101d] p-1.5 rounded-2xl border border-slate-800">
+          <!-- Onglets injectés dynamiquement selon l'espace actif -->
+        </div>
+        <div id="header-mode-description" class="hidden md:block text-xs font-medium text-slate-400">
+          Mode actuel : Chronométrage vidéo photo-finish et sauvegarde élève
+        </div>
+      </div>
+
+      <!-- Ligne 3 : Sélection rapide des CLASSES & bouton + Classe (réservé Espace Prof) -->
+      <div class="py-2.5 border-t border-slate-800/90 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 shrink-0 mr-1">
+          CLASSES :
+        </span>
+        <div id="header-classes-list" class="flex items-center gap-2 shrink-0">
+          <!-- Pilules des classes injectées dynamiquement -->
+        </div>
+        <button
+          id="header-add-class-btn"
+          type="button"
+          class="touch-btn hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0"
+        >
+          <span>+ Classe</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENU PRINCIPAL
+       ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
+
+    <!-- ===================================================================
+         VUE 1 : ESPACE ÉLÈVE -> ONGLET CHRONOMÉTRAGE VIDÉO
+         =================================================================== -->
+    <div id="student-chrono-view" class="space-y-5">
+      <!-- Sous-barre des 3 étapes vidéo (1. Vidéo ➔ 2. Départ ➔ 3. Arrivée) -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <nav aria-label="Étapes du chronométrage" class="inline-flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 w-full lg:w-auto">
+          <button id="nav-step-1" type="button" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm">
+            <span>1. Vidéo</span>
+          </button>
+          <span class="text-slate-400 font-black text-xs px-0.5 select-none">➔</span>
+          <button id="nav-step-2" type="button" disabled class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-400 disabled:opacity-45 disabled:cursor-not-allowed">
+            <span>2. Départ</span>
+          </button>
+          <span class="text-slate-400 font-black text-xs px-0.5 select-none">➔</span>
+          <button id="nav-step-3" type="button" disabled class="flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-400 disabled:opacity-45 disabled:cursor-not-allowed">
+            <span>3. Arrivée &amp; Sauvegarde</span>
+          </button>
+        </nav>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <span id="video-step-hint" class="text-xs font-semibold text-slate-600">
+            Filmez ou importez la vidéo de la course
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-toggle-sound" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-700 transition">
+              <span id="sound-btn-label">🔊 Son molette : ON</span>
+            </button>
+            <button id="btn-reset-video" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition">
+              Nouvelle vidéo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de progression course simulée -->
+      <div id="sim-progress-box" class="hidden bg-white border border-emerald-400 rounded-2xl p-4 space-y-2 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-emerald-700 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            Génération de la course simulée 30m (60 ips)...
+          </span>
+          <span id="sim-progress-text" class="font-mono text-slate-700">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="sim-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 1 VIDÉO : ACQUISITION -->
+      <section id="step-1-view" class="space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+          <div class="space-y-1">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+              Protocole de prise de vue (30m Plat &amp; 30m Haies)
+            </span>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">
+              Filmez le starter au départ, puis pivotez de profil sur la ligne d'arrivée
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Dès l'arrêt de la vidéo, calez le départ exact puis enregistrez le temps directement sur la fiche d'un élève.
+            </p>
+          </div>
+          <button id="btn-load-sim" type="button" class="touch-btn shrink-0 w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-xs sm:text-sm font-extrabold text-emerald-800 transition">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Tester avec une course simulée</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Carte A : Caméra -->
+          <div class="bg-carbon-900 text-white border border-slate-800 rounded-3xl overflow-hidden flex flex-col justify-between shadow-lg">
+            <div id="camera-placeholder" class="p-6 sm:p-8 flex-1 flex flex-col items-center justify-center text-center space-y-4">
+              <div class="w-14 h-14 rounded-2xl bg-carbon-850 border border-slate-700/80 flex items-center justify-center text-emerald-400 shadow-inner">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </div>
+
+              <div class="space-y-1.5 max-w-md">
+                <h3 id="camera-title" class="text-lg font-extrabold text-white">Filmer la course</h3>
+                <p id="camera-desc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  Activez la caméra en direct ou utilisez l'appareil photo natif de votre tablette/smartphone pour capturer la course.
+                </p>
+              </div>
+
+              <!-- Boutons standards (hors iframe) -->
+              <div id="camera-standard-actions" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full max-w-md pt-1">
+                <button id="btn-enable-camera" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span id="btn-enable-camera-label">Activer la caméra en direct</span>
+                </button>
+
+                <label for="native-camera-input" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+                  <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Caméra native</span>
+                  <input id="native-camera-input" type="file" accept="video/*" capture="environment" class="hidden" />
+                </label>
+              </div>
+
+              <!-- Boutons adaptés lorsque l'application est intégrée dans Google Sites -->
+              <div id="iframe-camera-actions" class="hidden flex-col items-center justify-center gap-2.5 w-full max-w-md pt-1">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full">
+                  <label for="native-camera-input-iframe" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/25 cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Filmer avec la caméra (Mobile / Tablette)</span>
+                    <input id="native-camera-input-iframe" type="file" accept="video/*" capture="environment" class="hidden" />
+                  </label>
+
+                  <button id="btn-download-from-card" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition">
+                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>App PC (.html)</span>
+                  </button>
+                </div>
+
+                <button id="btn-force-inline-camera" type="button" class="text-[11px] text-slate-400 hover:text-emerald-300 underline underline-offset-2 pt-0.5 transition">
+                  Tenter l'activation webcam en direct ici
+                </button>
+              </div>
+
+              <!-- Message d'erreur explicatif -->
+              <div id="camera-error-box" class="hidden w-full max-w-md text-left text-xs text-red-200 bg-red-950/75 border border-red-500/45 rounded-xl p-3.5 space-y-2.5">
+                <p id="camera-error-msg" class="leading-relaxed"></p>
+                <div id="camera-error-actions" class="hidden pt-0.5 flex flex-wrap gap-2">
+                  <button id="btn-download-from-error" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow">
+                    <span>Télécharger ChronoHaiesEPS.html (Webcam PC)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flux caméra en direct -->
+            <div id="live-camera-wrapper" class="hidden flex-col">
+              <div class="relative bg-black aspect-video w-full overflow-hidden">
+                <video id="live-video" autoplay playsinline muted class="w-full h-full object-contain"></video>
+                <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-red-500/80 shadow-[0_0_8px_rgba(239,68,68,0.9)]">
+                  <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-red-600/90 text-[10px] font-mono font-bold text-white uppercase tracking-wider whitespace-nowrap">
+                    Axe Ligne
+                  </span>
+                </div>
+                <div id="rec-indicator" class="hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-red-600 text-white font-mono text-xs font-extrabold flex items-center gap-1.5 shadow-lg">
+                  <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                  <span>REC</span>
+                  <span id="rec-timer">00:00.0</span>
+                </div>
+              </div>
+
+              <div class="p-4 bg-carbon-950 border-t border-slate-800 space-y-3">
+                <div class="flex items-center gap-2">
+                  <select id="camera-device-select" aria-label="Choisir la caméra" class="flex-1 bg-carbon-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-emerald-500">
+                    <option value="">Caméra par défaut</option>
+                  </select>
+                  <button id="btn-switch-camera" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+                    Inverser
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button id="btn-start-rec" type="button" class="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-red-600/25">
+                    <span class="w-3 h-3 rounded-full bg-white"></span>
+                    <span>Démarrer l'enregistrement</span>
+                  </button>
+                  <button id="btn-stop-rec" type="button" class="hidden flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/25">
+                    <span class="w-3 h-3 rounded-sm bg-slate-950"></span>
+                    <span>Stopper &amp; Caler le départ</span>
+                  </button>
+                  <button id="btn-cancel-camera" type="button" class="py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">
+                    Fermer
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carte B : Importer une vidéo -->
+          <div id="dropzone" class="bg-white border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-4 transition cursor-pointer shadow-sm">
+            <div class="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600">
+              <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+
+            <div class="space-y-1.5 max-w-md">
+              <h3 class="text-lg font-black text-slate-900">Importer une vidéo enregistrée</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Glissez-déposez un fichier vidéo ici ou parcourez votre tablette / ordinateur. Compatible 60, 120 et 240 ips (MP4, MOV, WebM).
+              </p>
+            </div>
+
+            <label for="video-file-input" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm transition shadow-md cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Choisir un fichier vidéo</span>
+              <input id="video-file-input" type="file" accept="video/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ÉTAPES 2 & 3 VIDÉO : ANALYSE, MOLETTE & SAUVEGARDE FICHE ÉLÈVE -->
+      <section id="analysis-workspace" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- COLONNE GAUCHE (7 cols) : Console Vidéo Photo-Finish + Molette -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-carbon-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+            <div id="video-viewport" class="relative bg-black aspect-video w-full overflow-hidden flex items-center justify-center select-none">
+              <video id="analysis-video" playsinline preload="auto" class="w-full h-full object-contain transition-transform duration-150 origin-center"></video>
+
+              <!-- Ligne d'arrivée laser -->
+              <div id="finish-line-overlay" class="pointer-events-none absolute inset-y-0 w-0.5 bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.95)]" style="left: 50%;">
+                <span class="absolute top-2.5 left-2 px-1.5 py-0.5 rounded bg-red-600/95 text-[10px] font-mono font-extrabold text-white uppercase tracking-wider shadow">
+                  Ligne d'arrivée
+                </span>
+              </div>
+
+              <!-- HUD supérieur gauche -->
+              <div class="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
+                <div id="hud-badge-start" class="hidden px-2.5 py-1 rounded-lg bg-carbon-950/85 backdrop-blur border border-emerald-500/40 text-[11px] font-mono text-emerald-300">
+                  Départ : <strong id="hud-start-value">00:00.000</strong>
+                </div>
+                <div id="hud-badge-elapsed" class="hidden px-2.5 py-1 rounded-lg bg-carbon-950/90 backdrop-blur border border-orange-500/50 text-[11px] font-mono text-orange-300">
+                  Course : <strong id="hud-elapsed-value">00:00.000</strong>
+                </div>
+              </div>
+
+              <!-- HUD inférieur droit -->
+              <div class="pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur border border-slate-700/70 font-mono text-xs font-bold text-slate-200 tabular-nums">
+                Vidéo <span id="hud-video-time">00:00.000</span>
+              </div>
+            </div>
+
+            <!-- Contrôles lecture & ligne -->
+            <div class="p-3.5 bg-carbon-950 border-t border-slate-800 space-y-3 text-white">
+              <div class="flex items-center gap-3">
+                <button id="btn-play-pause" type="button" aria-label="Lecture ou Pause" class="w-10 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 transition shadow">
+                  <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                  </svg>
+                </button>
+                <input id="timeline-scrubber" type="range" min="0" max="10" step="0.001" value="0" aria-label="Position dans la vidéo" class="chrono-slider flex-1" />
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <div id="speed-controls" class="flex items-center gap-1 bg-carbon-900 p-1 rounded-xl border border-slate-800">
+                  <button type="button" data-speed="0.1" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">0.1x</button>
+                  <button type="button" data-speed="0.25" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">0.25x</button>
+                  <button type="button" data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">0.5x</button>
+                  <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-slate-700 text-white transition">1.0x</button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-toggle-line" type="button" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-bold transition">
+                    Ligne : ON
+                  </button>
+                  <button id="btn-toggle-zoom" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">
+                    Zoom 2.5x
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 pt-1 border-t border-slate-800/80">
+                <label for="line-pos-slider" class="text-[11px] font-semibold text-slate-400 whitespace-nowrap">
+                  Position ligne :
+                </label>
+                <input id="line-pos-slider" type="range" min="10" max="90" step="0.5" value="50" class="chrono-slider flex-1" />
+                <span id="line-pos-value" class="font-mono text-[11px] text-slate-300 w-9 text-right">50%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOLETTE DE PRÉCISION -->
+          <div class="bg-carbon-900 text-white border border-slate-800 rounded-3xl p-4 space-y-3.5 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Molette de précision image par image
+                </h3>
+                <p class="text-[11px] text-slate-400">Glissez horizontalement, utilisez la molette souris ou ◀ ▶</p>
+              </div>
+
+              <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-slate-800">
+                <button id="jog-mode-fine" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition">
+                  Fin (1/1000s)
+                </button>
+                <button id="jog-mode-coarse" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
+                  Rapide
+                </button>
+              </div>
+            </div>
+
+            <div id="jog-wheel" class="jog-wheel-surface relative h-14 rounded-2xl border border-slate-700/80 overflow-hidden flex items-center justify-center">
+              <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-amber-400 z-10 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></div>
+              <div id="jog-ticks-track" class="flex items-center gap-3 will-change-transform"></div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+              <button id="btn-step-back-coarse" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-950 hover:bg-slate-800 border border-slate-800 font-mono text-xs font-bold text-slate-200 transition active:scale-95">
+                -0.100s
+              </button>
+              <button id="btn-step-back-frame" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-850 hover:bg-slate-800 border border-slate-700 font-mono text-xs font-extrabold text-emerald-300 transition active:scale-95">
+                ◀ -1 img
+              </button>
+              <button id="btn-step-fwd-frame" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-850 hover:bg-slate-800 border border-slate-700 font-mono text-xs font-extrabold text-emerald-300 transition active:scale-95">
+                +1 img ▶
+              </button>
+              <button id="btn-step-fwd-coarse" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-950 hover:bg-slate-800 border border-slate-800 font-mono text-xs font-bold text-slate-200 transition active:scale-95">
+                +0.100s
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLONNE DROITE (5 cols) : Calage Départ OU Enregistrement Fiche Élève -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- PANNEAU ÉTAPE 2 : CALAGE DU DÉPART -->
+          <div id="step-2-panel" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-5 shadow-sm">
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Étape 2 sur 3 &bull; Calage du départ
+              </span>
+              <h2 class="text-lg sm:text-xl font-black text-slate-900">
+                Positionnez la vidéo sur l'instant exact du départ
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Utilisez la molette de précision pour repérer le flash/fumée du starter ou le premier mouvement de départ.
+              </p>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-4 text-center space-y-1">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Repère vidéo sélectionné</span>
+              <div id="start-preview-timecode" class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums py-1">
+                00:00.000
+              </div>
+              <p class="text-xs text-slate-400 font-mono">
+                Soit <span id="start-preview-seconds" class="text-emerald-400 font-bold">0.000 s</span> depuis le début de la vidéo
+              </p>
+            </div>
+
+            <button id="btn-confirm-start" type="button" class="touch-btn w-full py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Valider ce départ (T = 0.000s)</span>
+            </button>
+          </div>
+
+          <!-- PANNEAU ÉTAPE 3 : POINTAGE & SAUVEGARDE SUR LA FICHE ÉLÈVE -->
+          <div id="step-3-panel" class="hidden space-y-4">
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-600">
+                  <span class="w-2 h-2 rounded-full bg-orange-500"></span> Étape 3 sur 3 &bull; Arrivée
+                </span>
+                <button id="btn-recalibrate-start" type="button" class="text-xs font-bold text-emerald-700 hover:text-emerald-600 underline underline-offset-2">
+                  Recaler départ (<span id="mini-start-time" class="font-mono tabular-nums">00:00.000</span>)
+                </button>
+              </div>
+
+              <!-- Affichage du temps mesuré -->
+              <div id="race-chrono-box" class="bg-slate-900 text-white rounded-2xl p-4 text-center space-y-1 transition-all">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Temps mesuré (Départ ➔ Ligne d'arrivée)</span>
+                <div id="race-elapsed-main" class="font-mono text-4xl sm:text-5xl font-extrabold text-emerald-400 tabular-nums tracking-tight py-1">
+                  00:00.000
+                </div>
+                <div class="flex items-center justify-center gap-3 text-xs font-mono text-slate-400 tabular-nums">
+                  <span>Performance : <strong id="race-elapsed-seconds" class="text-white text-sm">0.000 s</strong></span>
+                  <span class="text-slate-600">&bull;</span>
+                  <span>Vidéo : <span id="race-raw-secondary" class="text-slate-300">00:00.000</span></span>
+                </div>
+              </div>
+
+              <!-- Formulaire d'enregistrement sur la Fiche Élève -->
+              <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                <h3 class="text-xs font-black uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  Sauvegarder ce temps sur une fiche élève
+                </h3>
+
+                <!-- Choix de la discipline : 30m plat ou 30m haies -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Course réalisée :</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button
+                      id="btn-discipline-plat"
+                      type="button"
+                      class="touch-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-emerald-600 bg-emerald-600 text-white shadow-sm flex items-center justify-center gap-1.5"
+                    >
+                      <span>🏃 30m plat</span>
+                    </button>
+                    <button
+                      id="btn-discipline-haies"
+                      type="button"
+                      class="touch-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:border-amber-500 flex items-center justify-center gap-1.5"
+                    >
+                      <span>🚧 30m haies</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Choix de l'élève -->
+                <div>
+                  <label for="chrono-student-select" class="block text-xs font-bold text-slate-700 mb-1.5">
+                    2. Élève chronométré (<span id="chrono-active-class-label" class="text-emerald-700">Classe</span>) :
+                  </label>
+                  <select
+                    id="chrono-student-select"
+                    class="w-full px-3.5 py-3 rounded-xl bg-white border border-slate-300 focus:border-emerald-600 text-sm font-bold text-slate-900 outline-none"
+                  >
+                    <option value="">-- Sélectionner un élève --</option>
+                  </select>
+                </div>
+
+                <button
+                  id="btn-save-student-run"
+                  type="button"
+                  class="touch-btn w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>Enregistrer sur la fiche élève</span>
+                </button>
+
+                <!-- Raccourci vers la fiche après sauvegarde -->
+                <div id="last-saved-banner" class="hidden pt-1 flex items-center justify-between gap-2 text-xs bg-white border border-emerald-300 rounded-xl px-3 py-2">
+                  <span id="last-saved-text" class="font-bold text-emerald-900 truncate">Temps enregistré !</span>
+                  <button id="btn-open-saved-fiche" type="button" class="shrink-0 font-extrabold text-indigo-600 hover:text-indigo-500 underline">
+                    Voir sa fiche ➔
+                  </button>
+                </div>
+              </div>
+
+              <!-- Outil bonus : Relevé multi-couloirs sur la même vidéo -->
+              <div class="pt-1 border-t border-slate-200">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-600">Plusieurs coureurs sur la vidéo ?</span>
+                  <button
+                    id="btn-record-temp-lane"
+                    type="button"
+                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold text-slate-800 transition"
+                  >
+                    + Relever un couloir temporaire
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Liste des relevés temporaires de la vidéo en cours -->
+            <div id="temp-lanes-card" class="hidden bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-extrabold text-xs uppercase tracking-wider text-slate-700">
+                  Passages relevés sur cette vidéo (<span id="runners-count-badge">0</span>)
+                </h3>
+                <button id="btn-export-csv" type="button" class="text-xs font-bold text-emerald-700 hover:underline">
+                  Exporter CSV
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <tbody id="results-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         VUE 2 : ESPACE ÉLÈVE -> ONGLET FICHE ÉLÈVE & RECORDS
+         =================================================================== -->
+    <div id="student-fiche-view" class="hidden space-y-6">
+      <!-- Contenu injecté dynamiquement -->
+    </div>
+
+    <!-- ===================================================================
+         VUE 3 : ESPACE PROFESSEUR (PROTÉGÉ PAR MOT DE PASSE EPS2026)
+         =================================================================== -->
+    <div id="teacher-space-view" class="hidden space-y-6">
+      <!-- Contenu injecté dynamiquement -->
+    </div>
+
+  </main>
+
+  <!-- =====================================================================
+       MODALE MOT DE PASSE ESPACE PROF ("EPS2026")
+       ===================================================================== -->
+  <div id="teacher-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#131b2e] px-6 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-black">Accès Espace Prof</h3>
+        </div>
+        <button id="btn-close-auth-modal" type="button" class="touch-btn w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="teacher-auth-form" class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Saisissez le mot de passe enseignant pour gérer les classes, importer les élèves en CSV et paramétrer Google Sheets.
+        </p>
+        <div>
+          <label for="teacher-auth-password" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Mot de passe *</label>
+          <div class="relative">
+            <input
+              type="password"
+              id="teacher-auth-password"
+              required
+              placeholder="Saisir le mot de passe..."
+              class="w-full pl-4 pr-12 py-3.5 rounded-2xl border border-slate-300 text-base font-bold text-slate-900 focus:border-indigo-500 outline-none"
+            />
+            <button
+              id="btn-toggle-pwd-vis"
+              type="button"
+              title="Afficher / Masquer"
+              class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p id="teacher-auth-error" class="hidden text-xs font-bold text-rose-600 mt-1.5">
+            Mot de passe incorrect. Réessayez.
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="btn-cancel-auth-modal" type="button" class="touch-btn px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm">
+            Annuler
+          </button>
+          <button type="submit" class="touch-btn px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm">
+            Déverrouiller
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE AJOUT RAPIDE D'UNE CLASSE (+ CLASSE DANS LE BANDEAU)
+       ===================================================================== -->
+  <div id="quick-class-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-slate-900">Créer une nouvelle classe</h3>
+        <button id="btn-close-quick-class" type="button" class="touch-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="quick-class-form" class="space-y-4">
+        <div>
+          <label for="quick-class-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Nom de la classe</label>
+          <input
+            type="text"
+            id="quick-class-name-input"
+            required
+            placeholder="Ex: 4ème E"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base font-bold focus:border-emerald-500 outline-none"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="btn-cancel-quick-class" type="button" class="touch-btn px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm">
+            Annuler
+          </button>
+          <button type="submit" class="touch-btn px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm">
+            Ajouter la classe
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE AFFECTATION D'UN COULOIR TEMPORAIRE À UN ÉLÈVE
+       ===================================================================== -->
+  <div id="assign-temp-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Affecter ce chrono à un élève</h3>
+        <button id="btn-close-assign-modal" type="button" class="touch-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          ✕
+        </button>
+      </div>
+      <div class="bg-slate-900 text-white rounded-2xl p-3.5 text-center">
+        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Temps relevé</span>
+        <div id="assign-modal-time" class="font-mono text-3xl font-extrabold text-emerald-400">0.000 s</div>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Course</label>
+          <select id="assign-modal-discipline" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm">
+            <option value="30m plat">30m plat</option>
+            <option value="30m haies">30m haies</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Élève</label>
+          <select id="assign-modal-student" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-sm"></select>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-cancel-assign-modal" type="button" class="touch-btn px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700">
+          Annuler
+        </button>
+        <button id="btn-confirm-assign-modal" type="button" class="touch-btn px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-extrabold text-white">
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODALE DE CONFIRMATION PERSONNALISÉE
+       ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="animate-modal bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="text-lg font-black text-slate-900">Confirmation</h3>
+          <p id="confirm-modal-desc" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="btn-confirm-cancel" type="button" class="touch-btn px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm">
+          Annuler
+        </button>
+        <button id="btn-confirm-ok" type="button" class="touch-btn px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 shadow-sm">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       NOTIFICATION TOAST
+       ===================================================================== -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-200 opacity-0 translate-y-3">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900/95 backdrop-blur border border-slate-700 text-xs sm:text-sm font-semibold text-white shadow-2xl flex items-center gap-2">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Message</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LOGIQUE APPLICATIVE COMPLÈTE
+       ===================================================================== -->
+  <script>
+    const INITIAL_PAGE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    (function () {
+      'use strict';
+
+      /**
+       * CONFIGURATION GOOGLE APPS SCRIPT & MOT DE PASSE ENSEIGNANT
+       */
+      const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0vwsgJEEmH5HsgqvHjT8a1l36Uprb6NviKP4syJxcFeI_6oqXzIR91k897PLI2yr4zw/exec';
+      const TEACHER_PASSWORD = 'EPS2026';
+
+      /**
+       * CLASSE FICTIVE DE DÉMONSTRATION ("Classe test")
+       */
+      const DEMO_TEST_CLASS = {
+        className: 'Classe test',
+        students: [
+          {
+            id: 'stu_test_1',
+            lastName: 'LEFEVRE',
+            firstName: 'Chloé',
+            className: 'Classe test',
+            gender: 'F',
+          },
+          {
+            id: 'stu_test_2',
+            lastName: 'MOREAU',
+            firstName: 'Nathan',
+            className: 'Classe test',
+            gender: 'M',
+          },
+          {
+            id: 'stu_test_3',
+            lastName: 'ROUSSEAU',
+            firstName: 'Sarah',
+            className: 'Classe test',
+            gender: 'F',
+          },
+        ],
+        runs: [
+          // Chloé LEFEVRE : Écart faible (+0.560 s -> Vert)
+          {
+            id: 'run_test_1',
+            studentId: 'stu_test_1',
+            discipline: '30m plat',
+            timeSec: 5.14,
+            date: '16/11/2026 10:12',
+          },
+          {
+            id: 'run_test_2',
+            studentId: 'stu_test_1',
+            discipline: '30m plat',
+            timeSec: 5.02,
+            date: '17/11/2026 09:10',
+          },
+          {
+            id: 'run_test_3',
+            studentId: 'stu_test_1',
+            discipline: '30m haies',
+            timeSec: 5.85,
+            date: '16/11/2026 10:25',
+          },
+          {
+            id: 'run_test_4',
+            studentId: 'stu_test_1',
+            discipline: '30m haies',
+            timeSec: 5.58,
+            date: '17/11/2026 09:24',
+          },
+          // Nathan MOREAU : Écart intermédiaire (+2.350 s -> Jaune / Orangé)
+          {
+            id: 'run_test_5',
+            studentId: 'stu_test_2',
+            discipline: '30m plat',
+            timeSec: 4.89,
+            date: '16/11/2026 10:14',
+          },
+          {
+            id: 'run_test_6',
+            studentId: 'stu_test_2',
+            discipline: '30m plat',
+            timeSec: 4.76,
+            date: '17/11/2026 09:13',
+          },
+          {
+            id: 'run_test_7',
+            studentId: 'stu_test_2',
+            discipline: '30m haies',
+            timeSec: 7.42,
+            date: '16/11/2026 10:28',
+          },
+          {
+            id: 'run_test_8',
+            studentId: 'stu_test_2',
+            discipline: '30m haies',
+            timeSec: 7.11,
+            date: '17/11/2026 09:27',
+          },
+          // Sarah ROUSSEAU : Écart élevé (+5.240 s -> Rouge)
+          {
+            id: 'run_test_9',
+            studentId: 'stu_test_3',
+            discipline: '30m plat',
+            timeSec: 5.31,
+            date: '16/11/2026 10:16',
+          },
+          {
+            id: 'run_test_10',
+            studentId: 'stu_test_3',
+            discipline: '30m plat',
+            timeSec: 5.18,
+            date: '17/11/2026 09:15',
+          },
+          {
+            id: 'run_test_11',
+            studentId: 'stu_test_3',
+            discipline: '30m haies',
+            timeSec: 10.95,
+            date: '16/11/2026 10:31',
+          },
+          {
+            id: 'run_test_12',
+            studentId: 'stu_test_3',
+            discipline: '30m haies',
+            timeSec: 10.42,
+            date: '17/11/2026 09:30',
+          },
+        ],
+      };
+
+      const appData = {
+        classes: [],
+        students: [],
+        runs: [],
+        appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
+      };
+
+      /**
+       * ÉTAT GLOBAL DE L'APPLICATION & DU LECTEUR VIDÉO
+       */
+      const state = {
+        space: 'student', // 'student' | 'teacher'
+        teacherUnlocked: false,
+        studentTab: 'chrono', // 'chrono' | 'fiche'
+        teacherTab: 'manage', // 'manage' | 'results' | 'sync'
+        selectedClass: 'Classe test',
+        demoTestDismissed: false,
+        selectedStudentId: null,
+        studentSearch: '',
+        selectedDiscipline: '30m plat',
+        lastSavedStudentId: null,
+
+        // État vidéo
+        videoStep: 1, // 1 | 2 | 3
+        videoUrl: null,
+        startTimeSec: null,
+        fpsEstimate: 60,
+        frameStepSec: 1 / 60,
+        jogMode: 'fine',
+        jogRotationPx: 0,
+        soundEnabled: true,
+        lineVisible: true,
+        zoomActive: false,
+        mediaStream: null,
+        mediaRecorder: null,
+        recordedChunks: [],
+        recInterval: null,
+        recStartTimestamp: 0,
+        tempLanes: [],
+        tempLaneCounter: 1,
+        assignTempId: null,
+
+        // Aperçu import CSV
+        csvPreviewRows: [],
+        csvDetectedHeadersSummary: '',
+        csvTargetClass: '',
+
+        // File d'attente réseau & synchro auto multi-tablettes
+        syncQueue: [],
+        isProcessingQueue: false,
+        pendingRunIds: new Set(),
+        autoSyncTimer: null,
+      };
+
+      /**
+       * RÉFÉRENCES DOM
+       */
+      const dom = {
+        headerLogoBtn: document.getElementById('header-logo-btn'),
+        headerTitleBtn: document.getElementById('header-title-btn'),
+        syncPill: document.getElementById('sync-pill'),
+        syncDot: document.getElementById('sync-dot'),
+        syncLabel: document.getElementById('sync-label'),
+        btnManualSync: document.getElementById('btn-manual-sync'),
+        syncIcon: document.getElementById('sync-icon'),
+        btnDownloadApp: document.getElementById('btn-download-app'),
+        headerSpaceBtn: document.getElementById('header-space-btn'),
+        headerTabsContainer: document.getElementById('header-tabs-container'),
+        headerModeDescription: document.getElementById('header-mode-description'),
+        headerClassesList: document.getElementById('header-classes-list'),
+        headerAddClassBtn: document.getElementById('header-add-class-btn'),
+
+        // Vues principales
+        studentChronoView: document.getElementById('student-chrono-view'),
+        studentFicheView: document.getElementById('student-fiche-view'),
+        teacherSpaceView: document.getElementById('teacher-space-view'),
+
+        // Navigation vidéo
+        navStep1: document.getElementById('nav-step-1'),
+        navStep2: document.getElementById('nav-step-2'),
+        navStep3: document.getElementById('nav-step-3'),
+        videoStepHint: document.getElementById('video-step-hint'),
+        btnToggleSound: document.getElementById('btn-toggle-sound'),
+        soundBtnLabel: document.getElementById('sound-btn-label'),
+        btnResetVideo: document.getElementById('btn-reset-video'),
+
+        // Simulateur & Étape 1
+        simProgressBox: document.getElementById('sim-progress-box'),
+        simProgressBar: document.getElementById('sim-progress-bar'),
+        simProgressText: document.getElementById('sim-progress-text'),
+        btnLoadSim: document.getElementById('btn-load-sim'),
+        step1View: document.getElementById('step-1-view'),
+        cameraPlaceholder: document.getElementById('camera-placeholder'),
+        cameraStandardActions: document.getElementById('camera-standard-actions'),
+        iframeCameraActions: document.getElementById('iframe-camera-actions'),
+        btnEnableCamera: document.getElementById('btn-enable-camera'),
+        btnEnableCameraLabel: document.getElementById('btn-enable-camera-label'),
+        btnForceInlineCamera: document.getElementById('btn-force-inline-camera'),
+        nativeCameraInput: document.getElementById('native-camera-input'),
+        nativeCameraInputIframe: document.getElementById('native-camera-input-iframe'),
+        btnDownloadFromCard: document.getElementById('btn-download-from-card'),
+        btnDownloadFromError: document.getElementById('btn-download-from-error'),
+        cameraErrorBox: document.getElementById('camera-error-box'),
+        cameraErrorMsg: document.getElementById('camera-error-msg'),
+        cameraErrorActions: document.getElementById('camera-error-actions'),
+        liveCameraWrapper: document.getElementById('live-camera-wrapper'),
+        liveVideo: document.getElementById('live-video'),
+        recIndicator: document.getElementById('rec-indicator'),
+        recTimer: document.getElementById('rec-timer'),
+        cameraDeviceSelect: document.getElementById('camera-device-select'),
+        btnSwitchCamera: document.getElementById('btn-switch-camera'),
+        btnStartRec: document.getElementById('btn-start-rec'),
+        btnStopRec: document.getElementById('btn-stop-rec'),
+        btnCancelCamera: document.getElementById('btn-cancel-camera'),
+        dropzone: document.getElementById('dropzone'),
+        videoFileInput: document.getElementById('video-file-input'),
+
+        // Analyse vidéo (Étapes 2 & 3)
+        analysisWorkspace: document.getElementById('analysis-workspace'),
+        analysisVideo: document.getElementById('analysis-video'),
+        finishLineOverlay: document.getElementById('finish-line-overlay'),
+        hudBadgeStart: document.getElementById('hud-badge-start'),
+        hudStartValue: document.getElementById('hud-start-value'),
+        hudBadgeElapsed: document.getElementById('hud-badge-elapsed'),
+        hudElapsedValue: document.getElementById('hud-elapsed-value'),
+        hudVideoTime: document.getElementById('hud-video-time'),
+        btnPlayPause: document.getElementById('btn-play-pause'),
+        iconPlay: document.getElementById('icon-play'),
+        iconPause: document.getElementById('icon-pause'),
+        timelineScrubber: document.getElementById('timeline-scrubber'),
+        speedControls: document.getElementById('speed-controls'),
+        btnToggleLine: document.getElementById('btn-toggle-line'),
+        btnToggleZoom: document.getElementById('btn-toggle-zoom'),
+        linePosSlider: document.getElementById('line-pos-slider'),
+        linePosValue: document.getElementById('line-pos-value'),
+
+        // Molette
+        jogModeFine: document.getElementById('jog-mode-fine'),
+        jogModeCoarse: document.getElementById('jog-mode-coarse'),
+        jogWheel: document.getElementById('jog-wheel'),
+        jogTicksTrack: document.getElementById('jog-ticks-track'),
+        btnStepBackCoarse: document.getElementById('btn-step-back-coarse'),
+        btnStepBackFrame: document.getElementById('btn-step-back-frame'),
+        btnStepFwdFrame: document.getElementById('btn-step-fwd-frame'),
+        btnStepFwdCoarse: document.getElementById('btn-step-fwd-coarse'),
+
+        // Panneaux Étapes 2 & 3
+        step2Panel: document.getElementById('step-2-panel'),
+        startPreviewTimecode: document.getElementById('start-preview-timecode'),
+        startPreviewSeconds: document.getElementById('start-preview-seconds'),
+        btnConfirmStart: document.getElementById('btn-confirm-start'),
+        step3Panel: document.getElementById('step-3-panel'),
+        btnRecalibrateStart: document.getElementById('btn-recalibrate-start'),
+        miniStartTime: document.getElementById('mini-start-time'),
+        raceChronoBox: document.getElementById('race-chrono-box'),
+        raceElapsedMain: document.getElementById('race-elapsed-main'),
+        raceElapsedSeconds: document.getElementById('race-elapsed-seconds'),
+        raceRawSecondary: document.getElementById('race-raw-secondary'),
+        btnDisciplinePlat: document.getElementById('btn-discipline-plat'),
+        btnDisciplineHaies: document.getElementById('btn-discipline-haies'),
+        chronoActiveClassLabel: document.getElementById('chrono-active-class-label'),
+        chronoStudentSelect: document.getElementById('chrono-student-select'),
+        btnSaveStudentRun: document.getElementById('btn-save-student-run'),
+        lastSavedBanner: document.getElementById('last-saved-banner'),
+        lastSavedText: document.getElementById('last-saved-text'),
+        btnOpenSavedFiche: document.getElementById('btn-open-saved-fiche'),
+        btnRecordTempLane: document.getElementById('btn-record-temp-lane'),
+        tempLanesCard: document.getElementById('temp-lanes-card'),
+        runnersCountBadge: document.getElementById('runners-count-badge'),
+        resultsTbody: document.getElementById('results-tbody'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+
+        // Modales
+        teacherAuthModal: document.getElementById('teacher-auth-modal'),
+        teacherAuthForm: document.getElementById('teacher-auth-form'),
+        teacherAuthPassword: document.getElementById('teacher-auth-password'),
+        teacherAuthError: document.getElementById('teacher-auth-error'),
+        btnCloseAuthModal: document.getElementById('btn-close-auth-modal'),
+        btnCancelAuthModal: document.getElementById('btn-cancel-auth-modal'),
+        btnTogglePwdVis: document.getElementById('btn-toggle-pwd-vis'),
+
+        quickClassModal: document.getElementById('quick-class-modal'),
+        quickClassForm: document.getElementById('quick-class-form'),
+        quickClassNameInput: document.getElementById('quick-class-name-input'),
+        btnCloseQuickClass: document.getElementById('btn-close-quick-class'),
+        btnCancelQuickClass: document.getElementById('btn-cancel-quick-class'),
+
+        assignTempModal: document.getElementById('assign-temp-modal'),
+        assignModalTime: document.getElementById('assign-modal-time'),
+        assignModalDiscipline: document.getElementById('assign-modal-discipline'),
+        assignModalStudent: document.getElementById('assign-modal-student'),
+        btnCloseAssignModal: document.getElementById('btn-close-assign-modal'),
+        btnCancelAssignModal: document.getElementById('btn-cancel-assign-modal'),
+        btnConfirmAssignModal: document.getElementById('btn-confirm-assign-modal'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmModalTitle: document.getElementById('confirm-modal-title'),
+        confirmModalDesc: document.getElementById('confirm-modal-desc'),
+        btnConfirmCancel: document.getElementById('btn-confirm-cancel'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+
+        toastContainer: document.getElementById('toast-container'),
+        toastDot: document.getElementById('toast-dot'),
+        toastMessage: document.getElementById('toast-message'),
+      };
+
+      let confirmCallback = null;
+      let toastTimer = null;
+      let audioCtx = null;
+
+      /**
+       * UTILITAIRES GÉNÉRAUX
+       */
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function stripAccentsLower(str) {
+        if (!str) return '';
+        return String(str)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim()
+          .toLowerCase();
+      }
+
+      function normalizeGender(raw) {
+        if (!raw) return '';
+        const val = stripAccentsLower(raw);
+        if (
+          val === 'f' ||
+          val === 'fille' ||
+          val.startsWith('fem') ||
+          /^f.?m/.test(val) ||
+          val === 'female'
+        ) {
+          return 'F';
+        }
+        if (
+          val === 'm' ||
+          val === 'g' ||
+          val.startsWith('gar') ||
+          val.startsWith('masc') ||
+          val === 'male'
+        ) {
+          return 'M';
+        }
+        return '';
+      }
+
+      function getGenderBadgeHtml(gender, compact) {
+        const g = normalizeGender(gender);
+        if (g === 'F') {
+          return compact
+            ? '<span title="Fille" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-pink-100 border border-pink-300 text-pink-600 font-black text-xs shrink-0">&#9792;</span>'
+            : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pink-100 border border-pink-300 text-pink-700 font-extrabold text-xs shrink-0">&#9792; Fille</span>';
+        }
+        if (g === 'M') {
+          return compact
+            ? '<span title="Garçon" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-100 border border-sky-300 text-sky-600 font-black text-xs shrink-0">&#9794;</span>'
+            : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 border border-sky-300 text-sky-700 font-extrabold text-xs shrink-0">&#9794; Garçon</span>';
+        }
+        return '';
+      }
+
+      function formatTimecode(sec) {
+        if (!Number.isFinite(sec) || sec < 0) sec = 0;
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        const wholeSecs = Math.floor(rem);
+        const millis = Math.round((rem - wholeSecs) * 1000);
+        const adjSecs = millis === 1000 ? wholeSecs + 1 : wholeSecs;
+        const adjMillis = millis === 1000 ? 0 : millis;
+        return `${String(mins).padStart(2, '0')}:${String(adjSecs).padStart(2, '0')}.${String(adjMillis).padStart(3, '0')}`;
+      }
+
+      function formatSecondsDecimal(sec) {
+        if (!Number.isFinite(sec) || sec < 0) sec = 0;
+        return `${sec.toFixed(3)} s`;
+      }
+
+      function formatNowFrench() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+      }
+
+      function showToast(msg, type) {
+        if (!dom.toastMessage || !dom.toastContainer) return;
+        dom.toastMessage.textContent = msg;
+        if (dom.toastDot) {
+          dom.toastDot.className = 'w-2 h-2 rounded-full ' + (
+            type === 'error'
+              ? 'bg-rose-400'
+              : type === 'warning'
+              ? 'bg-amber-400'
+              : 'bg-emerald-400'
+          );
+        }
+        dom.toastContainer.classList.remove('opacity-0', 'translate-y-3');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toastContainer.classList.add('opacity-0', 'translate-y-3');
+        }, 3200);
+      }
+
+      function playMechanicalTick(strong) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(strong ? 920 : 620, audioCtx.currentTime);
+          gain.gain.setValueAtTime(strong ? 0.045 : 0.025, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.022);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.024);
+        } catch (err) {
+          // Audio ignoré si bloqué
+        }
+      }
+
+      /**
+       * CALCUL DES RECORDS & DÉGRADÉ DE COULEUR DE L'ÉCART (30M HAIES - 30M PLAT)
+       * > 5.0s : Rouge (0°), proche de 0.0s : Vert (142°)
+       */
+      function getStudentRecords(studentId) {
+        const studentRuns = appData.runs.filter((r) => r.studentId === studentId);
+        const platRuns = studentRuns.filter((r) => r.discipline === '30m plat' && Number(r.timeSec) > 0);
+        const haiesRuns = studentRuns.filter((r) => r.discipline === '30m haies' && Number(r.timeSec) > 0);
+
+        const bestPlat = platRuns.length > 0 ? Math.min(...platRuns.map((r) => Number(r.timeSec))) : null;
+        const bestHaies = haiesRuns.length > 0 ? Math.min(...haiesRuns.map((r) => Number(r.timeSec))) : null;
+        const gap = bestPlat !== null && bestHaies !== null ? bestHaies - bestPlat : null;
+
+        return {
+          runs: studentRuns,
+          platRuns,
+          haiesRuns,
+          bestPlat,
+          bestHaies,
+          gap,
+        };
+      }
+
+      function getGapColorStyles(gap) {
+        if (gap === null || !Number.isFinite(gap)) {
+          return {
+            bgStyle: 'background-color: #f1f5f9; border-color: #cbd5e1; color: #475569;',
+            barColor: '#94a3b8',
+            barPct: 0,
+            label: 'En attente des 2 courses',
+          };
+        }
+        // Plage 0.0s (vert = 142) -> 5.0s+ (rouge = 0)
+        const clamped = Math.max(0, Math.min(5, gap));
+        const ratio = clamped / 5; // 0 = vert pur, 1 = rouge pur
+        const hue = Math.round((1 - ratio) * 142);
+        const bgStyle = `background-color: hsl(${hue}, 82%, 93%); border-color: hsl(${hue}, 72%, 55%); color: hsl(${hue}, 82%, 24%);`;
+        const barColor = `hsl(${hue}, 78%, 44%)`;
+        const barPct = Math.round(Math.max(6, Math.min(100, (1 - ratio) * 100)));
+
+        let label = 'Écart élevé (> 5.0s)';
+        if (gap <= 1.0) label = 'Excellent franchissement';
+        else if (gap <= 2.2) label = 'Bon franchissement';
+        else if (gap <= 3.5) label = 'Écart modéré';
+        else if (gap < 5.0) label = 'Écart important';
+
+        return { bgStyle, barColor, barPct, label };
+      }
+
+      /**
+       * CLASSE TEST DE DÉMONSTRATION
+       */
+      function ensureDemoTestClass() {
+        if (state.demoTestDismissed) return;
+        if (!appData.classes.includes(DEMO_TEST_CLASS.className)) {
+          appData.classes.push(DEMO_TEST_CLASS.className);
+        }
+        DEMO_TEST_CLASS.students.forEach((demoStu) => {
+          if (!appData.students.some((s) => s.id === demoStu.id)) {
+            appData.students.push({ ...demoStu });
+          }
+        });
+        DEMO_TEST_CLASS.runs.forEach((demoRun) => {
+          if (!appData.runs.some((r) => r.id === demoRun.id)) {
+            appData.runs.push({ ...demoRun });
+          }
+        });
+      }
+
+      /**
+       * SYNCHRONISATION GOOGLE SHEETS
+       */
+      function updateSyncBadge(status) {
+        if (!dom.syncPill || !dom.syncDot || !dom.syncLabel) return;
+        if (status === 'syncing') {
+          dom.syncPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-950/90 border border-sky-500/40 text-sky-300 text-xs font-bold whitespace-nowrap shrink-0';
+          dom.syncDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping shrink-0';
+          dom.syncLabel.textContent = 'Synchronisation...';
+          if (dom.syncIcon) dom.syncIcon.classList.add('animate-spin');
+        } else if (status === 'error') {
+          dom.syncPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/90 border border-amber-500/40 text-amber-300 text-xs font-bold whitespace-nowrap shrink-0';
+          dom.syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          dom.syncLabel.textContent = 'Mode hors-ligne / local';
+          if (dom.syncIcon) dom.syncIcon.classList.remove('animate-spin');
+        } else {
+          dom.syncPill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-400 text-xs font-bold whitespace-nowrap shrink-0';
+          dom.syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          dom.syncLabel.textContent = 'Google Sheets synchronisé';
+          if (dom.syncIcon) dom.syncIcon.classList.remove('animate-spin');
+        }
+      }
+
+      async function fetchFromGoogleSheets(silent) {
+        if (!appData.appsScriptUrl) {
+          updateSyncBadge('error');
+          return;
+        }
+        // Éviter d'écraser l'affichage pendant qu'un envoi est en cours
+        if (state.isProcessingQueue || state.syncQueue.length > 0) {
+          return;
+        }
+        if (!silent) updateSyncBadge('syncing');
+        try {
+          const response = await fetch(appData.appsScriptUrl, { method: 'GET' });
+          const data = await response.json();
+          if (data && data.status === 'ok') {
+            appData.classes = Array.isArray(data.classes) ? data.classes : [];
+            appData.students = Array.isArray(data.students) ? data.students : [];
+            const remoteRuns = Array.isArray(data.runs) ? data.runs : [];
+
+            // Conserver les chronos locaux tout juste saisis qui n'auraient pas encore été indexés
+            const remoteIds = new Set(remoteRuns.map((r) => r.id));
+            const localPendingRuns = appData.runs.filter(
+              (r) => state.pendingRunIds.has(r.id) && !remoteIds.has(r.id)
+            );
+            appData.runs = [...remoteRuns, ...localPendingRuns];
+
+            // Nettoyer les IDs confirmés par Google Sheets
+            remoteRuns.forEach((r) => state.pendingRunIds.delete(r.id));
+
+            appData.students.forEach((s) => {
+              if (s.className && !appData.classes.includes(s.className)) {
+                appData.classes.push(s.className);
+              }
+            });
+
+            ensureDemoTestClass();
+
+            if (!appData.classes.includes(state.selectedClass)) {
+              state.selectedClass = appData.classes[0] || '';
+            }
+            updateSyncBadge('synced');
+            renderAll();
+            if (!silent) showToast('Données rechargées depuis Google Sheets');
+          } else {
+            throw new Error((data && data.message) || 'Réponse invalide');
+          }
+        } catch (err) {
+          ensureDemoTestClass();
+          updateSyncBadge('error');
+          renderAll();
+          if (!silent) showToast('Impossible de joindre Google Sheets (mode local actif)', 'warning');
+        }
+      }
+
+      async function processSyncQueue() {
+        if (state.isProcessingQueue || state.syncQueue.length === 0) return;
+        if (!appData.appsScriptUrl) {
+          state.syncQueue = [];
+          updateSyncBadge('error');
+          return;
+        }
+
+        state.isProcessingQueue = true;
+        updateSyncBadge('syncing');
+
+        while (state.syncQueue.length > 0) {
+          const item = state.syncQueue[0];
+          try {
+            await fetch(appData.appsScriptUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(item.payload),
+            });
+            state.syncQueue.shift();
+          } catch (err) {
+            item.retries = (item.retries || 0) + 1;
+            if (item.retries >= 3) {
+              state.syncQueue.shift();
+              updateSyncBadge('error');
+              showToast('Échec réseau : données conservées localement', 'warning');
+            } else {
+              // Pause courte avant nouvelle tentative (ex: micro-coupure Wi-Fi extérieur)
+              await new Promise((res) => setTimeout(res, 1500));
+            }
+          }
+        }
+
+        state.isProcessingQueue = false;
+        updateSyncBadge('synced');
+      }
+
+      async function postToGoogleSheets(payload) {
+        if (!appData.appsScriptUrl) return false;
+        if (payload && payload.action === 'addRun' && payload.run && payload.run.id) {
+          state.pendingRunIds.add(payload.run.id);
+        }
+        state.syncQueue.push({ payload, retries: 0 });
+        await processSyncQueue();
+        return true;
+      }
+
+      function startAutoBackgroundSync() {
+        if (state.autoSyncTimer) clearInterval(state.autoSyncTimer);
+        state.autoSyncTimer = setInterval(() => {
+          // Ne pas rafraîchir pendant un enregistrement caméra ou une saisie CSV en cours
+          const isRecording = state.mediaRecorder && state.mediaRecorder.state === 'recording';
+          const hasCsvDraft = state.csvPreviewRows && state.csvPreviewRows.length > 0;
+          if (!isRecording && !hasCsvDraft && !state.isProcessingQueue && state.syncQueue.length === 0) {
+            fetchFromGoogleSheets(true);
+          }
+        }, 15000);
+      }
+
+      /**
+       * RENDU GLOBAL & BANDEAU SUPÉRIEUR
+       */
+      function renderAll() {
+        renderHeader();
+        populateStudentSelects();
+
+        if (state.space === 'teacher') {
+          dom.studentChronoView.classList.add('hidden');
+          dom.studentFicheView.classList.add('hidden');
+          dom.teacherSpaceView.classList.remove('hidden');
+          renderTeacherSpace();
+        } else if (state.studentTab === 'fiche') {
+          dom.studentChronoView.classList.add('hidden');
+          dom.teacherSpaceView.classList.add('hidden');
+          dom.studentFicheView.classList.remove('hidden');
+          renderStudentFicheView();
+        } else {
+          dom.teacherSpaceView.classList.add('hidden');
+          dom.studentFicheView.classList.add('hidden');
+          dom.studentChronoView.classList.remove('hidden');
+        }
+      }
+
+      function renderHeader() {
+        // Bouton Espace Prof / Retour Élève
+        if (state.space === 'teacher') {
+          dom.headerSpaceBtn.className = 'touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-md';
+          dom.headerSpaceBtn.innerHTML = `
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+            </svg>
+            <span>Retour Élève</span>
+          `;
+        } else {
+          dom.headerSpaceBtn.className = 'touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-950/50';
+          dom.headerSpaceBtn.innerHTML = `
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Espace Prof</span>
+          `;
+        }
+
+        // Onglets Niveau 2
+        if (state.space === 'student') {
+          const tabs = [
+            { id: 'chrono', label: '⏱️ 1. Chronométrage Vidéo' },
+            { id: 'fiche', label: '📋 2. Fiche Élève & Records' },
+          ];
+          dom.headerTabsContainer.innerHTML = tabs
+            .map((t) => {
+              const active = state.studentTab === t.id;
+              return `
+                <button
+                  type="button"
+                  data-student-tab="${t.id}"
+                  class="touch-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                    active
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                  }"
+                >
+                  ${t.label}
+                </button>
+              `;
+            })
+            .join('');
+          dom.headerModeDescription.textContent =
+            state.studentTab === 'chrono'
+              ? 'Mode actuel : Chronométrage vidéo photo-finish et sauvegarde élève'
+              : 'Mode actuel : Consultation des records 30m plat / 30m haies et calcul des écarts';
+        } else {
+          const tabs = [
+            { id: 'manage', label: '👥 Gestion Classes & Élèves' },
+            { id: 'results', label: '📊 Bilan & Records Classe' },
+            { id: 'sync', label: '🔄 Synchro Google Sheets' },
+          ];
+          dom.headerTabsContainer.innerHTML = tabs
+            .map((t) => {
+              const active = state.teacherTab === t.id;
+              return `
+                <button
+                  type="button"
+                  data-teacher-tab="${t.id}"
+                  class="touch-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                    active
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                  }"
+                >
+                  ${t.label}
+                </button>
+              `;
+            })
+            .join('');
+          dom.headerModeDescription.textContent = 'Mode Enseignant : Gestion des classes, import CSV et suivi des performances';
+        }
+
+        // Pilules des classes Niveau 3
+        const sortedClasses = [...appData.classes].sort((a, b) => a.localeCompare(b, 'fr'));
+        dom.headerClassesList.innerHTML = sortedClasses
+          .map((cls) => {
+            const count = appData.students.filter((s) => s.className === cls).length;
+            const active = state.selectedClass === cls;
+            return `
+              <button
+                type="button"
+                data-select-class="${escapeHtml(cls)}"
+                class="touch-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                  active
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                }"
+              >
+                <span>${escapeHtml(cls)}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[11px] font-black ${
+                  active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-700 text-slate-300'
+                }">${count}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        if (state.space === 'teacher') {
+          dom.headerAddClassBtn.classList.remove('hidden');
+          dom.headerAddClassBtn.classList.add('inline-flex');
+        } else {
+          dom.headerAddClassBtn.classList.add('hidden');
+          dom.headerAddClassBtn.classList.remove('inline-flex');
+        }
+      }
+
+      function populateStudentSelects() {
+        const classStudents = appData.students
+          .filter((s) => s.className === state.selectedClass)
+          .sort((a, b) => a.lastName.localeCompare(b.lastName, 'fr'));
+
+        if (dom.chronoActiveClassLabel) {
+          dom.chronoActiveClassLabel.textContent = state.selectedClass || 'Aucune classe';
+        }
+
+        const optionsHtml =
+          `<option value="">-- Sélectionner un élève (${classStudents.length}) --</option>` +
+          classStudents
+            .map(
+              (s) =>
+                `<option value="${escapeHtml(s.id)}">${escapeHtml(s.lastName)} ${escapeHtml(s.firstName)} (${s.gender === 'F' ? '♀' : s.gender === 'M' ? '♂' : '-'})</option>`
+            )
+            .join('');
+
+        if (dom.chronoStudentSelect) {
+          const prev = dom.chronoStudentSelect.value || state.selectedStudentId || '';
+          dom.chronoStudentSelect.innerHTML = optionsHtml;
+          if (classStudents.some((s) => s.id === prev)) {
+            dom.chronoStudentSelect.value = prev;
+          }
+        }
+
+        if (dom.assignModalStudent) {
+          dom.assignModalStudent.innerHTML = optionsHtml;
+        }
+      }
+
+      /**
+       * VUE 2 : ESPACE ÉLÈVE -> FICHE ÉLÈVE & RECORDS
+       */
+      function renderStudentFicheView() {
+        const classStudents = appData.students
+          .filter((s) => s.className === state.selectedClass)
+          .sort((a, b) => a.lastName.localeCompare(b.lastName, 'fr'));
+
+        const selectedStudent = classStudents.find((s) => s.id === state.selectedStudentId) || null;
+
+        if (!selectedStudent) {
+          // Vue grille des élèves de la classe
+          const filtered = classStudents.filter((s) => {
+            if (!state.studentSearch) return true;
+            const q = stripAccentsLower(state.studentSearch);
+            return (
+              stripAccentsLower(s.lastName).includes(q) ||
+              stripAccentsLower(s.firstName).includes(q)
+            );
+          });
+
+          dom.studentFicheView.innerHTML = `
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                    Classe : ${escapeHtml(state.selectedClass || 'Aucune')}
+                  </span>
+                  <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                    Sélectionne ta fiche élève (${classStudents.length} élèves)
+                  </h2>
+                  <p class="text-xs sm:text-sm text-slate-600">
+                    Consulte tes records sur 30m plat et 30m haies ainsi que ton écart entre les deux courses.
+                  </p>
+                </div>
+                <div class="w-full sm:w-72">
+                  <input
+                    id="student-fiche-search"
+                    type="text"
+                    value="${escapeHtml(state.studentSearch)}"
+                    placeholder="Rechercher un nom ou prénom..."
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-emerald-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              ${
+                filtered.length === 0
+                  ? `<div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-sm font-semibold text-slate-500">
+                      Aucun élève trouvé dans cette classe.
+                    </div>`
+                  : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      ${filtered
+                        .map((stu) => {
+                          const rec = getStudentRecords(stu.id);
+                          const gapStyle = getGapColorStyles(rec.gap);
+                          const isGirl = normalizeGender(stu.gender) === 'F';
+                          return `
+                            <button
+                              type="button"
+                              data-open-student-fiche="${escapeHtml(stu.id)}"
+                              class="text-left bg-white hover:bg-slate-50 border border-slate-200 hover:border-emerald-400 rounded-2xl p-4 shadow-sm transition flex flex-col justify-between gap-3 group"
+                            >
+                              <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                  <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
+                                    isGirl
+                                      ? 'bg-pink-100 text-pink-700 border border-pink-300'
+                                      : 'bg-sky-100 text-sky-700 border border-sky-300'
+                                  }">
+                                    ${escapeHtml((stu.firstName[0] || '') + (stu.lastName[0] || ''))}
+                                  </div>
+                                  <div class="min-w-0">
+                                    <div class="font-black text-slate-900 truncate group-hover:text-emerald-700 transition">
+                                      ${escapeHtml(stu.lastName)} ${escapeHtml(stu.firstName)}
+                                    </div>
+                                    <div class="mt-0.5">${getGenderBadgeHtml(stu.gender, false)}</div>
+                                  </div>
+                                </div>
+                                <span class="text-slate-400 group-hover:text-emerald-600 font-black text-sm">➔</span>
+                              </div>
+
+                              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+                                <div class="bg-slate-50 rounded-xl p-2">
+                                  <span class="block text-[10px] font-bold uppercase text-slate-500">30m Plat</span>
+                                  <strong class="font-mono text-sm font-black text-slate-900">
+                                    ${rec.bestPlat !== null ? rec.bestPlat.toFixed(3) + ' s' : '--'}
+                                  </strong>
+                                </div>
+                                <div class="bg-slate-50 rounded-xl p-2">
+                                  <span class="block text-[10px] font-bold uppercase text-slate-500">30m Haies</span>
+                                  <strong class="font-mono text-sm font-black text-slate-900">
+                                    ${rec.bestHaies !== null ? rec.bestHaies.toFixed(3) + ' s' : '--'}
+                                  </strong>
+                                </div>
+                              </div>
+
+                              <div class="rounded-xl border px-3 py-1.5 flex items-center justify-between text-xs font-extrabold" style="${gapStyle.bgStyle}">
+                                <span>Écart Haies − Plat :</span>
+                                <span class="font-mono">
+                                  ${rec.gap !== null ? (rec.gap >= 0 ? '+' : '') + rec.gap.toFixed(3) + ' s' : 'Incomplet'}
+                                </span>
+                              </div>
+                            </button>
+                          `;
+                        })
+                        .join('')}
+                    </div>`
+              }
+            </div>
+          `;
+          return;
+        }
+
+        // Vue détaillée de la Fiche Élève sélectionnée
+        const rec = getStudentRecords(selectedStudent.id);
+        const gapStyle = getGapColorStyles(rec.gap);
+        const isGirl = normalizeGender(selectedStudent.gender) === 'F';
+        const sortedRuns = [...rec.runs].reverse();
+
+        dom.studentFicheView.innerHTML = `
+          <div class="space-y-5">
+            <!-- Bandeau identité élève -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <button
+                  type="button"
+                  id="btn-back-to-roster"
+                  class="touch-btn px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-extrabold text-slate-800"
+                >
+                  ← Liste classe
+                </button>
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-base shrink-0 ${
+                  isGirl
+                    ? 'bg-pink-100 text-pink-700 border border-pink-300'
+                    : 'bg-sky-100 text-sky-700 border border-sky-300'
+                }">
+                  ${escapeHtml((selectedStudent.firstName[0] || '') + (selectedStudent.lastName[0] || ''))}
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                      ${escapeHtml(selectedStudent.firstName)} ${escapeHtml(selectedStudent.lastName)}
+                    </h2>
+                    ${getGenderBadgeHtml(selectedStudent.gender, false)}
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-extrabold text-slate-700">
+                      ${escapeHtml(selectedStudent.className)}
+                    </span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Fiche individuelle de performances &bull; ${rec.runs.length} course(s) enregistrée(s)
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-chrono-this-student="${escapeHtml(selectedStudent.id)}"
+                class="touch-btn inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-sm"
+              >
+                <span>⏱️ Chronométrer cet élève</span>
+              </button>
+            </div>
+
+            <!-- 3 Cartes Records & Écart Coloré -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Record 30m Plat -->
+              <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">🏃 Record 30m Plat</span>
+                  <span class="text-xs font-bold text-slate-400">${rec.platRuns.length} essai(s)</span>
+                </div>
+                <div class="font-mono text-3xl sm:text-4xl font-black text-slate-900">
+                  ${rec.bestPlat !== null ? rec.bestPlat.toFixed(3) + ' s' : '--'}
+                </div>
+                <p class="text-xs text-slate-500">Meilleur temps de référence sans obstacle</p>
+              </div>
+
+              <!-- Record 30m Haies -->
+              <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">🚧 Record 30m Haies</span>
+                  <span class="text-xs font-bold text-slate-400">${rec.haiesRuns.length} essai(s)</span>
+                </div>
+                <div class="font-mono text-3xl sm:text-4xl font-black text-slate-900">
+                  ${rec.bestHaies !== null ? rec.bestHaies.toFixed(3) + ' s' : '--'}
+                </div>
+                <p class="text-xs text-slate-500">Meilleur temps réalisé avec franchissement de haies</p>
+              </div>
+
+              <!-- Écart Haies - Plat avec dégradé Rouge (>5") -> Vert (proche de 0") -->
+              <div class="rounded-3xl border-2 p-5 shadow-sm space-y-2.5" style="${gapStyle.bgStyle}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-black uppercase tracking-wider">Écart (Haies − Plat)</span>
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/75">
+                    ${gapStyle.label}
+                  </span>
+                </div>
+                <div class="font-mono text-3xl sm:text-4xl font-black">
+                  ${rec.gap !== null ? (rec.gap >= 0 ? '+' : '') + rec.gap.toFixed(3) + ' s' : '--'}
+                </div>
+                <!-- Jauge visuelle du dégradé Rouge -> Vert -->
+                <div class="space-y-1">
+                  <div class="w-full h-2.5 rounded-full bg-black/10 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300" style="width: ${gapStyle.barPct}%; background-color: ${gapStyle.barColor};"></div>
+                  </div>
+                  <div class="flex justify-between text-[10px] font-bold opacity-80">
+                    <span>&gt; 5.00s (Rouge)</span>
+                    <span>Objectif : proche de 0.00s (Vert)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Historique détaillé des courses -->
+            <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+              <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-black text-slate-900">
+                  Historique complet des courses (${sortedRuns.length})
+                </h3>
+              </div>
+              ${
+                sortedRuns.length === 0
+                  ? `<div class="p-8 text-center text-sm font-semibold text-slate-500">
+                      Aucune course enregistrée pour cet élève pour le moment.
+                    </div>`
+                  : `<div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse">
+                        <thead>
+                          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                            <th class="py-3 px-5">Course</th>
+                            <th class="py-3 px-5">Temps</th>
+                            <th class="py-3 px-5">Date &amp; Heure</th>
+                            <th class="py-3 px-5 text-right">Statut / Action</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm">
+                          ${sortedRuns
+                            .map((r) => {
+                              const isPlat = r.discipline === '30m plat';
+                              const isRecord =
+                                (isPlat && rec.bestPlat !== null && Math.abs(Number(r.timeSec) - rec.bestPlat) < 0.0005) ||
+                                (!isPlat && rec.bestHaies !== null && Math.abs(Number(r.timeSec) - rec.bestHaies) < 0.0005);
+                              return `
+                                <tr class="hover:bg-slate-50">
+                                  <td class="py-3 px-5 font-extrabold">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs ${
+                                      isPlat
+                                        ? 'bg-emerald-100 text-emerald-800'
+                                        : 'bg-amber-100 text-amber-800'
+                                    }">
+                                      ${isPlat ? '🏃 30m plat' : '🚧 30m haies'}
+                                    </span>
+                                  </td>
+                                  <td class="py-3 px-5 font-mono text-base font-black text-slate-900">
+                                    ${Number(r.timeSec).toFixed(3)} s
+                                  </td>
+                                  <td class="py-3 px-5 text-xs font-semibold text-slate-500">
+                                    ${escapeHtml(r.date || '-')}
+                                  </td>
+                                  <td class="py-3 px-5 text-right">
+                                    <div class="inline-flex items-center gap-2">
+                                      ${
+                                        isRecord
+                                          ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold">🏆 Record</span>'
+                                          : ''
+                                      }
+                                      <button
+                                        type="button"
+                                        data-delete-run="${escapeHtml(r.id)}"
+                                        class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold"
+                                      >
+                                        Supprimer
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              `;
+                            })
+                            .join('')}
+                        </tbody>
+                      </table>
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      /**
+       * VUE 3 : ESPACE PROFESSEUR (GESTION CLASSES/ÉLÈVES/CSV, BILAN, SYNCHRO)
+       */
+      function renderTeacherSpace() {
+        if (state.teacherTab === 'results') {
+          renderTeacherResultsTab();
+        } else if (state.teacherTab === 'sync') {
+          renderTeacherSyncTab();
+        } else {
+          renderTeacherManageTab();
+        }
+      }
+
+      function renderTeacherManageTab() {
+        const activeClass = state.selectedClass || '';
+        const classStudents = appData.students
+          .filter((s) => s.className === activeClass)
+          .sort((a, b) => a.lastName.localeCompare(b.lastName, 'fr'));
+
+        dom.teacherSpaceView.innerHTML = `
+          <div class="space-y-6">
+            <!-- Gestion des classes -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Administration des classes</span>
+                <h2 class="text-lg sm:text-xl font-black text-slate-900">
+                  Classe active : ${escapeHtml(activeClass || 'Aucune classe')} (${classStudents.length} élèves)
+                </h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  id="btn-teacher-new-class"
+                  class="touch-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-sm"
+                >
+                  + Nouvelle classe
+                </button>
+                ${
+                  activeClass
+                    ? `<button
+                        type="button"
+                        data-delete-class="${escapeHtml(activeClass)}"
+                        class="touch-btn px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs sm:text-sm font-extrabold"
+                      >
+                        🗑️ Supprimer « ${escapeHtml(activeClass)} »
+                      </button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Bloc 1 : Ajout manuel d'un élève -->
+              <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                <h3 class="text-base sm:text-lg font-black text-slate-900">Ajouter un élève manuellement</h3>
+                <form id="teacher-add-student-form" class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Nom *</label>
+                      <input type="text" id="stu-input-lastname" required placeholder="DUPONT" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold uppercase focus:border-indigo-500 outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Prénom *</label>
+                      <input type="text" id="stu-input-firstname" required placeholder="Léa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-indigo-500 outline-none" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Classe *</label>
+                      <input type="text" id="stu-input-class" required value="${escapeHtml(activeClass)}" placeholder="Ex: 4ème E" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-indigo-500 outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Sexe *</label>
+                      <select id="stu-input-gender" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-indigo-500 outline-none">
+                        <option value="F">♀ Fille (F)</option>
+                        <option value="M">♂ Garçon (M)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="touch-btn w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-sm">
+                    + Ajouter l'élève
+                  </button>
+                </form>
+              </div>
+
+              <!-- Bloc 2 : Import CSV intelligent (Accents + En-têtes + Classe imposée) -->
+              <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div>
+                  <h3 class="text-base sm:text-lg font-black text-slate-900">Importer une liste d'élèves (CSV)</h3>
+                  <p class="text-xs text-slate-600 mt-0.5">
+                    Repérage automatique des en-têtes (<strong>Nom</strong>, <strong>Prénom</strong>, <strong>Sexe</strong>). Les dates de naissance sont ignorées et la classe ci-dessous est imposée.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="csv-imposed-class-input" class="block text-xs font-extrabold uppercase text-slate-700 mb-1">
+                      Classe imposée aux élèves *
+                    </label>
+                    <input
+                      type="text"
+                      id="csv-imposed-class-input"
+                      value="${escapeHtml(state.csvTargetClass || activeClass)}"
+                      placeholder="Ex: 4ème E"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:border-indigo-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Fichier CSV (Excel / Pronote)</label>
+                    <label for="teacher-csv-file-input" class="touch-btn w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+                      <span>📂 Choisir un CSV</span>
+                      <input type="file" id="teacher-csv-file-input" accept=".csv,.txt" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+
+                ${
+                  state.csvPreviewRows.length > 0
+                    ? `<div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span class="font-extrabold text-indigo-900">
+                            ${state.csvPreviewRows.length} élève(s) prêt(s) à importer
+                          </span>
+                          <span class="text-indigo-700 font-semibold">${escapeHtml(state.csvDetectedHeadersSummary)}</span>
+                        </div>
+                        <div class="max-h-36 overflow-y-auto bg-white rounded-xl border border-indigo-200 divide-y divide-slate-100 text-xs">
+                          ${state.csvPreviewRows
+                            .slice(0, 12)
+                            .map(
+                              (r) => `
+                              <div class="px-3 py-1.5 flex items-center justify-between">
+                                <span class="font-bold text-slate-900">${escapeHtml(r.lastName)} ${escapeHtml(r.firstName)}</span>
+                                ${getGenderBadgeHtml(r.gender, false)}
+                              </div>
+                            `
+                            )
+                            .join('')}
+                        </div>
+                        <div class="flex items-center justify-end gap-2">
+                          <button type="button" id="btn-cancel-csv-import" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">
+                            Annuler
+                          </button>
+                          <button type="button" id="btn-confirm-csv-import" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow-sm">
+                            Importer dans « ${escapeHtml(state.csvTargetClass || activeClass || 'Classe')} »
+                          </button>
+                        </div>
+                      </div>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <!-- Liste des élèves de la classe active -->
+            <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+              <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-black text-slate-900">
+                  Élèves de la classe « ${escapeHtml(activeClass || '-')} » (${classStudents.length})
+                </h3>
+              </div>
+              ${
+                classStudents.length === 0
+                  ? `<div class="p-8 text-center text-sm font-semibold text-slate-500">
+                      Aucun élève dans cette classe. Ajoutez-en manuellement ou via import CSV ci-dessus.
+                    </div>`
+                  : `<div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse">
+                        <thead>
+                          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                            <th class="py-3 px-5">Nom</th>
+                            <th class="py-3 px-5">Prénom</th>
+                            <th class="py-3 px-5">Sexe</th>
+                            <th class="py-3 px-5">Classe</th>
+                            <th class="py-3 px-5 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm">
+                          ${classStudents
+                            .map(
+                              (stu) => `
+                              <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-5 font-black text-slate-900">${escapeHtml(stu.lastName)}</td>
+                                <td class="py-3 px-5 font-bold text-slate-800">${escapeHtml(stu.firstName)}</td>
+                                <td class="py-3 px-5">${getGenderBadgeHtml(stu.gender, false)}</td>
+                                <td class="py-3 px-5 text-xs font-bold text-slate-600">${escapeHtml(stu.className)}</td>
+                                <td class="py-3 px-5 text-right">
+                                  <button
+                                    type="button"
+                                    data-delete-student="${escapeHtml(stu.id)}"
+                                    class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold"
+                                  >
+                                    Supprimer
+                                  </button>
+                                </td>
+                              </tr>
+                            `
+                            )
+                            .join('')}
+                        </tbody>
+                      </table>
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTeacherResultsTab() {
+        const activeClass = state.selectedClass || '';
+        const classStudents = appData.students
+          .filter((s) => s.className === activeClass)
+          .sort((a, b) => a.lastName.localeCompare(b.lastName, 'fr'));
+
+        dom.teacherSpaceView.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-slate-900">
+                  Bilan &amp; Records — ${escapeHtml(activeClass || 'Aucune classe')}
+                </h2>
+                <p class="text-xs text-slate-500">Comparaison des meilleurs temps 30m plat, 30m haies et écart</p>
+              </div>
+              <button
+                type="button"
+                id="btn-export-class-bilan-csv"
+                class="touch-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm"
+              >
+                📥 Exporter le bilan CSV
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Élève</th>
+                    <th class="py-3 px-4">Sexe</th>
+                    <th class="py-3 px-4">Record 30m Plat</th>
+                    <th class="py-3 px-4">Record 30m Haies</th>
+                    <th class="py-3 px-4">Écart (Haies − Plat)</th>
+                    <th class="py-3 px-4 text-right">Fiche</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-sm">
+                  ${
+                    classStudents.length === 0
+                      ? `<tr><td colspan="6" class="py-8 text-center text-slate-500 font-semibold">Aucun élève dans cette classe.</td></tr>`
+                      : classStudents
+                          .map((stu) => {
+                            const rec = getStudentRecords(stu.id);
+                            const gapStyle = getGapColorStyles(rec.gap);
+                            return `
+                              <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-black text-slate-900">
+                                  ${escapeHtml(stu.lastName)} ${escapeHtml(stu.firstName)}
+                                </td>
+                                <td class="py-3 px-4">${getGenderBadgeHtml(stu.gender, true)}</td>
+                                <td class="py-3 px-4 font-mono font-extrabold text-slate-900">
+                                  ${rec.bestPlat !== null ? rec.bestPlat.toFixed(3) + ' s' : '--'}
+                                </td>
+                                <td class="py-3 px-4 font-mono font-extrabold text-slate-900">
+                                  ${rec.bestHaies !== null ? rec.bestHaies.toFixed(3) + ' s' : '--'}
+                                </td>
+                                <td class="py-3 px-4">
+                                  <span class="inline-block px-2.5 py-1 rounded-lg border font-mono text-xs font-black" style="${gapStyle.bgStyle}">
+                                    ${rec.gap !== null ? (rec.gap >= 0 ? '+' : '') + rec.gap.toFixed(3) + ' s' : '--'}
+                                  </span>
+                                </td>
+                                <td class="py-3 px-4 text-right">
+                                  <button
+                                    type="button"
+                                    data-view-fiche-from-prof="${escapeHtml(stu.id)}"
+                                    class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold"
+                                  >
+                                    Ouvrir fiche ➔
+                                  </button>
+                                </td>
+                              </tr>
+                            `;
+                          })
+                          .join('')
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTeacherSyncTab() {
+        dom.teacherSpaceView.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5 max-w-3xl">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Google Workspace Drive</span>
+              <h2 class="text-lg sm:text-xl font-black text-slate-900">Connexion Google Sheets &amp; Apps Script</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Toutes les créations de classes, élèves et chronos sont automatiquement sauvegardées sur votre feuille Google Sheets.
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <label for="apps-script-url-input" class="block text-xs font-extrabold uppercase text-slate-700">
+                URL de l'application Web Google Apps Script
+              </label>
+              <input
+                type="url"
+                id="apps-script-url-input"
+                value="${escapeHtml(appData.appsScriptUrl)}"
+                class="w-full px-3.5 py-3 rounded-xl border border-slate-300 font-mono text-xs text-slate-800 focus:border-indigo-500 outline-none"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                id="btn-save-script-url"
+                class="touch-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-sm"
+              >
+                Enregistrer l'URL &amp; Recharger
+              </button>
+              <button
+                type="button"
+                id="btn-push-all-sheets"
+                class="touch-btn px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-sm"
+              >
+                Forcer l'envoi complet vers Google Sheets
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      /**
+       * IMPORT CSV INTELLIGENT (ACCENTS UTF-8/WIN-1252 + DÉTECTION EN-TÊTES + CLASSE IMPOSÉE)
+       */
+      function decodeCsvBuffer(buffer) {
+        const bytes = new Uint8Array(buffer);
+        try {
+          const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
+          return utf8Decoder.decode(bytes);
+        } catch (e) {
+          const winDecoder = new TextDecoder('windows-1252');
+          return winDecoder.decode(bytes);
+        }
+      }
+
+      function parseCsvText(rawText) {
+        const lines = rawText
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .split('\n')
+          .map((l) => l.trim())
+          .filter((l) => l.length > 0);
+
+        if (lines.length === 0) return { rows: [], summary: 'Fichier vide' };
+
+        const firstLine = lines[0];
+        const sep = (firstLine.match(/;/g) || []).length >= (firstLine.match(/,/g) || []).length ? ';' : ',';
+
+        const splitCsvLine = (line) => {
+          const result = [];
+          let current = '';
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              inQuotes = !inQuotes;
+            } else if (ch === sep && !inQuotes) {
+              result.push(current.trim());
+              current = '';
+            } else {
+              current += ch;
+            }
+          }
+          result.push(current.trim());
+          return result;
+        };
+
+        const headerCells = splitCsvLine(lines[0]);
+        const normalizedHeaders = headerCells.map((h) => stripAccentsLower(h));
+
+        let idxLastName = -1;
+        let idxFirstName = -1;
+        let idxCombinedName = -1;
+        let idxGender = -1;
+
+        normalizedHeaders.forEach((h, idx) => {
+          // Ignorer explicitement date de naissance et classe du CSV
+          if (h.includes('naissance') || h.includes('ne le') || h.includes('nee le') || h === 'date') {
+            return;
+          }
+          if (h === 'nom' || h === 'nom de famille' || h === 'patronyme') {
+            idxLastName = idx;
+          } else if (h === 'prenom' || h === 'prenoms') {
+            idxFirstName = idx;
+          } else if (h === 'eleve' || h === 'eleves' || h === 'nom prenom' || h === 'nom et prenom') {
+            idxCombinedName = idx;
+          } else if (h === 'sexe' || h === 'genre' || h === 'civilite') {
+            idxGender = idx;
+          }
+        });
+
+        const hasHeaderRow = idxLastName !== -1 || idxFirstName !== -1 || idxCombinedName !== -1 || idxGender !== -1;
+        const startRow = hasHeaderRow ? 1 : 0;
+
+        if (!hasHeaderRow) {
+          idxLastName = 0;
+          idxFirstName = headerCells.length > 1 ? 1 : -1;
+          idxGender = headerCells.length > 2 ? 2 : -1;
+        }
+
+        const parsedRows = [];
+        for (let i = startRow; i < lines.length; i++) {
+          const cells = splitCsvLine(lines[i]);
+          let lastName = '';
+          let firstName = '';
+          let gender = '';
+
+          if (idxCombinedName !== -1 && (idxLastName === -1 || idxFirstName === -1)) {
+            const full = (cells[idxCombinedName] || '').trim();
+            const parts = full.split(/\s+/);
+            if (parts.length >= 2) {
+              lastName = parts[0].toUpperCase();
+              firstName = parts.slice(1).join(' ');
+            } else {
+              lastName = full.toUpperCase();
+            }
+          } else {
+            lastName = (idxLastName !== -1 ? cells[idxLastName] || '' : '').trim().toUpperCase();
+            firstName = (idxFirstName !== -1 ? cells[idxFirstName] || '' : '').trim();
+          }
+
+          if (idxGender !== -1) {
+            gender = normalizeGender(cells[idxGender] || '');
+          } else {
+            // Recherche fallback d'une cellule Sexe (F, M, Féminin, Masculin, Fille, Garçon) en évitant les dates
+            for (let c = 0; c < cells.length; c++) {
+              if (c === idxLastName || c === idxFirstName || c === idxCombinedName) continue;
+              if (/\d{2}\/\d{2}\/\d{4}/.test(cells[c])) continue;
+              const g = normalizeGender(cells[c]);
+              if (g) {
+                gender = g;
+                break;
+              }
+            }
+          }
+
+          if (lastName || firstName) {
+            parsedRows.push({
+              lastName: lastName || 'ELEVE',
+              firstName: firstName || '',
+              gender: gender || 'F',
+            });
+          }
+        }
+
+        const summaryParts = [];
+        if (idxCombinedName !== -1 && (idxLastName === -1 || idxFirstName === -1)) {
+          summaryParts.push(`Élève (col ${idxCombinedName + 1})`);
+        } else {
+          if (idxLastName !== -1) summaryParts.push(`Nom (col ${idxLastName + 1})`);
+          if (idxFirstName !== -1) summaryParts.push(`Prénom (col ${idxFirstName + 1})`);
+        }
+        if (idxGender !== -1) summaryParts.push(`Sexe (col ${idxGender + 1})`);
+
+        return {
+          rows: parsedRows,
+          summary: summaryParts.length > 0 ? `Colonnes : ${summaryParts.join(', ')}` : 'Colonnes standard',
+        };
+      }
+
+      /**
+       * LECTEUR VIDÉO, CAMÉRA, SIMULATEUR & MOLETTE DE PRÉCISION
+       */
+      function detectEmbeddedIframe() {
+        let inIframe = false;
+        try {
+          inIframe = window.self !== window.top;
+        } catch (e) {
+          inIframe = true;
+        }
+        if (inIframe && dom.cameraStandardActions && dom.iframeCameraActions) {
+          dom.cameraStandardActions.classList.add('hidden');
+          dom.iframeCameraActions.classList.remove('hidden');
+          dom.iframeCameraActions.classList.add('flex');
+        }
+      }
+
+      function setVideoStep(step) {
+        state.videoStep = step;
+        const activeBtnClass = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm';
+        const doneBtnClass = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+        const disabledBtnClass = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-400 disabled:opacity-45 disabled:cursor-not-allowed';
+
+        if (step === 1) {
+          dom.navStep1.className = activeBtnClass;
+          dom.navStep2.className = disabledBtnClass;
+          dom.navStep2.disabled = true;
+          dom.navStep3.className = disabledBtnClass;
+          dom.navStep3.disabled = true;
+          dom.videoStepHint.textContent = 'Filmez ou importez la vidéo de la course';
+          dom.step1View.classList.remove('hidden');
+          dom.analysisWorkspace.classList.add('hidden');
+          dom.analysisWorkspace.classList.remove('grid');
+        } else if (step === 2) {
+          dom.navStep1.className = doneBtnClass;
+          dom.navStep2.className = activeBtnClass;
+          dom.navStep2.disabled = false;
+          dom.navStep3.className = disabledBtnClass;
+          dom.navStep3.disabled = true;
+          dom.videoStepHint.textContent = 'Calez la vidéo sur le départ exact avec la molette';
+          dom.step1View.classList.add('hidden');
+          dom.analysisWorkspace.classList.remove('hidden');
+          dom.analysisWorkspace.classList.add('grid');
+          dom.step2Panel.classList.remove('hidden');
+          dom.step3Panel.classList.add('hidden');
+          dom.hudBadgeStart.classList.add('hidden');
+          dom.hudBadgeElapsed.classList.add('hidden');
+        } else if (step === 3) {
+          dom.navStep1.className = doneBtnClass;
+          dom.navStep2.className = doneBtnClass;
+          dom.navStep2.disabled = false;
+          dom.navStep3.className = activeBtnClass;
+          dom.navStep3.disabled = false;
+          dom.videoStepHint.textContent = "Positionnez sur la ligne d'arrivée et sauvegardez sur la fiche élève";
+          dom.step1View.classList.add('hidden');
+          dom.analysisWorkspace.classList.remove('hidden');
+          dom.analysisWorkspace.classList.add('grid');
+          dom.step2Panel.classList.add('hidden');
+          dom.step3Panel.classList.remove('hidden');
+          dom.hudBadgeStart.classList.remove('hidden');
+          dom.hudBadgeElapsed.classList.remove('hidden');
+        }
+        updateTimeReadouts();
+      }
+
+      function loadVideoSource(url) {
+        if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
+          try {
+            URL.revokeObjectURL(state.videoUrl);
+          } catch (e) {
+            // Ignorer
+          }
+        }
+        state.videoUrl = url;
+        state.startTimeSec = null;
+        state.tempLanes = [];
+        state.tempLaneCounter = 1;
+        renderTempLanes();
+        if (dom.lastSavedBanner) dom.lastSavedBanner.classList.add('hidden');
+
+        dom.analysisVideo.src = url;
+        dom.analysisVideo.load();
+        dom.analysisVideo.onloadedmetadata = () => {
+          const dur = dom.analysisVideo.duration;
+          if (Number.isFinite(dur) && dur > 0) {
+            dom.timelineScrubber.max = dur.toFixed(3);
+          }
+          dom.analysisVideo.currentTime = 0;
+          setVideoStep(2);
+        };
+      }
+
+      function updateTimeReadouts() {
+        const video = dom.analysisVideo;
+        if (!video) return;
+        const t = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+        const formattedRaw = formatTimecode(t);
+
+        dom.hudVideoTime.textContent = formattedRaw;
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          dom.timelineScrubber.max = video.duration.toFixed(3);
+          dom.timelineScrubber.value = t.toFixed(3);
+        }
+
+        if (state.videoStep === 2) {
+          dom.startPreviewTimecode.textContent = formattedRaw;
+          dom.startPreviewSeconds.textContent = formatSecondsDecimal(t);
+        } else if (state.videoStep === 3 && state.startTimeSec !== null) {
+          const elapsed = Math.max(0, t - state.startTimeSec);
+          const formattedElapsed = formatTimecode(elapsed);
+          dom.hudStartValue.textContent = formatTimecode(state.startTimeSec);
+          dom.hudElapsedValue.textContent = formattedElapsed;
+          dom.miniStartTime.textContent = formatTimecode(state.startTimeSec);
+          dom.raceElapsedMain.textContent = formattedElapsed;
+          dom.raceElapsedSeconds.textContent = formatSecondsDecimal(elapsed);
+          dom.raceRawSecondary.textContent = formattedRaw;
+        }
+      }
+
+      function seekVideoBy(deltaSec) {
+        const video = dom.analysisVideo;
+        if (!video || !video.src) return;
+        if (!video.paused) video.pause();
+        const dur = Number.isFinite(video.duration) ? video.duration : 9999;
+        const nextTime = Math.max(0, Math.min(dur, (video.currentTime || 0) + deltaSec));
+        video.currentTime = nextTime;
+        updateTimeReadouts();
+      }
+
+      function renderJogWheelTicks() {
+        if (!dom.jogTicksTrack) return;
+        const html = [];
+        for (let i = 0; i < 65; i++) {
+          const isMajor = i % 5 === 0;
+          html.push(`<div class="${isMajor ? 'jog-tick-major' : 'jog-tick-minor'}"></div>`);
+        }
+        dom.jogTicksTrack.innerHTML = html.join('');
+      }
+
+      function setupJogWheelInteractions() {
+        if (!dom.jogWheel) return;
+        let dragging = false;
+        let lastX = 0;
+        let tickAccumulator = 0;
+
+        const onPointerDown = (e) => {
+          dragging = true;
+          lastX = e.clientX;
+          if (dom.jogWheel.setPointerCapture) {
+            try {
+              dom.jogWheel.setPointerCapture(e.pointerId);
+            } catch (err) {
+              // Ignorer
+            }
+          }
+        };
+
+        const onPointerMove = (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - lastX;
+          lastX = e.clientX;
+          if (dx === 0) return;
+
+          state.jogRotationPx = (state.jogRotationPx + dx) % 70;
+          if (dom.jogTicksTrack) {
+            dom.jogTicksTrack.style.transform = `translateX(${state.jogRotationPx}px)`;
+          }
+
+          const secPerPx = state.jogMode === 'fine' ? 0.001 : 0.008;
+          seekVideoBy(dx * secPerPx);
+
+          tickAccumulator += Math.abs(dx);
+          if (tickAccumulator >= 14) {
+            tickAccumulator = 0;
+            playMechanicalTick(false);
+          }
+        };
+
+        const onPointerUp = () => {
+          dragging = false;
+        };
+
+        dom.jogWheel.addEventListener('pointerdown', onPointerDown);
+        dom.jogWheel.addEventListener('pointermove', onPointerMove);
+        dom.jogWheel.addEventListener('pointerup', onPointerUp);
+        dom.jogWheel.addEventListener('pointercancel', onPointerUp);
+
+        dom.jogWheel.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            const step = state.jogMode === 'fine' ? 0.002 : 0.02;
+            seekVideoBy(delta > 0 ? step : -step);
+            playMechanicalTick(false);
+          },
+          { passive: false }
+        );
+      }
+
+      /**
+       * CAMÉRA EN DIRECT
+       */
+      function stopLiveCamera() {
+        if (state.recInterval) {
+          clearInterval(state.recInterval);
+          state.recInterval = null;
+        }
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          try {
+            state.mediaRecorder.stop();
+          } catch (e) {
+            // Ignorer
+          }
+        }
+        if (state.mediaStream) {
+          state.mediaStream.getTracks().forEach((t) => t.stop());
+          state.mediaStream = null;
+        }
+        if (dom.liveVideo) dom.liveVideo.srcObject = null;
+        if (dom.liveCameraWrapper) {
+          dom.liveCameraWrapper.classList.add('hidden');
+          dom.liveCameraWrapper.classList.remove('flex');
+        }
+        if (dom.cameraPlaceholder) dom.cameraPlaceholder.classList.remove('hidden');
+        if (dom.recIndicator) dom.recIndicator.classList.add('hidden');
+        if (dom.btnStartRec) dom.btnStartRec.classList.remove('hidden');
+        if (dom.btnStopRec) dom.btnStopRec.classList.add('hidden');
+      }
+
+      async function enableLiveCamera(deviceId) {
+        if (dom.cameraErrorBox) dom.cameraErrorBox.classList.add('hidden');
+        if (dom.btnEnableCameraLabel) dom.btnEnableCameraLabel.textContent = 'Activation de la caméra...';
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          if (dom.btnEnableCameraLabel) dom.btnEnableCameraLabel.textContent = 'Activer la caméra en direct';
+          if (dom.cameraErrorBox && dom.cameraErrorMsg) {
+            dom.cameraErrorMsg.textContent = 'La caméra en direct est bloquée dans ce cadre. Utilisez « Caméra native » ou téléchargez l’App PC (.html).';
+            dom.cameraErrorBox.classList.remove('hidden');
+            if (dom.cameraErrorActions) dom.cameraErrorActions.classList.remove('hidden');
+          }
+          return;
+        }
+
+        try {
+          stopLiveCamera();
+          const constraints = deviceId
+            ? { video: { deviceId: { exact: deviceId } }, audio: false }
+            : { video: { facingMode: { ideal: 'environment' } }, audio: false };
+
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('CAMERA_TIMEOUT')), 7000)
+          );
+
+          const stream = await Promise.race([
+            navigator.mediaDevices.getUserMedia(constraints),
+            timeoutPromise,
+          ]);
+
+          state.mediaStream = stream;
+          dom.liveVideo.srcObject = stream;
+          await dom.liveVideo.play().catch(() => {});
+
+          dom.cameraPlaceholder.classList.add('hidden');
+          dom.liveCameraWrapper.classList.remove('hidden');
+          dom.liveCameraWrapper.classList.add('flex');
+          if (dom.btnEnableCameraLabel) dom.btnEnableCameraLabel.textContent = 'Activer la caméra en direct';
+
+          // Lister les caméras disponibles
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoInputs = devices.filter((d) => d.kind === 'videoinput');
+          if (dom.cameraDeviceSelect && videoInputs.length > 0) {
+            dom.cameraDeviceSelect.innerHTML = videoInputs
+              .map((d, idx) => `<option value="${escapeHtml(d.deviceId)}">${escapeHtml(d.label || `Caméra ${idx + 1}`)}</option>`)
+              .join('');
+            const activeTrack = stream.getVideoTracks()[0];
+            const activeId = activeTrack && activeTrack.getSettings ? activeTrack.getSettings().deviceId : '';
+            if (activeId) dom.cameraDeviceSelect.value = activeId;
+          }
+        } catch (err) {
+          if (dom.btnEnableCameraLabel) dom.btnEnableCameraLabel.textContent = 'Activer la caméra en direct';
+          if (dom.cameraErrorBox && dom.cameraErrorMsg) {
+            dom.cameraErrorMsg.textContent =
+              err && err.message === 'CAMERA_TIMEOUT'
+                ? 'La caméra met trop de temps à répondre ou est bloquée par Google Sites. Utilisez « Caméra native » ou téléchargez ChronoHaiesEPS.html.'
+                : 'Accès caméra refusé dans ce cadre intégré. Utilisez le bouton « Caméra native » ou téléchargez ChronoHaiesEPS.html sur votre PC.';
+            dom.cameraErrorBox.classList.remove('hidden');
+            if (dom.cameraErrorActions) dom.cameraErrorActions.classList.remove('hidden');
+          }
+        }
+      }
+
+      function startLiveRecording() {
+        if (!state.mediaStream) return;
+        state.recordedChunks = [];
+        try {
+          state.mediaRecorder = new MediaRecorder(state.mediaStream);
+        } catch (e) {
+          showToast("Enregistrement vidéo non supporté sur ce navigateur", "error");
+          return;
+        }
+
+        state.mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) state.recordedChunks.push(ev.data);
+        };
+
+        state.mediaRecorder.onstop = () => {
+          const blob = new Blob(state.recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          stopLiveCamera();
+          loadVideoSource(url);
+        };
+
+        state.mediaRecorder.start(100);
+        state.recStartTimestamp = performance.now();
+        dom.recIndicator.classList.remove('hidden');
+        dom.btnStartRec.classList.add('hidden');
+        dom.btnStopRec.classList.remove('hidden');
+
+        state.recInterval = setInterval(() => {
+          const sec = (performance.now() - state.recStartTimestamp) / 1000;
+          dom.recTimer.textContent = formatTimecode(sec).slice(0, 7);
+        }, 100);
+      }
+
+      function stopLiveRecording() {
+        if (state.recInterval) {
+          clearInterval(state.recInterval);
+          state.recInterval = null;
+        }
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.stop();
+        }
+      }
+
+      /**
+       * GÉNÉRATEUR DE COURSE SIMULÉE (60 IPS)
+       */
+      function generateSimulatedRaceVideo() {
+        if (typeof MediaRecorder === 'undefined') {
+          showToast('Simulateur vidéo non supporté sur ce navigateur', 'error');
+          return;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 800;
+        canvas.height = 450;
+        const ctx = canvas.getContext('2d');
+
+        const stream = canvas.captureStream(60);
+        const recorder = new MediaRecorder(stream);
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onstop = () => {
+          dom.simProgressBox.classList.add('hidden');
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          loadVideoSource(url);
+          showToast('Course simulée prête ! Calez le départ sur le flash du pistolet.');
+        };
+
+        dom.simProgressBox.classList.remove('hidden');
+        dom.simProgressBar.style.width = '0%';
+        dom.simProgressText.textContent = '0%';
+
+        const totalDurationSec = 7.2; // Flash départ à 1.200s, arrivées vers 6.0s - 6.6s
+        const startGunSec = 1.2;
+        const runners = [
+          { lane: 1, color: '#38bdf8', finishElapsed: 4.82, y: 185 },
+          { lane: 2, color: '#f472b6', finishElapsed: 5.05, y: 265 },
+          { lane: 3, color: '#facc15', finishElapsed: 5.38, y: 345 },
+        ];
+
+        const t0 = performance.now();
+        recorder.start();
+
+        const drawFrame = () => {
+          const elapsed = (performance.now() - t0) / 1000;
+          const pct = Math.min(100, Math.round((elapsed / totalDurationSec) * 100));
+          dom.simProgressBar.style.width = `${pct}%`;
+          dom.simProgressText.textContent = `${pct}%`;
+
+          // Fond piste athlétisme
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Couloirs rouge brique
+          ctx.fillStyle = '#991b1b';
+          ctx.fillRect(0, 140, canvas.width, 250);
+
+          // Lignes blanches de couloirs
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+          ctx.lineWidth = 2;
+          [140, 223, 306, 390].forEach((y) => {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+          });
+
+          // Ligne d'arrivée centrale (X = 400)
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(400, 130);
+          ctx.lineTo(400, 400);
+          ctx.stroke();
+
+          // Starter en haut à gauche
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.arc(95, 78, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(88, 92, 14, 32);
+
+          // Flash & Fumée du départ à T = 1.200s
+          if (elapsed >= startGunSec && elapsed <= startGunSec + 0.35) {
+            const flashAlpha = Math.max(0, 1 - (elapsed - startGunSec) / 0.35);
+            ctx.fillStyle = `rgba(250, 204, 21, ${flashAlpha})`;
+            ctx.beginPath();
+            ctx.arc(125, 88, 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 16px monospace';
+            ctx.fillText('PAN ! DÉPART', 162, 92);
+          }
+
+          // Coureurs
+          const raceTime = Math.max(0, elapsed - startGunSec);
+          runners.forEach((r) => {
+            const progress = raceTime / r.finishElapsed;
+            const x = 60 + progress * 340; // Atteint X=400 exactement à finishElapsed
+
+            // Corps / torse
+            ctx.fillStyle = r.color;
+            ctx.beginPath();
+            ctx.roundRect(x - 10, r.y - 24, 20, 28, 6);
+            ctx.fill();
+
+            // Tête
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(x + 2, r.y - 32, 7, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Horloge incrustée
+          ctx.fillStyle = 'rgba(0,0,0,0.75)';
+          ctx.fillRect(580, 18, 200, 36);
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 16px monospace';
+          ctx.fillText(`SIM ${elapsed.toFixed(3)}s`, 595, 42);
+
+          if (elapsed < totalDurationSec) {
+            requestAnimationFrame(drawFrame);
+          } else {
+            recorder.stop();
+          }
+        };
+
+        requestAnimationFrame(drawFrame);
+      }
+
+      /**
+       * COULOIRS TEMPORAIRES MULTI-COUREURS SUR UNE MÊME VIDÉO
+       */
+      function renderTempLanes() {
+        if (!dom.tempLanesCard || !dom.resultsTbody || !dom.runnersCountBadge) return;
+        if (state.tempLanes.length === 0) {
+          dom.tempLanesCard.classList.add('hidden');
+          return;
+        }
+        dom.tempLanesCard.classList.remove('hidden');
+        dom.runnersCountBadge.textContent = String(state.tempLanes.length);
+
+        const sorted = [...state.tempLanes].sort((a, b) => a.timeSec - b.timeSec);
+        dom.resultsTbody.innerHTML = sorted
+          .map(
+            (item, idx) => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 font-black text-slate-700">#${idx + 1} Couloir ${item.lane}</td>
+              <td class="py-2.5 px-4 font-mono font-black text-emerald-700">${item.timeSec.toFixed(3)} s</td>
+              <td class="py-2.5 px-4 text-right space-x-1">
+                <button type="button" data-seek-temp="${item.videoTime}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Revoir</button>
+                <button type="button" data-assign-temp="${item.id}" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 font-bold text-white">Affecter ➔</button>
+              </td>
+            </tr>
+          `
+          )
+          .join('');
+      }
+
+      /**
+       * MODALE DE CONFIRMATION
+       */
+      function openConfirmModal(title, desc, onConfirm) {
+        dom.confirmModalTitle.textContent = title;
+        dom.confirmModalDesc.textContent = desc;
+        confirmCallback = onConfirm;
+        dom.confirmModal.classList.remove('hidden');
+        dom.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        dom.confirmModal.classList.add('hidden');
+        dom.confirmModal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      /**
+       * TÉLÉCHARGEMENT APP AUTONOME (.HTML)
+       */
+      function downloadStandaloneHtmlApp() {
+        const blob = new Blob([INITIAL_PAGE_HTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ChronoHaiesEPS.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Application téléchargée (ChronoHaiesEPS.html)');
+      }
+
+      /**
+       * LIAISON DES ÉVÉNEMENTS
+       */
+      function bindEvents() {
+        // Logo & Titre -> Accueil Élève Chrono
+        const goHome = () => {
+          state.space = 'student';
+          state.studentTab = 'chrono';
+          state.selectedStudentId = null;
+          renderAll();
+        };
+        dom.headerLogoBtn.addEventListener('click', goHome);
+        dom.headerTitleBtn.addEventListener('click', goHome);
+
+        // Bouton Recharger Google Sheets
+        dom.btnManualSync.addEventListener('click', () => fetchFromGoogleSheets(false));
+
+        // Bouton App autonome
+        dom.btnDownloadApp.addEventListener('click', downloadStandaloneHtmlApp);
+        if (dom.btnDownloadFromCard) dom.btnDownloadFromCard.addEventListener('click', downloadStandaloneHtmlApp);
+        if (dom.btnDownloadFromError) dom.btnDownloadFromError.addEventListener('click', downloadStandaloneHtmlApp);
+
+        // Bouton Espace Prof / Retour Élève
+        dom.headerSpaceBtn.addEventListener('click', () => {
+          if (state.space === 'teacher') {
+            state.space = 'student';
+            renderAll();
+          } else if (state.teacherUnlocked) {
+            state.space = 'teacher';
+            renderAll();
+          } else {
+            dom.teacherAuthPassword.value = '';
+            dom.teacherAuthError.classList.add('hidden');
+            dom.teacherAuthModal.classList.remove('hidden');
+            dom.teacherAuthModal.classList.add('flex');
+            setTimeout(() => dom.teacherAuthPassword.focus(), 60);
+          }
+        });
+
+        // Modale Mot de passe Espace Prof
+        const closeAuth = () => {
+          dom.teacherAuthModal.classList.add('hidden');
+          dom.teacherAuthModal.classList.remove('flex');
+        };
+        dom.btnCloseAuthModal.addEventListener('click', closeAuth);
+        dom.btnCancelAuthModal.addEventListener('click', closeAuth);
+        dom.btnTogglePwdVis.addEventListener('click', () => {
+          dom.teacherAuthPassword.type = dom.teacherAuthPassword.type === 'password' ? 'text' : 'password';
+        });
+        dom.teacherAuthForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (dom.teacherAuthPassword.value.trim() === TEACHER_PASSWORD) {
+            state.teacherUnlocked = true;
+            state.space = 'teacher';
+            closeAuth();
+            renderAll();
+            showToast('Espace Professeur déverrouillé');
+          } else {
+            dom.teacherAuthError.classList.remove('hidden');
+          }
+        });
+
+        // Modale + Classe rapide
+        dom.headerAddClassBtn.addEventListener('click', () => {
+          dom.quickClassNameInput.value = '';
+          dom.quickClassModal.classList.remove('hidden');
+          dom.quickClassModal.classList.add('flex');
+          setTimeout(() => dom.quickClassNameInput.focus(), 60);
+        });
+        const closeQuickClass = () => {
+          dom.quickClassModal.classList.add('hidden');
+          dom.quickClassModal.classList.remove('flex');
+        };
+        dom.btnCloseQuickClass.addEventListener('click', closeQuickClass);
+        dom.btnCancelQuickClass.addEventListener('click', closeQuickClass);
+        dom.quickClassForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const newCls = dom.quickClassNameInput.value.trim();
+          if (!newCls) return;
+          if (!appData.classes.includes(newCls)) {
+            appData.classes.push(newCls);
+          }
+          state.selectedClass = newCls;
+          closeQuickClass();
+          renderAll();
+          showToast(`Classe « ${newCls} » créée`);
+          await postToGoogleSheets({ action: 'addClass', className: newCls });
+        });
+
+        // Délégation clics sur le Header (onglets & pilules classes)
+        document.querySelector('header').addEventListener('click', (e) => {
+          const stuTabBtn = e.target.closest('button[data-student-tab]');
+          if (stuTabBtn) {
+            state.studentTab = stuTabBtn.dataset.studentTab;
+            renderAll();
+            return;
+          }
+          const teaTabBtn = e.target.closest('button[data-teacher-tab]');
+          if (teaTabBtn) {
+            state.teacherTab = teaTabBtn.dataset.teacherTab;
+            renderAll();
+            return;
+          }
+          const clsBtn = e.target.closest('button[data-select-class]');
+          if (clsBtn) {
+            state.selectedClass = clsBtn.dataset.selectClass;
+            state.selectedStudentId = null;
+            state.csvTargetClass = state.selectedClass;
+            renderAll();
+          }
+        });
+
+        // Contrôles vidéo Étape 1 -> 2 -> 3
+        dom.navStep1.addEventListener('click', () => setVideoStep(1));
+        dom.navStep2.addEventListener('click', () => {
+          if (state.videoUrl) setVideoStep(2);
+        });
+        dom.navStep3.addEventListener('click', () => {
+          if (state.videoUrl && state.startTimeSec !== null) setVideoStep(3);
+        });
+
+        dom.btnToggleSound.addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          dom.soundBtnLabel.textContent = state.soundEnabled ? '🔊 Son molette : ON' : '🔇 Son molette : OFF';
+        });
+
+        dom.btnResetVideo.addEventListener('click', () => {
+          stopLiveCamera();
+          if (dom.analysisVideo) {
+            dom.analysisVideo.pause();
+            dom.analysisVideo.removeAttribute('src');
+          }
+          state.videoUrl = null;
+          state.startTimeSec = null;
+          state.tempLanes = [];
+          renderTempLanes();
+          setVideoStep(1);
+        });
+
+        dom.btnLoadSim.addEventListener('click', generateSimulatedRaceVideo);
+
+        // Caméra en direct & Caméra native
+        dom.btnEnableCamera.addEventListener('click', () => enableLiveCamera());
+        if (dom.btnForceInlineCamera) {
+          dom.btnForceInlineCamera.addEventListener('click', () => enableLiveCamera());
+        }
+        dom.btnCancelCamera.addEventListener('click', stopLiveCamera);
+        dom.btnStartRec.addEventListener('click', startLiveRecording);
+        dom.btnStopRec.addEventListener('click', stopLiveRecording);
+        dom.cameraDeviceSelect.addEventListener('change', (e) => {
+          if (e.target.value) enableLiveCamera(e.target.value);
+        });
+        dom.btnSwitchCamera.addEventListener('click', () => {
+          const opts = Array.from(dom.cameraDeviceSelect.options);
+          if (opts.length > 1) {
+            const nextIdx = (dom.cameraDeviceSelect.selectedIndex + 1) % opts.length;
+            dom.cameraDeviceSelect.selectedIndex = nextIdx;
+            enableLiveCamera(opts[nextIdx].value);
+          }
+        });
+
+        const handleFileInput = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          loadVideoSource(url);
+          e.target.value = '';
+        };
+        dom.nativeCameraInput.addEventListener('change', handleFileInput);
+        if (dom.nativeCameraInputIframe) {
+          dom.nativeCameraInputIframe.addEventListener('change', handleFileInput);
+        }
+        dom.videoFileInput.addEventListener('change', handleFileInput);
+
+        // Dropzone vidéo
+        dom.dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dom.dropzone.classList.add('border-emerald-500', 'bg-emerald-50/40');
+        });
+        dom.dropzone.addEventListener('dragleave', () => {
+          dom.dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+        });
+        dom.dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dom.dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) {
+            const url = URL.createObjectURL(file);
+            loadVideoSource(url);
+          }
+        });
+
+        // Contrôles lecteur d'analyse
+        dom.btnPlayPause.addEventListener('click', () => {
+          if (!dom.analysisVideo.src) return;
+          if (dom.analysisVideo.paused) {
+            dom.analysisVideo.play();
+          } else {
+            dom.analysisVideo.pause();
+          }
+        });
+        dom.analysisVideo.addEventListener('play', () => {
+          dom.iconPlay.classList.add('hidden');
+          dom.iconPause.classList.remove('hidden');
+        });
+        dom.analysisVideo.addEventListener('pause', () => {
+          dom.iconPause.classList.add('hidden');
+          dom.iconPlay.classList.remove('hidden');
+        });
+        dom.analysisVideo.addEventListener('timeupdate', updateTimeReadouts);
+        dom.analysisVideo.addEventListener('seeked', updateTimeReadouts);
+
+        dom.timelineScrubber.addEventListener('input', (e) => {
+          if (!dom.analysisVideo.src) return;
+          if (!dom.analysisVideo.paused) dom.analysisVideo.pause();
+          dom.analysisVideo.currentTime = Number(e.target.value);
+          updateTimeReadouts();
+        });
+
+        dom.speedControls.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-speed]');
+          if (!btn) return;
+          const speed = Number(btn.dataset.speed);
+          dom.analysisVideo.playbackRate = speed;
+          dom.speedControls.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-slate-400 hover:text-white transition';
+          });
+          btn.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-slate-700 text-white transition';
+        });
+
+        dom.btnToggleLine.addEventListener('click', () => {
+          state.lineVisible = !state.lineVisible;
+          dom.finishLineOverlay.classList.toggle('hidden', !state.lineVisible);
+          dom.btnToggleLine.textContent = state.lineVisible ? 'Ligne : ON' : 'Ligne : OFF';
+        });
+
+        dom.btnToggleZoom.addEventListener('click', () => {
+          state.zoomActive = !state.zoomActive;
+          dom.analysisVideo.style.transform = state.zoomActive ? 'scale(2.5)' : 'scale(1)';
+          dom.btnToggleZoom.textContent = state.zoomActive ? 'Zoom : 2.5x ON' : 'Zoom 2.5x';
+        });
+
+        dom.linePosSlider.addEventListener('input', (e) => {
+          const val = e.target.value;
+          dom.finishLineOverlay.style.left = `${val}%`;
+          dom.linePosValue.textContent = `${val}%`;
+        });
+
+        // Boutons molette & pas image par image
+        dom.jogModeFine.addEventListener('click', () => {
+          state.jogMode = 'fine';
+          dom.jogModeFine.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition';
+          dom.jogModeCoarse.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+        });
+        dom.jogModeCoarse.addEventListener('click', () => {
+          state.jogMode = 'coarse';
+          dom.jogModeCoarse.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition';
+          dom.jogModeFine.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+        });
+
+        dom.btnStepBackCoarse.addEventListener('click', () => {
+          seekVideoBy(-0.1);
+          playMechanicalTick(true);
+        });
+        dom.btnStepBackFrame.addEventListener('click', () => {
+          seekVideoBy(-state.frameStepSec);
+          playMechanicalTick(false);
+        });
+        dom.btnStepFwdFrame.addEventListener('click', () => {
+          seekVideoBy(state.frameStepSec);
+          playMechanicalTick(false);
+        });
+        dom.btnStepFwdCoarse.addEventListener('click', () => {
+          seekVideoBy(0.1);
+          playMechanicalTick(true);
+        });
+
+        // Raccourcis clavier (Flèches gauche/droite & Espace)
+        document.addEventListener('keydown', (e) => {
+          if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+          if (state.space !== 'student' || state.studentTab !== 'chrono' || state.videoStep === 1) return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            seekVideoBy(e.shiftKey ? -0.1 : -state.frameStepSec);
+            playMechanicalTick(false);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            seekVideoBy(e.shiftKey ? 0.1 : state.frameStepSec);
+            playMechanicalTick(false);
+          } else if (e.key === ' ') {
+            e.preventDefault();
+            dom.btnPlayPause.click();
+          }
+        });
+
+        // Validation du départ (Étape 2 -> Étape 3)
+        dom.btnConfirmStart.addEventListener('click', () => {
+          state.startTimeSec = Number(dom.analysisVideo.currentTime) || 0;
+          playMechanicalTick(true);
+          setVideoStep(3);
+          showToast(`Départ calé à ${formatTimecode(state.startTimeSec)}`);
+        });
+
+        dom.btnRecalibrateStart.addEventListener('click', () => setVideoStep(2));
+
+        // Choix discipline (30m plat / 30m haies)
+        const setDiscipline = (disc) => {
+          state.selectedDiscipline = disc;
+          if (disc === '30m plat') {
+            dom.btnDisciplinePlat.className = 'touch-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-emerald-600 bg-emerald-600 text-white shadow-sm flex items-center justify-center gap-1.5';
+            dom.btnDisciplineHaies.className = 'touch-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:border-amber-500 flex items-center justify-center gap-1.5';
+          } else {
+            dom.btnDisciplineHaies.className = 'touch-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-amber-500 bg-amber-500 text-slate-950 shadow-sm flex items-center justify-center gap-1.5';
+            dom.btnDisciplinePlat.className = 'touch-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:border-emerald-600 flex items-center justify-center gap-1.5';
+          }
+        };
+        dom.btnDisciplinePlat.addEventListener('click', () => setDiscipline('30m plat'));
+        dom.btnDisciplineHaies.addEventListener('click', () => setDiscipline('30m haies'));
+
+        // Sauvegarde du chrono sur la Fiche Élève
+        dom.btnSaveStudentRun.addEventListener('click', async () => {
+          const stuId = dom.chronoStudentSelect.value;
+          if (!stuId) {
+            showToast('Sélectionnez d’abord un élève dans la liste', 'warning');
+            dom.chronoStudentSelect.focus();
+            return;
+          }
+          const student = appData.students.find((s) => s.id === stuId);
+          if (!student) return;
+
+          const currentSec = Number(dom.analysisVideo.currentTime) || 0;
+          const elapsedSec = Math.max(0, Number((currentSec - (state.startTimeSec || 0)).toFixed(3)));
+          if (elapsedSec <= 0.1) {
+            showToast('Positionnez d’abord la vidéo sur le passage à la ligne d’arrivée', 'warning');
+            return;
+          }
+
+          const newRun = {
+            id: uid('run'),
+            studentId: student.id,
+            lastName: student.lastName,
+            firstName: student.firstName,
+            className: student.className,
+            discipline: state.selectedDiscipline,
+            timeSec: elapsedSec,
+            date: formatNowFrench(),
+          };
+
+          appData.runs.push(newRun);
+          state.lastSavedStudentId = student.id;
+
+          dom.raceChronoBox.classList.remove('pulse-recorded');
+          void dom.raceChronoBox.offsetWidth;
+          dom.raceChronoBox.classList.add('pulse-recorded');
+
+          dom.lastSavedText.textContent = `${student.firstName} ${student.lastName} : ${elapsedSec.toFixed(3)}s (${state.selectedDiscipline})`;
+          dom.lastSavedBanner.classList.remove('hidden');
+
+          playMechanicalTick(true);
+          showToast(`Temps enregistré sur la fiche de ${student.firstName} ${student.lastName} !`);
+
+          await postToGoogleSheets({ action: 'addRun', run: newRun });
+        });
+
+        dom.btnOpenSavedFiche.addEventListener('click', () => {
+          if (state.lastSavedStudentId) {
+            state.selectedStudentId = state.lastSavedStudentId;
+            state.studentTab = 'fiche';
+            renderAll();
+          }
+        });
+
+        // Couloir temporaire multi-coureurs
+        dom.btnRecordTempLane.addEventListener('click', () => {
+          const currentSec = Number(dom.analysisVideo.currentTime) || 0;
+          const elapsedSec = Math.max(0, Number((currentSec - (state.startTimeSec || 0)).toFixed(3)));
+          state.tempLanes.push({
+            id: uid('tmp'),
+            lane: state.tempLaneCounter++,
+            timeSec: elapsedSec,
+            videoTime: currentSec,
+          });
+          renderTempLanes();
+          playMechanicalTick(true);
+          showToast(`Passage relevé : ${elapsedSec.toFixed(3)} s`);
+        });
+
+        dom.resultsTbody.addEventListener('click', (e) => {
+          const seekBtn = e.target.closest('button[data-seek-temp]');
+          if (seekBtn) {
+            dom.analysisVideo.pause();
+            dom.analysisVideo.currentTime = Number(seekBtn.dataset.seekTemp);
+            updateTimeReadouts();
+            return;
+          }
+          const assignBtn = e.target.closest('button[data-assign-temp]');
+          if (assignBtn) {
+            const tmp = state.tempLanes.find((t) => t.id === assignBtn.dataset.assignTemp);
+            if (!tmp) return;
+            state.assignTempId = tmp.id;
+            dom.assignModalTime.textContent = `${tmp.timeSec.toFixed(3)} s`;
+            dom.assignModalDiscipline.value = state.selectedDiscipline;
+            populateStudentSelects();
+            dom.assignTempModal.classList.remove('hidden');
+            dom.assignTempModal.classList.add('flex');
+          }
+        });
+
+        const closeAssignModal = () => {
+          dom.assignTempModal.classList.add('hidden');
+          dom.assignTempModal.classList.remove('flex');
+          state.assignTempId = null;
+        };
+        dom.btnCloseAssignModal.addEventListener('click', closeAssignModal);
+        dom.btnCancelAssignModal.addEventListener('click', closeAssignModal);
+        dom.btnConfirmAssignModal.addEventListener('click', async () => {
+          const stuId = dom.assignModalStudent.value;
+          const tmp = state.tempLanes.find((t) => t.id === state.assignTempId);
+          const student = appData.students.find((s) => s.id === stuId);
+          if (!stuId || !tmp || !student) {
+            showToast('Sélectionnez un élève', 'warning');
+            return;
+          }
+          const newRun = {
+            id: uid('run'),
+            studentId: student.id,
+            lastName: student.lastName,
+            firstName: student.firstName,
+            className: student.className,
+            discipline: dom.assignModalDiscipline.value,
+            timeSec: tmp.timeSec,
+            date: formatNowFrench(),
+          };
+          appData.runs.push(newRun);
+          closeAssignModal();
+          showToast(`Temps affecté à ${student.firstName} ${student.lastName}`);
+          await postToGoogleSheets({ action: 'addRun', run: newRun });
+        });
+
+        dom.btnExportCsv.addEventListener('click', () => {
+          if (state.tempLanes.length === 0) return;
+          const lines = ['Rang;Couloir;Temps_sec'];
+          [...state.tempLanes]
+            .sort((a, b) => a.timeSec - b.timeSec)
+            .forEach((r, idx) => {
+              lines.push(`${idx + 1};Couloir ${r.lane};${r.timeSec.toFixed(3).replace('.', ',')}`);
+            });
+          const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'chronos_video.csv';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        // Délégation clics dans la Fiche Élève
+        dom.studentFicheView.addEventListener('input', (e) => {
+          if (e.target.id === 'student-fiche-search') {
+            state.studentSearch = e.target.value;
+            renderStudentFicheView();
+            const inp = document.getElementById('student-fiche-search');
+            if (inp) {
+              inp.focus();
+              inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+          }
+        });
+
+        dom.studentFicheView.addEventListener('click', (e) => {
+          const openCard = e.target.closest('button[data-open-student-fiche]');
+          if (openCard) {
+            state.selectedStudentId = openCard.dataset.openStudentFiche;
+            renderStudentFicheView();
+            return;
+          }
+          if (e.target.closest('#btn-back-to-roster')) {
+            state.selectedStudentId = null;
+            renderStudentFicheView();
+            return;
+          }
+          const chronoStuBtn = e.target.closest('button[data-chrono-this-student]');
+          if (chronoStuBtn) {
+            const stuId = chronoStuBtn.dataset.chronoThisStudent;
+            state.selectedStudentId = stuId;
+            state.studentTab = 'chrono';
+            renderAll();
+            if (dom.chronoStudentSelect) dom.chronoStudentSelect.value = stuId;
+            return;
+          }
+          const delRunBtn = e.target.closest('button[data-delete-run]');
+          if (delRunBtn) {
+            const runId = delRunBtn.dataset.deleteRun;
+            openConfirmModal(
+              'Supprimer ce temps ?',
+              'Cette performance sera retirée de la fiche élève et de Google Sheets.',
+              async () => {
+                appData.runs = appData.runs.filter((r) => r.id !== runId);
+                renderStudentFicheView();
+                showToast('Temps supprimé');
+                await postToGoogleSheets({ action: 'deleteRun', runId });
+              }
+            );
+          }
+        });
+
+        // Délégation événements dans l'Espace Professeur
+        dom.teacherSpaceView.addEventListener('click', async (e) => {
+          if (e.target.closest('#btn-teacher-new-class')) {
+            dom.headerAddClassBtn.click();
+            return;
+          }
+
+          // Suppression d'une classe
+          const delCls = e.target.closest('button[data-delete-class]');
+          if (delCls) {
+            const targetCls = delCls.dataset.deleteClass;
+            openConfirmModal(
+              `Supprimer la classe « ${targetCls} » ?`,
+              'Cette action supprimera la classe ainsi que tous les élèves et chronos rattachés à cette classe.',
+              async () => {
+                if (targetCls === DEMO_TEST_CLASS.className) {
+                  state.demoTestDismissed = true;
+                }
+                const studentIdsToRemove = new Set(
+                  appData.students.filter((s) => s.className === targetCls).map((s) => s.id)
+                );
+                appData.classes = appData.classes.filter((c) => c !== targetCls);
+                appData.students = appData.students.filter((s) => s.className !== targetCls);
+                appData.runs = appData.runs.filter((r) => !studentIdsToRemove.has(r.studentId));
+                state.selectedClass = appData.classes[0] || '';
+                renderAll();
+                showToast(`Classe « ${targetCls} » supprimée`);
+                await postToGoogleSheets({ action: 'deleteClass', className: targetCls });
+              }
+            );
+            return;
+          }
+
+          // Suppression d'un élève
+          const delStu = e.target.closest('button[data-delete-student]');
+          if (delStu) {
+            const stuId = delStu.dataset.deleteStudent;
+            const stu = appData.students.find((s) => s.id === stuId);
+            if (!stu) return;
+            openConfirmModal(
+              `Supprimer l'élève ${stu.firstName} ${stu.lastName} ?`,
+              'Ses chronos enregistrés seront également supprimés.',
+              async () => {
+                appData.students = appData.students.filter((s) => s.id !== stuId);
+                appData.runs = appData.runs.filter((r) => r.studentId !== stuId);
+                renderAll();
+                showToast('Élève supprimé');
+                await postToGoogleSheets({ action: 'deleteStudent', studentId: stuId });
+              }
+            );
+            return;
+          }
+
+          // Validation import CSV
+          if (e.target.closest('#btn-cancel-csv-import')) {
+            state.csvPreviewRows = [];
+            renderTeacherManageTab();
+            return;
+          }
+          if (e.target.closest('#btn-confirm-csv-import')) {
+            const imposedInp = document.getElementById('csv-imposed-class-input');
+            const targetClass = (imposedInp ? imposedInp.value : state.csvTargetClass || state.selectedClass).trim();
+            if (!targetClass) {
+              showToast('Indiquez le nom de la classe imposée', 'warning');
+              return;
+            }
+            if (!appData.classes.includes(targetClass)) {
+              appData.classes.push(targetClass);
+            }
+            const createdStudents = state.csvPreviewRows.map((row) => ({
+              id: uid('stu'),
+              lastName: row.lastName,
+              firstName: row.firstName,
+              className: targetClass,
+              gender: row.gender,
+            }));
+            appData.students.push(...createdStudents);
+            state.selectedClass = targetClass;
+            state.csvPreviewRows = [];
+            renderAll();
+            showToast(`${createdStudents.length} élève(s) importé(s) dans « ${targetClass} »`);
+            await postToGoogleSheets({ action: 'upsertStudents', students: createdStudents });
+            return;
+          }
+
+          // Ouvrir fiche élève depuis le bilan prof
+          const viewFicheBtn = e.target.closest('button[data-view-fiche-from-prof]');
+          if (viewFicheBtn) {
+            state.selectedStudentId = viewFicheBtn.dataset.viewFicheFromProf;
+            state.space = 'student';
+            state.studentTab = 'fiche';
+            renderAll();
+            return;
+          }
+
+          // Export bilan CSV de la classe
+          if (e.target.closest('#btn-export-class-bilan-csv')) {
+            const activeClass = state.selectedClass || '';
+            const classStudents = appData.students
+              .filter((s) => s.className === activeClass)
+              .sort((a, b) => a.lastName.localeCompare(b.lastName, 'fr'));
+            const lines = ['Classe;Nom;Prenom;Sexe;Record_30m_Plat_s;Record_30m_Haies_s;Ecart_s'];
+            classStudents.forEach((stu) => {
+              const rec = getStudentRecords(stu.id);
+              lines.push(
+                [
+                  stu.className,
+                  stu.lastName,
+                  stu.firstName,
+                  stu.gender,
+                  rec.bestPlat !== null ? rec.bestPlat.toFixed(3).replace('.', ',') : '',
+                  rec.bestHaies !== null ? rec.bestHaies.toFixed(3).replace('.', ',') : '',
+                  rec.gap !== null ? rec.gap.toFixed(3).replace('.', ',') : '',
+                ].join(';')
+              );
+            });
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bilan_${activeClass.replace(/\s+/g, '_') || 'classe'}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            return;
+          }
+
+          // Onglet Synchro Google Sheets
+          if (e.target.closest('#btn-save-script-url')) {
+            const urlInp = document.getElementById('apps-script-url-input');
+            if (urlInp && urlInp.value.trim()) {
+              appData.appsScriptUrl = urlInp.value.trim();
+              fetchFromGoogleSheets(false);
+            }
+            return;
+          }
+          if (e.target.closest('#btn-push-all-sheets')) {
+            const ok = await postToGoogleSheets({
+              action: 'syncAll',
+              data: {
+                classes: appData.classes,
+                students: appData.students,
+                runs: appData.runs,
+              },
+            });
+            if (ok) showToast('Toutes les données ont été envoyées vers Google Sheets');
+          }
+        });
+
+        // Soumission formulaire ajout manuel élève
+        dom.teacherSpaceView.addEventListener('submit', async (e) => {
+          if (e.target.id === 'teacher-add-student-form') {
+            e.preventDefault();
+            const lastName = document.getElementById('stu-input-lastname').value.trim().toUpperCase();
+            const firstName = document.getElementById('stu-input-firstname').value.trim();
+            const className = document.getElementById('stu-input-class').value.trim();
+            const gender = document.getElementById('stu-input-gender').value;
+            if (!lastName || !firstName || !className) return;
+
+            if (!appData.classes.includes(className)) {
+              appData.classes.push(className);
+            }
+            const newStu = {
+              id: uid('stu'),
+              lastName,
+              firstName,
+              className,
+              gender,
+            };
+            appData.students.push(newStu);
+            state.selectedClass = className;
+            renderAll();
+            showToast(`${firstName} ${lastName} ajouté(e) en ${className}`);
+            await postToGoogleSheets({ action: 'upsertStudents', students: [newStu] });
+          }
+        });
+
+        // Sélection fichier CSV dans Espace Prof
+        dom.teacherSpaceView.addEventListener('change', (e) => {
+          if (e.target.id === 'teacher-csv-file-input') {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const imposedInp = document.getElementById('csv-imposed-class-input');
+            state.csvTargetClass = (imposedInp ? imposedInp.value : state.selectedClass).trim();
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const text = decodeCsvBuffer(ev.target.result);
+              const parsed = parseCsvText(text);
+              state.csvPreviewRows = parsed.rows;
+              state.csvDetectedHeadersSummary = parsed.summary;
+              renderTeacherManageTab();
+              if (parsed.rows.length === 0) {
+                showToast('Aucun élève détecté dans ce fichier CSV', 'warning');
+              }
+            };
+            reader.readAsArrayBuffer(file);
+            e.target.value = '';
+          }
+        });
+
+        dom.teacherSpaceView.addEventListener('input', (e) => {
+          if (e.target.id === 'csv-imposed-class-input') {
+            state.csvTargetClass = e.target.value;
+          }
+        });
+
+        // Modale de confirmation
+        dom.btnConfirmCancel.addEventListener('click', closeConfirmModal);
+        dom.btnConfirmOk.addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+      }
+
+      /**
+       * INITIALISATION DE L'APPLICATION
+       */
+      function init() {
+        ensureDemoTestClass();
+        detectEmbeddedIframe();
+        renderJogWheelTicks();
+        setupJogWheelInteractions();
+        bindEvents();
+        renderAll();
+
+        if (appData.appsScriptUrl) {
+          fetchFromGoogleSheets(true);
+          startAutoBackgroundSync();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

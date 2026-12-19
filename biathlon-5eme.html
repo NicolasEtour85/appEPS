@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Biathlon EPS 5ème - Fiche Équipe Tablette</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Génération PDF directe côté tablette -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        runner1: { light: '#10b981', DEFAULT: '#059669', dark: '#047857' },
+                        runner2: { light: '#6366f1', DEFAULT: '#4f46e5', dark: '#4338ca' },
+                        runner3: { light: '#f59e0b', DEFAULT: '#d97706', dark: '#b45309' },
+                        runner4: { light: '#ec4899', DEFAULT: '#db2777', dark: '#be185d' },
+                        runner5: { light: '#a855f7', DEFAULT: '#9333ea', dark: '#7e22ce' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Touch friendly defaults */
+        button, input, select {
+            touch-action: manipulation;
+        }
+        
+        /* High Contrast Mode styling overrides */
+        body.high-contrast {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+        }
+        body.high-contrast .card-bg {
+            background-color: #111111 !important;
+            border: 3px solid #ffffff !important;
+        }
+        body.high-contrast .btn-primary {
+            background-color: #ffff00 !important;
+            color: #000000 !important;
+            font-weight: 900 !important;
+            border: 2px solid #ffffff !important;
+        }
+        body.high-contrast .text-muted {
+            color: #ffd700 !important;
+        }
+
+        /* Printable styles */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print, header, main {
+                display: none !important;
+            }
+            .print-only, #print-modal-container {
+                display: block !important;
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+            .print-area {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th, td {
+                border: 1px solid #333 !important;
+                padding: 4px 6px !important;
+                font-size: 11px !important;
+                color: black !important;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans select-none overflow-x-hidden antialiased">
+
+    <!-- TOAST NOTIFICATION BANNER -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+<!-- TOP HEADER / TIMER / TOOLBAR -->
+    <header class="no-print bg-slate-800 border-b border-slate-700 sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between flex-wrap gap-3">
+            <!-- App Title -->
+            <div class="flex items-center gap-3">
+                <a href="index.html" class="w-11 h-11 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 flex items-center justify-center transition active:scale-95 shrink-0" title="Retour au portail d'accueil" aria-label="Accueil">
+                    <i class="fa-solid fa-house text-emerald-400 text-lg"></i>
+                </a>
+                <div class="bg-gradient-to-br from-emerald-500 to-blue-600 text-white p-2.5 rounded-xl shadow">
+                    <i class="fa-solid me-1 fa-person-running text-xl"></i>
+                    <i class="fa-solid fa-bullseye text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight text-white flex items-center gap-2">
+                        Biathlon EPS <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-0.5 rounded-full border border-emerald-500/30">5ème</span>
+                    </h1>
+                    <p id="header-subtitle" class="text-xs text-slate-400">Évaluation 25 min • Piste 200m • Équipe de 3</p>
+                </div>
+            </div>
+
+            <!-- Stopwatch Timer Widget -->
+            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl px-4 py-1.5 gap-3 shadow-inner">
+                <div class="text-center">
+                    <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Chronomètre</div>
+                    <div id="timer-display" class="font-mono text-2xl font-black text-amber-400 tracking-wider">25:00</div>
+                </div>
+                <div class="flex gap-1">
+                    <button id="btn-timer-toggle" onclick="toggleTimer()" class="w-10 h-10 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center transition active:scale-95" title="Démarrer/Pause">
+                        <i id="timer-icon" class="fa-solid fa-play"></i>
+                    </button>
+                    <button onclick="resetTimer()" class="w-10 h-10 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold flex items-center justify-center transition active:scale-95" title="Réinitialiser le temps">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleHighContrast()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold flex items-center gap-2 transition active:scale-95" title="Mode extérieur soleil">
+                    <i class="fa-solid fa-sun text-amber-400 text-sm"></i>
+                    <span class="hidden sm:inline">Plein Soleil</span>
+                </button>
+                <button onclick="toggleAudio()" id="btn-audio" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold flex items-center gap-2 transition active:scale-95" title="Activer/Désactiver le son">
+                    <i id="audio-icon" class="fa-solid fa-volume-high text-emerald-400"></i>
+                    <span class="hidden sm:inline">Son</span>
+                </button>
+                <button onclick="openPrintModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-2 shadow transition active:scale-95" title="Aperçu, PDF & Google Drive">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Imprimer / PDF</span>
+                </button>
+                <button onclick="openResetModal()" class="px-3 py-2 rounded-xl bg-red-900/40 hover:bg-red-800/60 text-red-300 border border-red-700/50 text-xs font-bold transition active:scale-95" title="Réinitialiser l'épreuve">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT APP CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-5 no-print">
+
+        <!-- SECTION 1: ÉQUIPE & CONFIGURATION -->
+        <section class="card-bg bg-slate-800 border border-slate-700/80 rounded-2xl shadow-lg p-4 transition-all">
+            <div class="flex items-center justify-between cursor-pointer mb-3" onclick="toggleConfigPanel()">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-white">Composition de l'Équipe & Paramètres</h2>
+                        <p class="text-xs text-slate-400">Saisissez les élèves, VMAs et paramètres de l'épreuve</p>
+                    </div>
+                </div>
+                <div class="text-slate-400 hover:text-white px-2 py-1">
+                    <i id="config-toggle-icon" class="fa-solid fa-chevron-down text-sm transition-transform"></i>
+                </div>
+            </div>
+
+            <div id="config-content" class="flex flex-col gap-4 pt-2 border-t border-slate-700/60">
+                <!-- Parameters Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 bg-slate-900/60 border border-slate-700/60 rounded-xl p-3 text-xs">
+                    <div>
+                        <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1">Format Équipe</label>
+                        <select id="cfg-team-size" onchange="updateTeamSize()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 font-bold text-emerald-400 focus:outline-none">
+                            <option value="2">Équipe de 2 élèves</option>
+                            <option value="3" selected>Équipe de 3 élèves</option>
+                            <option value="4">Équipe de 4 élèves</option>
+                            <option value="5">Équipe de 5 élèves</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1">1er Tir au Tour</label>
+                        <div class="flex items-center justify-between bg-slate-800 border border-slate-700 rounded-lg p-1">
+                            <button type="button" onclick="stepFirstShootingLap(-1)" class="w-8 h-7 rounded bg-slate-700 hover:bg-slate-600 text-white font-black text-sm flex items-center justify-center transition active:scale-95" title="Diminuer">-</button>
+                            <span id="val-first-shooting-lap" class="font-black text-amber-400 text-sm px-2">2</span>
+                            <button type="button" onclick="stepFirstShootingLap(1)" class="w-8 h-7 rounded bg-slate-700 hover:bg-slate-600 text-white font-black text-sm flex items-center justify-center transition active:scale-95" title="Augmenter">+</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1">Fréquence du Tir</label>
+                        <div class="flex items-center justify-between bg-slate-800 border border-slate-700 rounded-lg p-1">
+                            <button type="button" onclick="stepShootingFreq(-1)" class="w-8 h-7 rounded bg-slate-700 hover:bg-slate-600 text-white font-black text-sm flex items-center justify-center transition active:scale-95" title="Diminuer">-</button>
+                            <span id="val-shooting-freq" class="font-black text-amber-400 text-sm px-2">2</span>
+                            <button type="button" onclick="stepShootingFreq(1)" class="w-8 h-7 rounded bg-slate-700 hover:bg-slate-600 text-white font-black text-sm flex items-center justify-center transition active:scale-95" title="Augmenter">+</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1">Durée Épreuve (min)</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="cfg-duration" value="25" min="5" max="120" step="5" onchange="updateDurationConfig()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 font-bold text-amber-400 text-center">
+                            <span class="text-slate-400 font-bold">min</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1">Distance Tour Normal</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="cfg-lap-dist" value="200" min="50" max="1000" step="10" onchange="updateStudentsData()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-center text-white font-bold" title="Longueur d'un tour normal (m)">
+                            <span class="text-slate-400 font-bold">m</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1">Comptabiliser Pénalités</label>
+                        <label class="flex items-center gap-2 mt-1.5 cursor-pointer">
+                            <input type="checkbox" id="cfg-count-penalties" onchange="togglePenaltyDistanceInput(); updateStudentsData()" checked class="w-4 h-4 rounded accent-emerald-500">
+                            <span class="text-xs text-slate-300 font-semibold" id="lbl-count-penalties">Ajouter à la distance</span>
+                        </label>
+                    </div>
+                    <!-- PARAMÈTRE CONDITIONNEL : Distance du tour de pénalité -->
+                    <div id="cfg-penalty-dist-container" class="transition-all duration-300">
+                        <label class="text-[10px] text-slate-400 uppercase font-bold block mb-1" id="lbl-penalty-dist-heading">Distance Tour Pénalité</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="cfg-penalty-dist" value="50" min="10" max="300" step="5" onchange="updateStudentsData()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-center text-amber-400 font-bold focus:outline-none focus:border-amber-500" title="Longueur de l'anneau de pénalité (m)">
+                            <span class="text-slate-400 font-bold">m</span>
+                        </div>
+                        <span id="penalty-dist-subtext" class="text-[9px] text-emerald-400 block mt-0.5 font-medium">+ 50m par tour de pénalité</span>
+                    </div>
+                </div>
+
+                <!-- Paramètre Envoi Automatique Google Drive -->
+                <div class="bg-slate-900/60 border border-slate-700/60 rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+                            <i class="fa-brands fa-google-drive text-base"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white flex flex-wrap items-center gap-2">
+                                <span>Dossier Google Drive EPS lié</span>
+                                <a href="https://drive.google.com/drive/folders/1imrhoeOuqhr30RQTAlVY5e27sHEctMlB?usp=sharing" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 hover:bg-blue-500/30 transition">
+                                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Ouvrir le dossier
+                                </a>
+                                <span id="drive-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Envoi direct actif ✓</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Dossier cible intégré (<code class="text-slate-300">1imrhoeOuq...ctMlB</code>) • Envoi PDF automatique configuré pour les tablettes élèves.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1 sm:max-w-md">
+                        <input type="url" id="cfg-drive-webhook" onchange="updateDriveWebhook()" placeholder="URL Web App https://script.google.com/macros/s/.../exec" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                        <button type="button" onclick="openDriveSetupModal()" class="px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 border border-blue-500/40 rounded-lg font-bold whitespace-nowrap transition">
+                            <i class="fa-solid fa-gear mr-1"></i>Options
+                        </button>
+                    </div>
+                </div>
+                <div id="drive-dev-warning" class="hidden bg-amber-950/60 border border-amber-500/50 rounded-xl px-3 py-2 text-[11px] text-amber-200 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400 shrink-0"></i>
+                    <span><strong>Vérification importante :</strong> l'URL actuelle se termine par <code class="text-amber-300 font-bold">/dev</code> (mode test privé). Pour que les tablettes élèves envoient les PDF sans demander votre mot de passe Google, cliquez sur <strong>Déployer &rarr; Nouveau déploiement</strong> dans Apps Script afin de récupérer l'URL publique se terminant par <code class="text-emerald-300 font-bold">/exec</code>.</span>
+                </div>
+
+                <!-- Cartes des Élèves (2 à 5 élèves) -->
+                <div id="students-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <!-- Élève 1 -->
+                    <div id="s1-card" class="bg-slate-900/80 border-2 border-emerald-500/40 rounded-xl p-3 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black uppercase text-emerald-400 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Élève 1
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-400">VMA (km/h)</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" id="s1-lastname" onchange="updateStudentsData()" placeholder="NOM" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white uppercase focus:outline-none focus:border-emerald-500">
+                            <input type="text" id="s1-firstname" onchange="updateStudentsData()" placeholder="Prénom" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="s1-vma" step="0.5" min="6" max="22" onchange="updateStudentsData()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-black text-emerald-400 text-center focus:outline-none focus:border-emerald-500">
+                            <span class="text-xs font-bold text-slate-400">km/h</span>
+                        </div>
+                    </div>
+
+                    <!-- Élève 2 -->
+                    <div id="s2-card" class="bg-slate-900/80 border-2 border-indigo-500/40 rounded-xl p-3 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black uppercase text-indigo-400 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Élève 2
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-400">VMA (km/h)</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" id="s2-lastname" onchange="updateStudentsData()" placeholder="NOM" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="text" id="s2-firstname" onchange="updateStudentsData()" placeholder="Prénom" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="s2-vma" step="0.5" min="6" max="22" onchange="updateStudentsData()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-black text-indigo-400 text-center focus:outline-none focus:border-indigo-500">
+                            <span class="text-xs font-bold text-slate-400">km/h</span>
+                        </div>
+                    </div>
+
+                    <!-- Élève 3 -->
+                    <div id="s3-card" class="bg-slate-900/80 border-2 border-amber-500/40 rounded-xl p-3 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Élève 3
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-400">VMA (km/h)</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" id="s3-lastname" onchange="updateStudentsData()" placeholder="NOM" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white uppercase focus:outline-none focus:border-amber-500">
+                            <input type="text" id="s3-firstname" onchange="updateStudentsData()" placeholder="Prénom" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="s3-vma" step="0.5" min="6" max="22" onchange="updateStudentsData()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-black text-amber-400 text-center focus:outline-none focus:border-amber-500">
+                            <span class="text-xs font-bold text-slate-400">km/h</span>
+                        </div>
+                    </div>
+
+                    <!-- Élève 4 -->
+                    <div id="s4-card" class="bg-slate-900/80 border-2 border-pink-500/40 rounded-xl p-3 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black uppercase text-pink-400 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span> Élève 4
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-400">VMA (km/h)</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" id="s4-lastname" onchange="updateStudentsData()" placeholder="NOM" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white uppercase focus:outline-none focus:border-pink-500">
+                            <input type="text" id="s4-firstname" onchange="updateStudentsData()" placeholder="Prénom" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="s4-vma" step="0.5" min="6" max="22" onchange="updateStudentsData()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-black text-pink-400 text-center focus:outline-none focus:border-pink-500">
+                            <span class="text-xs font-bold text-slate-400">km/h</span>
+                        </div>
+                    </div>
+
+                    <!-- Élève 5 -->
+                    <div id="s5-card" class="bg-slate-900/80 border-2 border-purple-500/40 rounded-xl p-3 flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black uppercase text-purple-400 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Élève 5
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-400">VMA (km/h)</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" id="s5-lastname" onchange="updateStudentsData()" placeholder="NOM" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white uppercase focus:outline-none focus:border-purple-500">
+                            <input type="text" id="s5-firstname" onchange="updateStudentsData()" placeholder="Prénom" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="s5-vma" step="0.5" min="6" max="22" onchange="updateStudentsData()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-black text-purple-400 text-center focus:outline-none focus:border-purple-500">
+                            <span class="text-xs font-bold text-slate-400">km/h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: TABLEAU DE BORD & STATISTIQUES EN TEMPS RÉEL -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Carte 1: Distance Totale & Rapport VMA -->
+            <div class="card-bg bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-slate-400">Distance Cumulée Équipe</span>
+                    <span id="dash-vma-ratio" class="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">0.0 %</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="dash-team-dist-km" class="text-3xl font-black text-white">0.00</span>
+                    <span class="text-sm font-bold text-slate-400">km</span>
+                    <span id="dash-team-dist-m" class="text-xs font-semibold text-slate-400">(0 m)</span>
+                </div>
+                <div class="text-xs text-slate-400 flex items-center justify-between border-t border-slate-700/60 pt-2">
+                    <span>Contrat VMA (<span id="lbl-dash-duration">25</span> min) :</span>
+                    <span id="dash-theo-dist-km" class="font-bold text-slate-200">0.00 km</span>
+                </div>
+            </div>
+
+            <!-- Carte 2: Réussite au Tir -->
+            <div class="card-bg bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-slate-400">Réussite au Tir Équipe</span>
+                    <i class="fa-solid fa-bullseye text-amber-400"></i>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="dash-team-shooting-pct" class="text-3xl font-black text-amber-400">0.0%</span>
+                    <span id="dash-team-shooting-counts" class="text-xs font-semibold text-slate-400">0 / 0 cibles touchées</span>
+                </div>
+                <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-slate-700">
+                    <div id="dash-team-shooting-bar" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Carte 3: Progression & Pénalités -->
+            <div class="card-bg bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-slate-400">Progression Course</span>
+                    <span id="dash-penalties-total" class="text-xs font-bold text-red-400">Pénalités : 0 tour(s)</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="dash-laps-done" class="text-3xl font-black text-emerald-400">0</span>
+                    <span class="text-sm font-bold text-slate-400">/ 40 tours</span>
+                </div>
+                <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-slate-700">
+                    <div id="dash-laps-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cartes de Bilan Individuel Rapide -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div id="dash-s1-card" class="card-bg bg-slate-800/90 border border-emerald-500/40 rounded-xl p-3 flex flex-col gap-1">
+                <span id="dash-s1-name" class="text-xs font-black text-emerald-400 truncate">Élève 1</span>
+                <div class="flex items-baseline justify-between">
+                    <span id="dash-s1-dist" class="text-base font-black text-white">0 m</span>
+                    <span id="dash-s1-tir" class="text-xs font-bold text-amber-400">0% tir</span>
+                </div>
+            </div>
+            <div id="dash-s2-card" class="card-bg bg-slate-800/90 border border-indigo-500/40 rounded-xl p-3 flex flex-col gap-1">
+                <span id="dash-s2-name" class="text-xs font-black text-indigo-400 truncate">Élève 2</span>
+                <div class="flex items-baseline justify-between">
+                    <span id="dash-s2-dist" class="text-base font-black text-white">0 m</span>
+                    <span id="dash-s2-tir" class="text-xs font-bold text-amber-400">0% tir</span>
+                </div>
+            </div>
+            <div id="dash-s3-card" class="card-bg bg-slate-800/90 border border-amber-500/40 rounded-xl p-3 flex flex-col gap-1">
+                <span id="dash-s3-name" class="text-xs font-black text-amber-400 truncate">Élève 3</span>
+                <div class="flex items-baseline justify-between">
+                    <span id="dash-s3-dist" class="text-base font-black text-white">0 m</span>
+                    <span id="dash-s3-tir" class="text-xs font-bold text-amber-400">0% tir</span>
+                </div>
+            </div>
+            <div id="dash-s4-card" class="card-bg bg-slate-800/90 border border-pink-500/40 rounded-xl p-3 flex flex-col gap-1">
+                <span id="dash-s4-name" class="text-xs font-black text-pink-400 truncate">Élève 4</span>
+                <div class="flex items-baseline justify-between">
+                    <span id="dash-s4-dist" class="text-base font-black text-white">0 m</span>
+                    <span id="dash-s4-tir" class="text-xs font-bold text-amber-400">0% tir</span>
+                </div>
+            </div>
+            <div id="dash-s5-card" class="card-bg bg-slate-800/90 border border-purple-500/40 rounded-xl p-3 flex flex-col gap-1">
+                <span id="dash-s5-name" class="text-xs font-black text-purple-400 truncate">Élève 5</span>
+                <div class="flex items-baseline justify-between">
+                    <span id="dash-s5-dist" class="text-base font-black text-white">0 m</span>
+                    <span id="dash-s5-tir" class="text-xs font-bold text-amber-400">0% tir</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ZONE DE SAISIE TERRAIN (ONGLETS) -->
+        <section class="card-bg bg-slate-800 border border-slate-700/80 rounded-2xl shadow-xl overflow-hidden flex flex-col">
+            <!-- Navigation Tabs -->
+            <div class="flex items-center gap-2 p-2 bg-slate-900 border-b border-slate-700">
+                <button id="tab-btn-quick" onclick="switchTab('quick')" class="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow">
+                    <i class="fa-solid fa-stopwatch"></i>
+                    <span>Saisie Rapide Tour par Tour</span>
+                </button>
+                <button id="tab-btn-grid" onclick="switchTab('grid')" class="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-table-list"></i>
+                    <span>Grille Complète (40 Tours)</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: SAISIE RAPIDE TOUR PAR TOUR -->
+            <div id="tab-content-quick" class="p-4 sm:p-5 flex flex-col gap-5">
+                <!-- Lap Selector Header -->
+                <div class="flex items-center justify-between flex-wrap gap-3 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 sm:p-4">
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeCurrentLap(-1)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black flex items-center justify-center transition active:scale-95" title="Tour précédent">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <div class="px-3 text-center">
+                            <div class="text-[10px] uppercase font-bold text-slate-400">Tour Actuel</div>
+                            <div class="text-2xl sm:text-3xl font-black text-white">TOUR <span id="active-lap-num" class="text-emerald-400">1</span></div>
+                        </div>
+                        <button onclick="changeCurrentLap(1)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black flex items-center justify-center transition active:scale-95" title="Tour suivant">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span id="active-lap-type-badge" class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-slate-700 text-slate-300 border border-slate-600">Standard</span>
+                        <button onclick="generateDefaultRotation()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-xs font-bold flex items-center gap-1.5 transition active:scale-95" title="Appliquer une rotation automatique">
+                            <i class="fa-solid fa-arrows-rotate text-emerald-400"></i>
+                            <span class="hidden sm:inline">Rotation Auto</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Runners Selector -->
+                <div class="flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span id="runner-select-heading" class="text-xs font-black uppercase tracking-wider text-slate-300">SÉLECTIONNER LES COUREURS EN PISTE (1 à 3) :</span>
+                        <span id="runner-selection-status" class="text-xs font-bold text-emerald-400">✓ 2 coureur(s) sélectionné(s)</span>
+                    </div>
+
+                    <div id="runners-buttons-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <button id="btn-select-runner-1" onclick="toggleRunnerSelection(1)" class="py-4 px-3 rounded-2xl border-4 font-black flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-lg bg-emerald-950/80 border-emerald-500 text-white">
+                            <i class="fa-solid fa-person-running text-2xl text-emerald-400"></i>
+                            <span id="lbl-select-runner-1" class="text-sm sm:text-base truncate max-w-full">Lucas DUPONT</span>
+                        </button>
+                        <button id="btn-select-runner-2" onclick="toggleRunnerSelection(2)" class="py-4 px-3 rounded-2xl border-4 font-black flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-lg bg-indigo-950/80 border-indigo-500 text-white">
+                            <i class="fa-solid fa-person-running text-2xl text-indigo-400"></i>
+                            <span id="lbl-select-runner-2" class="text-sm sm:text-base truncate max-w-full">Emma MARTIN</span>
+                        </button>
+                        <button id="btn-select-runner-3" onclick="toggleRunnerSelection(3)" class="py-4 px-3 rounded-2xl border-4 font-black flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-lg bg-slate-900 border-slate-800 text-slate-500 opacity-60">
+                            <i class="fa-solid fa-person-running text-2xl text-amber-400"></i>
+                            <span id="lbl-select-runner-3" class="text-sm sm:text-base truncate max-w-full">Hugo BERNARD</span>
+                        </button>
+                        <button id="btn-select-runner-4" onclick="toggleRunnerSelection(4)" class="py-4 px-3 rounded-2xl border-4 font-black flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-lg bg-slate-900 border-slate-800 text-slate-500 opacity-60">
+                            <i class="fa-solid fa-person-running text-2xl text-pink-400"></i>
+                            <span id="lbl-select-runner-4" class="text-sm sm:text-base truncate max-w-full">Chloé LEROY</span>
+                        </button>
+                        <button id="btn-select-runner-5" onclick="toggleRunnerSelection(5)" class="py-4 px-3 rounded-2xl border-4 font-black flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-lg bg-slate-900 border-slate-800 text-slate-500 opacity-60">
+                            <i class="fa-solid fa-person-running text-2xl text-purple-400"></i>
+                            <span id="lbl-select-runner-5" class="text-sm sm:text-base truncate max-w-full">Antoine MOREAU</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Shooting Section -->
+                <div id="shooting-input-card" class="bg-slate-900/90 border-2 border-amber-500/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-xl hidden">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg font-bold">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-black text-white">Saisie du Tir à l'arrêt (5 tirs par coureur en piste)</h3>
+                                <p class="text-xs text-amber-400/90 font-semibold" id="shooting-max-label">Touchez chaque cible réussie</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-slate-400 font-bold uppercase">Score Équipe</div>
+                            <div class="text-2xl font-black text-amber-400"><span id="active-shooting-total">0</span> / <span id="active-shooting-max">10</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Target rows for Active Runners -->
+                    <div id="shooting-runners-container" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <!-- Injected via JavaScript based on active runners -->
+                    </div>
+
+                    <!-- Barème & Automatic Penalty Preview -->
+                    <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="text-xs">
+                                <span class="text-slate-400 block font-semibold">Barème Officiel applicatif :</span>
+                                <span id="bareme-explanation" class="text-slate-300 font-mono text-[11px]"></span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="text-right">
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Tours de pénalité</span>
+                                <span id="active-penalty-count" class="text-xl font-black text-red-400">0 tour</span>
+                            </div>
+                            <!-- Manual override steppers -->
+                            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700">
+                                <button onclick="stepPenaltyOverride(-1)" class="w-8 h-8 rounded bg-slate-800 text-slate-200 font-bold hover:bg-slate-700 text-sm" title="Diminuer la pénalité">-</button>
+                                <span id="lbl-penalty-override" class="px-2 font-mono text-sm font-bold text-white">Auto</span>
+                                <button onclick="stepPenaltyOverride(1)" class="w-8 h-8 rounded bg-slate-800 text-slate-200 font-bold hover:bg-slate-700 text-sm" title="Augmenter la pénalité">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Big Validation Button -->
+                <div class="flex items-center gap-3 pt-2">
+                    <button id="btn-validate-lap" onclick="validateCurrentLap()" class="flex-1 py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-lg sm:text-xl shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-3 transition active:scale-98">
+                        <i class="fa-solid fa-circle-check text-2xl"></i>
+                        <span id="lbl-validate-btn">VALIDER ET ENREGISTRER LE TOUR 1</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: GRILLE INTERACTIVE DES 40 TOURS -->
+            <div id="tab-content-grid" class="p-4 flex flex-col gap-4 hidden">
+                <!-- Filter Buttons -->
+                <div class="flex items-center justify-between flex-wrap gap-2 bg-slate-900 p-2 rounded-xl border border-slate-700">
+                    <div class="flex items-center gap-2">
+                        <button onclick="filterGrid('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white">Tous les tours (40)</button>
+                        <button onclick="filterGrid('shooting')" id="filter-btn-shooting" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Tirs uniquement</button>
+                        <button onclick="filterGrid('done')" id="filter-btn-done" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Validés</button>
+                    </div>
+                    <span class="text-xs text-slate-400">Cliquez sur un tour pour l'éditer directement</span>
+                </div>
+
+                <!-- Scrollable Grid Table -->
+                <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-800 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-700">
+                            <tr>
+                                <th class="p-3 text-center">N° Tour</th>
+                                <th class="p-3">Type</th>
+                                <th class="p-3">Coureurs en piste</th>
+                                <th class="p-3 text-center">Tir Équipe</th>
+                                <th class="p-3 text-center">Pénalités</th>
+                                <th class="p-3 text-center">Statut</th>
+                                <th class="p-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="laps-grid-tbody" class="divide-y divide-slate-800">
+                            <!-- Injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- GOOGLE DRIVE APPS SCRIPT SETUP MODAL -->
+    <div id="drive-setup-modal" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-md overflow-y-auto p-4 flex items-center justify-center hidden no-print">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-6 max-w-2xl w-full shadow-2xl flex flex-col gap-4 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div class="flex items-center gap-2.5 text-white font-black text-base">
+                    <i class="fa-brands fa-google-drive text-blue-400 text-xl"></i>
+                    <span>Configuration Google Drive & Export Multi-Tablettes</span>
+                </div>
+                <button onclick="closeDriveSetupModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                <p>Votre dossier Google Drive (<code class="text-emerald-400 font-bold">1imrhoeOuqhr30RQTAlVY5e27sHEctMlB</code>) et votre URL publique Apps Script (<code class="text-emerald-400 font-bold">.../exec</code>) sont <strong>déjà enregistrés</strong> dans cette application.</p>
+                <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-700/80 text-slate-200">
+                    <strong>Code Google Apps Script actif côté serveur :</strong>
+                </div>
+            </div>
+
+            <div class="relative bg-slate-950 border border-slate-700 rounded-xl p-3">
+                <button onclick="copyAppsScriptCode()" class="absolute top-2.5 right-2.5 px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold rounded-lg flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i> Copier le script
+                </button>
+                <pre id="apps-script-snippet" class="text-[11px] text-emerald-300 font-mono overflow-x-auto pt-6 pb-1 select-all">function doPost(e) {
+  var folderId = "1imrhoeOuqhr30RQTAlVY5e27sHEctMlB";
+  var data = JSON.parse(e.postData.contents);
+  var rawBase64 = data.data.split(",")[1] || data.data;
+  var decoded = Utilities.base64Decode(rawBase64);
+  var blob = Utilities.newBlob(decoded, "application/pdf", data.filename);
+  var folder = DriveApp.getFolderById(folderId);
+  var file = folder.createFile(blob);
+  return ContentService.createTextOutput(
+    JSON.stringify({ status: "success", fileUrl: file.getUrl() })
+  ).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            </div>
+
+            <!-- Export pré-configuré pour déploiement rapide sur toutes les tablettes -->
+            <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="text-xs">
+                    <div class="font-bold text-emerald-300">Déployer sur vos tablettes EPS :</div>
+                    <p class="text-[11px] text-slate-300">Téléchargez le fichier HTML autonome prêt à l'emploi pour le copier sur vos tablettes ou votre ENT.</p>
+                </div>
+                <button type="button" onclick="downloadPreconfiguredApp()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs whitespace-nowrap flex items-center gap-2 shadow transition active:scale-95">
+                    <i class="fa-solid fa-file-code"></i>
+                    <span>Télécharger l'appli prête</span>
+                </button>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closeDriveSetupModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl text-xs">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESET CONFIRMATION MODAL (REPLACES NATIVE CONFIRM) -->
+    <div id="reset-confirm-modal" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-md p-4 flex items-center justify-center hidden no-print">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 max-w-md w-full shadow-2xl flex flex-col gap-4">
+            <div class="flex items-center gap-3 text-red-400">
+                <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="text-base font-black text-white">Réinitialiser toute la fiche ?</h3>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Cette action effacera tous les tours enregistrés, les tirs et remettra le chronomètre à zéro pour une nouvelle équipe.
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs">Annuler</button>
+                <button onclick="executeResetAll()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs">Tout effacer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINTABLE EVALUATION SHEET MODAL (PREVIEW & PRINT) -->
+    <div id="print-modal-container" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-md overflow-y-auto p-3 sm:p-6 flex flex-col items-center justify-start hidden">
+        <!-- Top Toolbar for Modal -->
+        <div class="no-print sticky top-0 z-50 bg-slate-800 border border-slate-700 rounded-2xl p-3 mb-4 max-w-4xl w-full flex flex-wrap items-center justify-between gap-2 shadow-2xl">
+            <div class="flex flex-col">
+                <div class="flex items-center gap-2 text-white font-bold text-sm">
+                    <i class="fa-solid fa-file-pdf text-red-400 text-lg"></i>
+                    <span>Aperçu de la Fiche d'Évaluation A4</span>
+                </div>
+                <span class="text-[11px] text-emerald-400 font-mono truncate max-w-xs sm:max-w-md" id="pdf-filename-preview">Biathlon_Eleves.pdf</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-upload-drive" onclick="uploadPDFToGoogleDrive()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl text-xs flex items-center gap-2 shadow transition active:scale-95">
+                    <i class="fa-brands fa-google-drive"></i>
+                    <span>Envoyer vers Drive</span>
+                </button>
+                <a href="https://drive.google.com/drive/folders/1imrhoeOuqhr30RQTAlVY5e27sHEctMlB?usp=sharing" target="_blank" rel="noopener" class="px-3 py-2 bg-blue-900/70 hover:bg-blue-800 text-blue-200 border border-blue-500/40 font-bold rounded-xl text-xs flex items-center gap-1.5 transition active:scale-95" title="Ouvrir le dossier Google Drive EPS">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span class="hidden sm:inline">Dossier Drive</span>
+                </a>
+                <button id="btn-download-pdf" onclick="downloadDirectPDF()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs flex items-center gap-2 shadow transition active:scale-95">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>Télécharger PDF</span>
+                </button>
+                <button onclick="triggerPrint()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-print"></i>
+                    <span class="hidden sm:inline">Imprimer</span>
+                </button>
+                <button onclick="copyTextReport()" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-copy"></i>
+                    <span class="hidden md:inline">Copier Texte</span>
+                </button>
+                <button onclick="closePrintModal()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold rounded-xl text-xs transition active:scale-95">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>Fermer</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Printable Document Sheet (A4 format style) -->
+        <div id="printable-sheet" class="print-area bg-white text-black p-6 sm:p-8 rounded-xl shadow-2xl max-w-4xl w-full border border-gray-300 font-sans">
+            <div class="border-b-2 border-black pb-3 mb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-black uppercase tracking-tight">Fiche d'Évaluation Biathlon EPS</h2>
+                    <p id="print-subtitle" class="text-xs text-gray-700 font-semibold">Équipe de 3 élèves - Classe de 5ème (Piste <span id="print-lap-len">200</span>m)</p>
+                </div>
+                <div class="text-right text-xs font-bold text-gray-700">
+                    Date : <span id="print-date"></span>
+                </div>
+            </div>
+
+            <!-- Team Summary Box -->
+            <div class="mb-5 grid grid-cols-1 sm:grid-cols-3 gap-4 border border-black p-3 bg-gray-50 rounded">
+                <div>
+                    <div class="text-xs uppercase font-bold text-gray-600 border-b border-gray-300 pb-1 mb-1">Composition Équipe</div>
+                    <div id="print-s1-name" class="font-bold text-xs">E1: -</div>
+                    <div id="print-s2-name" class="font-bold text-xs">E2: -</div>
+                    <div id="print-s3-name" class="font-bold text-xs">E3: -</div>
+                    <div id="print-s4-name" class="font-bold text-xs">E4: -</div>
+                    <div id="print-s5-name" class="font-bold text-xs">E5: -</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase font-bold text-gray-600 border-b border-gray-300 pb-1 mb-1">VMA Individuelles</div>
+                    <div id="print-s1-vma" class="text-xs">E1: --</div>
+                    <div id="print-s2-vma" class="text-xs">E2: --</div>
+                    <div id="print-s3-vma" class="text-xs">E3: --</div>
+                    <div id="print-s4-vma" class="text-xs">E4: --</div>
+                    <div id="print-s5-vma" class="text-xs">E5: --</div>
+                    <div id="print-team-avg-vma" class="font-bold text-xs mt-1 border-t border-gray-400 pt-1">VMA Moyenne: -- km/h</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase font-bold text-gray-600 border-b border-gray-300 pb-1 mb-1">Performance Équipe</div>
+                    <div id="print-team-dist" class="font-bold text-xs text-blue-900">Distance: -- m</div>
+                    <div id="print-theo-dist" class="text-xs">Obj. VMA: -- m</div>
+                    <div id="print-vma-ratio" class="font-black text-sm text-emerald-800">Rapport VMA: -- %</div>
+                    <div id="print-penalty-mode" class="text-[10px] text-gray-600">Option pénalités: --</div>
+                    <div id="print-team-shooting" class="font-bold text-xs mt-1">Réussite Tir: -- %</div>
+                </div>
+            </div>
+
+            <!-- Student Individual Breakdown -->
+            <h3 class="font-bold text-xs mb-2 uppercase border-b border-black text-slate-800">Bilan Individuel par Élève</h3>
+            <table class="w-full mb-5 border border-black text-xs">
+                <thead class="bg-gray-200 text-black">
+                    <tr>
+                        <th class="p-1.5 border border-black text-left">Élève</th>
+                        <th class="p-1.5 border border-black text-center">VMA</th>
+                        <th class="p-1.5 border border-black text-center">Tours Piste</th>
+                        <th class="p-1.5 border border-black text-center">Dist. Piste</th>
+                        <th class="p-1.5 border border-black text-center">Tours Pénalité</th>
+                        <th class="p-1.5 border border-black text-center">Dist. Pénalité</th>
+                        <th class="p-1.5 border border-black text-center">Distance Totale</th>
+                        <th class="p-1.5 border border-black text-center">Réussite Tir</th>
+                    </tr>
+                </thead>
+                <tbody id="print-students-tbody" class="text-black">
+                    <!-- Injected via JS -->
+                </tbody>
+            </table>
+
+            <!-- 40-Lap Record Table -->
+            <h3 class="font-bold text-xs mb-2 uppercase border-b border-black text-slate-800">Grille des 40 Tours</h3>
+            <table class="w-full border border-black text-[10px] text-black">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-1 border border-black">Tour</th>
+                        <th class="p-1 border border-black">Coureurs</th>
+                        <th class="p-1 border border-black">Tir</th>
+                        <th class="p-1 border border-black">Pén.</th>
+                        <th class="p-1 border border-black">Tour</th>
+                        <th class="p-1 border border-black">Coureurs</th>
+                        <th class="p-1 border border-black">Tir</th>
+                        <th class="p-1 border border-black">Pén.</th>
+                    </tr>
+                </thead>
+                <tbody id="print-laps-tbody" class="text-black">
+                    <!-- Injected via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        const STORAGE_KEY = 'biathlon_eps_5e_tablet_v4';
+        const TOTAL_LAPS = 40;
+        const DEFAULT_FOLDER_ID = '1imrhoeOuqhr30RQTAlVY5e27sHEctMlB';
+        const DEFAULT_FOLDER_URL = 'https://drive.google.com/drive/folders/1imrhoeOuqhr30RQTAlVY5e27sHEctMlB?usp=sharing';
+        const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx1VmejGAMHhRTIk_OpD9B8mELCC65sTjz8MzGiGKJyAp-RzQUqNQFLEmFlQc7NnYMU2w/exec';
+
+        const RUNNER_COLORS = {
+            1: { text: 'text-emerald-400', border: 'border-emerald-500', bg: 'bg-emerald-950/80', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+            2: { text: 'text-indigo-400', border: 'border-indigo-500', bg: 'bg-indigo-950/80', badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' },
+            3: { text: 'text-amber-400', border: 'border-amber-500', bg: 'bg-amber-950/80', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+            4: { text: 'text-pink-400', border: 'border-pink-500', bg: 'bg-pink-950/80', badge: 'bg-pink-500/20 text-pink-300 border-pink-500/40' },
+            5: { text: 'text-purple-400', border: 'border-purple-500', bg: 'bg-purple-950/80', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40' }
+        };
+
+        function createDefaultStudents() {
+            return {
+                1: { id: 1, lastName: 'DUPONT', firstName: 'Lucas', vma: 12.0 },
+                2: { id: 2, lastName: 'MARTIN', firstName: 'Emma', vma: 12.0 },
+                3: { id: 3, lastName: 'BERNARD', firstName: 'Hugo', vma: 12.0 },
+                4: { id: 4, lastName: 'LEROY', firstName: 'Chloé', vma: 12.0 },
+                5: { id: 5, lastName: 'MOREAU', firstName: 'Antoine', vma: 12.0 }
+            };
+        }
+
+        function getInitialRunnersForLap(lapNum, teamSize) {
+            const activeCount = Math.max(1, Math.min(teamSize, teamSize - 1));
+            const runners = [];
+            for (let i = 0; i < activeCount; i++) {
+                const rId = ((lapNum - 1 + i) % teamSize) + 1;
+                runners.push(rId);
+            }
+            return runners.sort((a, b) => a - b);
+        }
+
+        function createDefaultLaps(teamSize = 3) {
+            const laps = [];
+            for (let i = 1; i <= TOTAL_LAPS; i++) {
+                laps.push({
+                    lapNumber: i,
+                    runners: getInitialRunnersForLap(i, teamSize),
+                    shots: {
+                        1: [false, false, false, false, false],
+                        2: [false, false, false, false, false],
+                        3: [false, false, false, false, false],
+                        4: [false, false, false, false, false],
+                        5: [false, false, false, false, false]
+                    },
+                    penaltyOverride: null,
+                    validated: false
+                });
+            }
+            return laps;
+        }
+
+        let state = {
+            config: {
+                teamSize: 3,
+                firstShootingLap: 2,
+                shootingFreq: 2,
+                durationMinutes: 25,
+                lapDistanceMeters: 200,
+                penaltyLapMeters: 50,
+                countPenaltiesInDistance: true,
+                driveFolderId: DEFAULT_FOLDER_ID,
+                driveFolderUrl: DEFAULT_FOLDER_URL,
+                driveWebhookUrl: DEFAULT_WEBHOOK_URL
+            },
+            students: createDefaultStudents(),
+            laps: createDefaultLaps(3),
+            currentLap: 1,
+            gridFilter: 'all',
+            configOpen: true,
+            audioEnabled: true,
+            highContrast: false,
+            timerRemainingSeconds: 25 * 60,
+            timerRunning: false
+        };
+
+        let timerInterval = null;
+        let audioCtx = null;
+
+        // --- SOUND & NOTIFICATIONS ---
+        function playBeep(freq = 600, duration = 0.08) {
+            if (!state.audioEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Ignore audio errors on restricted devices
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-900/95 border-emerald-500 text-emerald-100',
+                error: 'bg-red-900/95 border-red-500 text-red-100',
+                warning: 'bg-amber-900/95 border-amber-500 text-amber-100',
+                info: 'bg-slate-800/95 border-blue-500 text-slate-100'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-red-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-circle-info text-blue-400'
+            };
+            toast.className = `pointer-events-auto border-l-4 ${colors[type] || colors.info} rounded-xl p-3 shadow-2xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // --- STORAGE ---
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('LocalStorage indisponible', e);
+            }
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.config) {
+                    state.config = { ...state.config, ...parsed.config };
+                    if (!state.config.driveWebhookUrl || state.config.driveWebhookUrl.endsWith('/dev')) {
+                        state.config.driveWebhookUrl = DEFAULT_WEBHOOK_URL;
+                    }
+                    state.config.driveFolderId = DEFAULT_FOLDER_ID;
+                    state.config.driveFolderUrl = DEFAULT_FOLDER_URL;
+                }
+                if (parsed && parsed.students) {
+                    for (let id = 1; id <= 5; id++) {
+                        if (parsed.students[id]) {
+                            state.students[id] = { ...state.students[id], ...parsed.students[id] };
+                        }
+                    }
+                }
+                if (parsed && Array.isArray(parsed.laps) && parsed.laps.length === TOTAL_LAPS) {
+                    state.laps = parsed.laps;
+                }
+                if (typeof parsed.currentLap === 'number') {
+                    state.currentLap = Math.max(1, Math.min(TOTAL_LAPS, parsed.currentLap));
+                }
+                if (typeof parsed.configOpen === 'boolean') state.configOpen = parsed.configOpen;
+                if (typeof parsed.audioEnabled === 'boolean') state.audioEnabled = parsed.audioEnabled;
+                if (typeof parsed.highContrast === 'boolean') state.highContrast = parsed.highContrast;
+                if (typeof parsed.timerRemainingSeconds === 'number') {
+                    state.timerRemainingSeconds = parsed.timerRemainingSeconds;
+                }
+            } catch (e) {
+                console.warn('Erreur lecture sauvegarde', e);
+            }
+        }
+
+        // --- RULES & CALCULATIONS ---
+        function isShootingLap(lapNumber) {
+            const first = Math.max(1, parseInt(state.config.firstShootingLap, 10) || 2);
+            const freq = Math.max(1, parseInt(state.config.shootingFreq, 10) || 2);
+            if (lapNumber < first) return false;
+            return ((lapNumber - first) % freq) === 0;
+        }
+
+        function getLapShootingScore(lap) {
+            let totalHits = 0;
+            const active = lap.runners || [];
+            active.forEach(rId => {
+                const arr = (lap.shots && lap.shots[rId]) || [];
+                totalHits += arr.filter(Boolean).length;
+            });
+            return totalHits;
+        }
+
+        function calculateAutoPenalty(hits, activeRunnersCount) {
+            const r = Math.max(1, activeRunnersCount);
+            const thresholdZero = 3 * r; // 6/10 pour 2 coureurs, 9/15 pour 3 coureurs, etc.
+            if (hits >= thresholdZero) return 0;
+            if (r === 2) {
+                return Math.min(3, 6 - hits);
+            }
+            const missing = thresholdZero - hits;
+            return Math.min(3, Math.ceil((missing / thresholdZero) * 3));
+        }
+
+        function getLapEffectivePenalty(lap) {
+            if (!isShootingLap(lap.lapNumber)) return 0;
+            if (lap.penaltyOverride !== null && lap.penaltyOverride !== undefined) {
+                return Math.max(0, lap.penaltyOverride);
+            }
+            const hits = getLapShootingScore(lap);
+            return calculateAutoPenalty(hits, (lap.runners || []).length);
+        }
+
+        function getStudentDisplayName(id, shortFormat = false) {
+            const s = state.students[id];
+            if (!s) return `Élève ${id}`;
+            const fn = (s.firstName || '').trim();
+            const ln = (s.lastName || '').trim().toUpperCase();
+            if (shortFormat) {
+                if (fn && ln) return `${fn} ${ln.charAt(0)}.`;
+                return fn || ln || `E${id}`;
+            }
+            return `${fn} ${ln}`.trim() || `Élève ${id}`;
+        }
+
+        function computeStats() {
+            const n = state.config.teamSize;
+            const lapDist = state.config.lapDistanceMeters;
+            const penDistUnit = state.config.penaltyLapMeters;
+            const countPen = state.config.countPenaltiesInDistance;
+
+            const studentStats = {};
+            let vmaSum = 0;
+            for (let id = 1; id <= n; id++) {
+                vmaSum += parseFloat(state.students[id].vma) || 0;
+                studentStats[id] = {
+                    id,
+                    normalLaps: 0,
+                    normalDist: 0,
+                    penaltyLaps: 0,
+                    penaltyDist: 0,
+                    totalDist: 0,
+                    shotsMade: 0,
+                    shotsAttempted: 0,
+                    shootingPct: 0
+                };
+            }
+
+            let validatedLapsCount = 0;
+            let teamTotalPenaltyLaps = 0;
+            let teamTotalHits = 0;
+            let teamTotalShots = 0;
+
+            state.laps.forEach(lap => {
+                if (!lap.validated) return;
+                validatedLapsCount++;
+                const active = (lap.runners || []).filter(rId => rId >= 1 && rId <= n);
+                const shooting = isShootingLap(lap.lapNumber);
+                const pen = shooting ? getLapEffectivePenalty(lap) : 0;
+
+                if (shooting) {
+                    teamTotalPenaltyLaps += pen;
+                }
+
+                active.forEach(rId => {
+                    const st = studentStats[rId];
+                    if (!st) return;
+                    st.normalLaps += 1;
+                    st.normalDist += lapDist;
+
+                    if (shooting) {
+                        st.penaltyLaps += pen;
+                        if (countPen) {
+                            st.penaltyDist += pen * penDistUnit;
+                        }
+                        const hits = ((lap.shots && lap.shots[rId]) || []).filter(Boolean).length;
+                        st.shotsMade += hits;
+                        st.shotsAttempted += 5;
+                        teamTotalHits += hits;
+                        teamTotalShots += 5;
+                    }
+                });
+            });
+
+            let teamTotalDist = 0;
+            for (let id = 1; id <= n; id++) {
+                const st = studentStats[id];
+                st.totalDist = st.normalDist + st.penaltyDist;
+                st.shootingPct = st.shotsAttempted > 0 ? (st.shotsMade / st.shotsAttempted) * 100 : 0;
+                teamTotalDist += st.totalDist;
+            }
+
+            const avgVma = n > 0 ? (vmaSum / n) : 0;
+            const simultaneousRunners = Math.max(1, n - 1);
+            const durationHours = (state.config.durationMinutes || 25) / 60;
+            const theoDistMeters = simultaneousRunners * avgVma * durationHours * 1000;
+            const vmaRatioPct = theoDistMeters > 0 ? (teamTotalDist / theoDistMeters) * 100 : 0;
+            const teamShootingPct = teamTotalShots > 0 ? (teamTotalHits / teamTotalShots) * 100 : 0;
+
+            return {
+                studentStats,
+                avgVma,
+                simultaneousRunners,
+                theoDistMeters,
+                teamTotalDist,
+                vmaRatioPct,
+                teamTotalHits,
+                teamTotalShots,
+                teamShootingPct,
+                validatedLapsCount,
+                teamTotalPenaltyLaps
+            };
+        }
+
+        // --- CONFIGURATION HANDLERS ---
+        function toggleConfigPanel() {
+            state.configOpen = !state.configOpen;
+            saveState();
+            renderConfigPanelVisibility();
+        }
+
+        function renderConfigPanelVisibility() {
+            const content = document.getElementById('config-content');
+            const icon = document.getElementById('config-toggle-icon');
+            if (state.configOpen) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(-90deg)';
+            }
+        }
+
+        function updateTeamSize() {
+            const newSize = parseInt(document.getElementById('cfg-team-size').value, 10) || 3;
+            state.config.teamSize = Math.max(2, Math.min(5, newSize));
+            // Clean out-of-range runners on non-validated laps
+            state.laps.forEach(lap => {
+                lap.runners = (lap.runners || []).filter(rId => rId <= state.config.teamSize);
+                if (lap.runners.length === 0) {
+                    lap.runners = getInitialRunnersForLap(lap.lapNumber, state.config.teamSize);
+                }
+            });
+            saveState();
+            renderAll();
+        }
+
+        function stepFirstShootingLap(delta) {
+            const current = parseInt(state.config.firstShootingLap, 10) || 2;
+            const next = Math.max(1, Math.min(20, current + delta));
+            state.config.firstShootingLap = next;
+            playBeep(560, 0.05);
+            saveState();
+            renderAll();
+        }
+
+        function stepShootingFreq(delta) {
+            const current = parseInt(state.config.shootingFreq, 10) || 2;
+            const next = Math.max(1, Math.min(20, current + delta));
+            state.config.shootingFreq = next;
+            playBeep(560, 0.05);
+            saveState();
+            renderAll();
+        }
+
+        function updateDurationConfig() {
+            const val = parseInt(document.getElementById('cfg-duration').value, 10);
+            const dur = (!isNaN(val) && val >= 1 && val <= 180) ? val : 25;
+            state.config.durationMinutes = dur;
+            if (!state.timerRunning) {
+                state.timerRemainingSeconds = dur * 60;
+                renderTimer();
+            }
+            saveState();
+            renderAll();
+        }
+
+        function togglePenaltyDistanceInput() {
+            const checked = document.getElementById('cfg-count-penalties').checked;
+            state.config.countPenaltiesInDistance = checked;
+            const input = document.getElementById('cfg-penalty-dist');
+            const subtext = document.getElementById('penalty-dist-subtext');
+            const container = document.getElementById('cfg-penalty-dist-container');
+            if (checked) {
+                input.disabled = false;
+                container.classList.remove('opacity-50');
+                subtext.textContent = `+ ${input.value || 50}m par tour de pénalité`;
+                subtext.className = 'text-[9px] text-emerald-400 block mt-0.5 font-medium';
+            } else {
+                input.disabled = true;
+                container.classList.add('opacity-50');
+                subtext.textContent = 'Pénalité non comptée dans la distance';
+                subtext.className = 'text-[9px] text-slate-400 block mt-0.5 font-medium';
+            }
+        }
+
+        function updateStudentsData() {
+            const lapDist = parseInt(document.getElementById('cfg-lap-dist').value, 10);
+            state.config.lapDistanceMeters = (!isNaN(lapDist) && lapDist >= 10) ? lapDist : 200;
+
+            const penDist = parseInt(document.getElementById('cfg-penalty-dist').value, 10);
+            state.config.penaltyLapMeters = (!isNaN(penDist) && penDist >= 5) ? penDist : 50;
+
+            state.config.countPenaltiesInDistance = document.getElementById('cfg-count-penalties').checked;
+            togglePenaltyDistanceInput();
+
+            for (let id = 1; id <= 5; id++) {
+                const lnEl = document.getElementById(`s${id}-lastname`);
+                const fnEl = document.getElementById(`s${id}-firstname`);
+                const vmaEl = document.getElementById(`s${id}-vma`);
+                if (lnEl) state.students[id].lastName = lnEl.value.trim().toUpperCase();
+                if (fnEl) state.students[id].firstName = fnEl.value.trim();
+                if (vmaEl) {
+                    const v = parseFloat(vmaEl.value);
+                    state.students[id].vma = (!isNaN(v) && v >= 4 && v <= 26) ? v : 12.0;
+                }
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function updateDriveWebhook() {
+            const val = document.getElementById('cfg-drive-webhook').value.trim();
+            state.config.driveWebhookUrl = val || DEFAULT_WEBHOOK_URL;
+            saveState();
+            renderDriveStatus();
+            showToast('Lien Google Drive mis à jour', 'success');
+        }
+
+        function renderDriveStatus() {
+            const url = state.config.driveWebhookUrl || '';
+            const badge = document.getElementById('drive-status-badge');
+            const warning = document.getElementById('drive-dev-warning');
+            if (!badge || !warning) return;
+
+            if (url.endsWith('/dev')) {
+                badge.textContent = 'Mode test (/dev)';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                warning.classList.remove('hidden');
+            } else if (url.startsWith('https://script.google.com/')) {
+                badge.textContent = 'Envoi direct actif ✓';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                warning.classList.add('hidden');
+            } else {
+                badge.textContent = 'Lien personnalisé';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40';
+                warning.classList.add('hidden');
+            }
+        }
+
+        // --- LAP & SHOOTING INTERACTIONS ---
+        function changeCurrentLap(delta) {
+            const next = Math.max(1, Math.min(TOTAL_LAPS, state.currentLap + delta));
+            state.currentLap = next;
+            playBeep(500, 0.04);
+            saveState();
+            renderQuickEntry();
+        }
+
+        function jumpToLap(lapNum) {
+            state.currentLap = Math.max(1, Math.min(TOTAL_LAPS, lapNum));
+            switchTab('quick');
+            renderQuickEntry();
+        }
+
+        function toggleRunnerSelection(runnerId) {
+            const lap = state.laps[state.currentLap - 1];
+            if (!lap) return;
+            const idx = lap.runners.indexOf(runnerId);
+            if (idx > -1) {
+                if (lap.runners.length <= 1) {
+                    showToast('Au moins 1 coureur doit être sélectionné sur le tour', 'warning');
+                    return;
+                }
+                lap.runners.splice(idx, 1);
+            } else {
+                lap.runners.push(runnerId);
+                lap.runners.sort((a, b) => a - b);
+            }
+            playBeep(640, 0.05);
+            saveState();
+            renderQuickEntry();
+        }
+
+        function generateDefaultRotation() {
+            const n = state.config.teamSize;
+            state.laps.forEach(lap => {
+                if (!lap.validated) {
+                    lap.runners = getInitialRunnersForLap(lap.lapNumber, n);
+                }
+            });
+            playBeep(750, 0.08);
+            saveState();
+            renderAll();
+            showToast(`Rotation automatique appliquée pour ${n} élèves`, 'success');
+        }
+
+        function toggleTarget(runnerId, targetIdx) {
+            const lap = state.laps[state.currentLap - 1];
+            if (!lap || !lap.shots[runnerId]) return;
+            lap.shots[runnerId][targetIdx] = !lap.shots[runnerId][targetIdx];
+            const hit = lap.shots[runnerId][targetIdx];
+            playBeep(hit ? 880 : 340, 0.06);
+            saveState();
+            renderQuickEntry();
+        }
+
+        function stepPenaltyOverride(delta) {
+            const lap = state.laps[state.currentLap - 1];
+            if (!lap) return;
+            const currentEffective = getLapEffectivePenalty(lap);
+            const next = Math.max(0, Math.min(10, currentEffective + delta));
+            lap.penaltyOverride = next;
+            playBeep(520, 0.05);
+            saveState();
+            renderQuickEntry();
+        }
+
+        function validateCurrentLap() {
+            const lap = state.laps[state.currentLap - 1];
+            if (!lap) return;
+            if (!lap.runners || lap.runners.length === 0) {
+                showToast('Sélectionnez au moins un coureur en piste', 'error');
+                return;
+            }
+            lap.validated = true;
+            playBeep(920, 0.12);
+
+            const finishedLap = state.currentLap;
+            if (state.currentLap < TOTAL_LAPS) {
+                state.currentLap += 1;
+            }
+            saveState();
+            renderAll();
+            showToast(`Tour ${finishedLap} enregistré !`, 'success');
+        }
+
+        // --- TABS & GRID FILTER ---
+        function switchTab(tabName) {
+            const quickBtn = document.getElementById('tab-btn-quick');
+            const gridBtn = document.getElementById('tab-btn-grid');
+            const quickContent = document.getElementById('tab-content-quick');
+            const gridContent = document.getElementById('tab-content-grid');
+
+            if (tabName === 'quick') {
+                quickBtn.className = 'flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow';
+                gridBtn.className = 'flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800';
+                quickContent.classList.remove('hidden');
+                gridContent.classList.add('hidden');
+            } else {
+                gridBtn.className = 'flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow';
+                quickBtn.className = 'flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800';
+                gridContent.classList.remove('hidden');
+                quickContent.classList.add('hidden');
+                renderLapsGrid();
+            }
+        }
+
+        function filterGrid(filterMode) {
+            state.gridFilter = filterMode;
+            ['all', 'shooting', 'done'].forEach(mode => {
+                const btn = document.getElementById(`filter-btn-${mode}`);
+                if (!btn) return;
+                if (mode === filterMode) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-white';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+                }
+            });
+            renderLapsGrid();
+        }
+
+        // --- STOPWATCH TIMER ---
+        function formatTime(totalSec) {
+            const mins = Math.floor(Math.max(0, totalSec) / 60);
+            const secs = Math.max(0, totalSec) % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function renderTimer() {
+            const display = document.getElementById('timer-display');
+            const icon = document.getElementById('timer-icon');
+            const btn = document.getElementById('btn-timer-toggle');
+            if (!display) return;
+
+            display.textContent = formatTime(state.timerRemainingSeconds);
+            if (state.timerRemainingSeconds <= 60 && state.timerRemainingSeconds > 0) {
+                display.className = 'font-mono text-2xl font-black text-red-400 tracking-wider animate-pulse';
+            } else if (state.timerRemainingSeconds === 0) {
+                display.className = 'font-mono text-2xl font-black text-red-500 tracking-wider';
+            } else {
+                display.className = 'font-mono text-2xl font-black text-amber-400 tracking-wider';
+            }
+
+            if (state.timerRunning) {
+                icon.className = 'fa-solid fa-pause';
+                btn.className = 'w-10 h-10 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold flex items-center justify-center transition active:scale-95';
+            } else {
+                icon.className = 'fa-solid fa-play';
+                btn.className = 'w-10 h-10 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center transition active:scale-95';
+            }
+        }
+
+        function toggleTimer() {
+            if (state.timerRunning) {
+                state.timerRunning = false;
+                clearInterval(timerInterval);
+                timerInterval = null;
+                playBeep(440, 0.08);
+            } else {
+                if (state.timerRemainingSeconds <= 0) {
+                    state.timerRemainingSeconds = (state.config.durationMinutes || 25) * 60;
+                }
+                state.timerRunning = true;
+                playBeep(780, 0.1);
+                timerInterval = setInterval(() => {
+                    if (state.timerRemainingSeconds > 0) {
+                        state.timerRemainingSeconds -= 1;
+                        renderTimer();
+                        if (state.timerRemainingSeconds === 0) {
+                            state.timerRunning = false;
+                            clearInterval(timerInterval);
+                            timerInterval = null;
+                            playBeep(980, 0.4);
+                            showToast('Temps écoulé ! Fin de l\'épreuve.', 'warning');
+                            renderTimer();
+                        }
+                        if (state.timerRemainingSeconds % 10 === 0) saveState();
+                    }
+                }, 1000);
+            }
+            renderTimer();
+        }
+
+        function resetTimer() {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            state.timerRemainingSeconds = (state.config.durationMinutes || 25) * 60;
+            playBeep(420, 0.07);
+            saveState();
+            renderTimer();
+        }
+
+        // --- ACCESSIBILITY & MODALS ---
+        function toggleHighContrast() {
+            state.highContrast = !state.highContrast;
+            document.body.classList.toggle('high-contrast', state.highContrast);
+            saveState();
+        }
+
+        function toggleAudio() {
+            state.audioEnabled = !state.audioEnabled;
+            const icon = document.getElementById('audio-icon');
+            if (icon) {
+                icon.className = state.audioEnabled
+                    ? 'fa-solid fa-volume-high text-emerald-400'
+                    : 'fa-solid fa-volume-xmark text-slate-500';
+            }
+            if (state.audioEnabled) playBeep(660, 0.07);
+            saveState();
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+        }
+
+        function executeResetAll() {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            state.laps = createDefaultLaps(state.config.teamSize);
+            state.currentLap = 1;
+            state.timerRemainingSeconds = (state.config.durationMinutes || 25) * 60;
+            saveState();
+            closeResetModal();
+            renderAll();
+            showToast('Fiche réinitialisée pour une nouvelle équipe', 'info');
+        }
+
+        function openDriveSetupModal() {
+            document.getElementById('drive-setup-modal').classList.remove('hidden');
+        }
+
+        function closeDriveSetupModal() {
+            document.getElementById('drive-setup-modal').classList.add('hidden');
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById('apps-script-snippet').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Code Google Apps Script copié !', 'success');
+        }
+
+        function downloadPreconfiguredApp() {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'biathlon_eps_preconfigure.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Fichier HTML autonome téléchargé !', 'success');
+        }
+
+        // --- RENDERING ---
+        function renderConfigAndStudents() {
+            const n = state.config.teamSize;
+            document.getElementById('cfg-team-size').value = String(n);
+            document.getElementById('val-first-shooting-lap').textContent = String(state.config.firstShootingLap);
+            document.getElementById('val-shooting-freq').textContent = String(state.config.shootingFreq);
+            document.getElementById('cfg-duration').value = state.config.durationMinutes;
+            document.getElementById('cfg-lap-dist').value = state.config.lapDistanceMeters;
+            document.getElementById('cfg-penalty-dist').value = state.config.penaltyLapMeters;
+            document.getElementById('cfg-count-penalties').checked = state.config.countPenaltiesInDistance;
+            document.getElementById('cfg-drive-webhook').value = state.config.driveWebhookUrl || DEFAULT_WEBHOOK_URL;
+
+            document.getElementById('header-subtitle').textContent =
+                `Évaluation ${state.config.durationMinutes} min • Piste ${state.config.lapDistanceMeters}m • Équipe de ${n}`;
+            document.getElementById('lbl-dash-duration').textContent = state.config.durationMinutes;
+
+            togglePenaltyDistanceInput();
+            renderDriveStatus();
+            renderConfigPanelVisibility();
+
+            const cardsGrid = document.getElementById('students-cards-grid');
+            cardsGrid.className = `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${n} gap-3`;
+
+            for (let id = 1; id <= 5; id++) {
+                const card = document.getElementById(`s${id}-card`);
+                const dashCard = document.getElementById(`dash-s${id}-card`);
+                if (id <= n) {
+                    card.classList.remove('hidden');
+                    dashCard.classList.remove('hidden');
+                    document.getElementById(`s${id}-lastname`).value = state.students[id].lastName || '';
+                    document.getElementById(`s${id}-firstname`).value = state.students[id].firstName || '';
+                    document.getElementById(`s${id}-vma`).value = state.students[id].vma;
+                } else {
+                    card.classList.add('hidden');
+                    dashCard.classList.add('hidden');
+                }
+            }
+        }
+
+        function renderDashboard() {
+            const stats = computeStats();
+            const n = state.config.teamSize;
+
+            document.getElementById('dash-team-dist-km').textContent = (stats.teamTotalDist / 1000).toFixed(2);
+            document.getElementById('dash-team-dist-m').textContent = `(${Math.round(stats.teamTotalDist)} m)`;
+            document.getElementById('dash-theo-dist-km').textContent =
+                `${(stats.theoDistMeters / 1000).toFixed(2)} km (VMA moy. ${stats.avgVma.toFixed(1)} km/h)`;
+
+            const ratioEl = document.getElementById('dash-vma-ratio');
+            ratioEl.textContent = `${stats.vmaRatioPct.toFixed(1)} % VMA`;
+            if (stats.vmaRatioPct >= 95) {
+                ratioEl.className = 'px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+            } else if (stats.vmaRatioPct >= 80) {
+                ratioEl.className = 'px-2.5 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-400 border border-amber-500/40';
+            } else {
+                ratioEl.className = 'px-2.5 py-1 rounded-full text-xs font-black bg-blue-500/20 text-blue-300 border border-blue-500/40';
+            }
+
+            document.getElementById('dash-team-shooting-pct').textContent = `${stats.teamShootingPct.toFixed(1)}%`;
+            document.getElementById('dash-team-shooting-counts').textContent =
+                `${stats.teamTotalHits} / ${stats.teamTotalShots} cibles touchées`;
+            document.getElementById('dash-team-shooting-bar').style.width = `${Math.min(100, stats.teamShootingPct)}%`;
+
+            document.getElementById('dash-laps-done').textContent = stats.validatedLapsCount;
+            document.getElementById('dash-laps-bar').style.width = `${(stats.validatedLapsCount / TOTAL_LAPS) * 100}%`;
+            document.getElementById('dash-penalties-total').textContent =
+                `Pénalités : ${stats.teamTotalPenaltyLaps} tour(s)`;
+
+            for (let id = 1; id <= n; id++) {
+                const st = stats.studentStats[id];
+                document.getElementById(`dash-s${id}-name`).textContent = getStudentDisplayName(id);
+                document.getElementById(`dash-s${id}-dist`).textContent = `${Math.round(st.totalDist)} m`;
+                document.getElementById(`dash-s${id}-tir`).textContent =
+                    st.shotsAttempted > 0 ? `${st.shootingPct.toFixed(0)}% tir (${st.shotsMade}/${st.shotsAttempted})` : 'Pas de tir';
+            }
+        }
+
+        function renderQuickEntry() {
+            const n = state.config.teamSize;
+            const lap = state.laps[state.currentLap - 1];
+            const shooting = isShootingLap(state.currentLap);
+
+            document.getElementById('active-lap-num').textContent = state.currentLap;
+            const typeBadge = document.getElementById('active-lap-type-badge');
+            if (shooting) {
+                typeBadge.textContent = '🎯 TOUR AVEC TIR';
+                typeBadge.className = 'px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/50';
+            } else {
+                typeBadge.textContent = 'Course Simple';
+                typeBadge.className = 'px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-slate-700 text-slate-300 border border-slate-600';
+            }
+
+            document.getElementById('runner-select-heading').textContent =
+                `SÉLECTIONNER LES COUREURS EN PISTE (1 à ${n}) :`;
+            document.getElementById('runner-selection-status').textContent =
+                `✓ ${lap.runners.length} coureur(s) sélectionné(s)`;
+
+            const btnGrid = document.getElementById('runners-buttons-grid');
+            btnGrid.className = `grid grid-cols-2 sm:grid-cols-${Math.min(5, n)} gap-3`;
+
+            for (let id = 1; id <= 5; id++) {
+                const btn = document.getElementById(`btn-select-runner-${id}`);
+                const lbl = document.getElementById(`lbl-select-runner-${id}`);
+                if (id > n) {
+                    btn.classList.add('hidden');
+                    continue;
+                }
+                btn.classList.remove('hidden');
+                lbl.textContent = getStudentDisplayName(id);
+                const selected = lap.runners.includes(id);
+                const c = RUNNER_COLORS[id];
+                if (selected) {
+                    btn.className = `py-4 px-3 rounded-2xl border-4 font-black flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-lg ${c.bg} ${c.border} text-white`;
+                } else {
+                    btn.className = 'py-4 px-3 rounded-2xl border-4 font-black flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-lg bg-slate-900 border-slate-800 text-slate-500 opacity-60';
+                }
+            }
+
+            const shootingCard = document.getElementById('shooting-input-card');
+            if (shooting) {
+                shootingCard.classList.remove('hidden');
+                const activeCount = lap.runners.length;
+                const maxShots = activeCount * 5;
+                const totalHits = getLapShootingScore(lap);
+                const penalty = getLapEffectivePenalty(lap);
+                const thresholdZero = 3 * activeCount;
+
+                document.getElementById('active-shooting-total').textContent = totalHits;
+                document.getElementById('active-shooting-max').textContent = maxShots;
+                document.getElementById('active-penalty-count').textContent =
+                    `${penalty} tour${penalty > 1 ? 's' : ''}`;
+                document.getElementById('lbl-penalty-override').textContent =
+                    lap.penaltyOverride !== null ? 'Manuel' : 'Auto';
+                document.getElementById('bareme-explanation').textContent =
+                    `${thresholdZero} ou + / ${maxShots} → 0 tour | ${thresholdZero - 1}/${maxShots} → 1 tour | ${Math.max(0, thresholdZero - 2)}/${maxShots} → 2 tours`;
+
+                const container = document.getElementById('shooting-runners-container');
+                container.className = `grid grid-cols-1 md:grid-cols-${Math.min(3, activeCount)} gap-3`;
+                container.innerHTML = '';
+
+                lap.runners.forEach(rId => {
+                    const c = RUNNER_COLORS[rId];
+                    const shotsArr = lap.shots[rId] || [false, false, false, false, false];
+                    const hitsCount = shotsArr.filter(Boolean).length;
+
+                    let targetsHtml = '';
+                    for (let t = 0; t < 5; t++) {
+                        const isHit = shotsArr[t];
+                        targetsHtml += `
+                            <button type="button" onclick="toggleTarget(${rId}, ${t})"
+                                class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 font-black text-sm flex items-center justify-center transition active:scale-90 ${
+                                    isHit
+                                        ? 'bg-emerald-500 border-emerald-300 text-slate-950 shadow-md shadow-emerald-500/40'
+                                        : 'bg-slate-800 border-slate-600 text-slate-400 hover:border-slate-400'
+                                }">
+                                ${isHit ? '<i class="fa-solid fa-check text-base"></i>' : (t + 1)}
+                            </button>
+                        `;
+                    }
+
+                    const box = document.createElement('div');
+                    box.className = `bg-slate-950/70 border ${c.border}/50 rounded-xl p-3 flex flex-col gap-2.5`;
+                    box.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black ${c.text} truncate">${getStudentDisplayName(rId)}</span>
+                            <span class="text-xs font-black text-white bg-slate-800 px-2 py-0.5 rounded-md">${hitsCount} / 5</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-1.5">
+                            ${targetsHtml}
+                        </div>
+                    `;
+                    container.appendChild(box);
+                });
+            } else {
+                shootingCard.classList.add('hidden');
+            }
+
+            const validateBtn = document.getElementById('btn-validate-lap');
+            const validateLbl = document.getElementById('lbl-validate-btn');
+            if (lap.validated) {
+                validateBtn.className = 'flex-1 py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black text-lg sm:text-xl shadow-lg flex items-center justify-center gap-3 transition active:scale-98';
+                validateLbl.textContent = `METTRE À JOUR LE TOUR ${state.currentLap} (DÉJÀ VALIDÉ)`;
+            } else {
+                validateBtn.className = 'flex-1 py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-lg sm:text-xl shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-3 transition active:scale-98';
+                validateLbl.textContent = `VALIDER ET ENREGISTRER LE TOUR ${state.currentLap}`;
+            }
+        }
+
+        function renderLapsGrid() {
+            const tbody = document.getElementById('laps-grid-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            state.laps.forEach(lap => {
+                const shooting = isShootingLap(lap.lapNumber);
+                if (state.gridFilter === 'shooting' && !shooting) return;
+                if (state.gridFilter === 'done' && !lap.validated) return;
+
+                const runnersBadges = (lap.runners || []).map(rId => {
+                    const c = RUNNER_COLORS[rId] || RUNNER_COLORS[1];
+                    return `<span class="inline-block px-2 py-0.5 rounded border text-[11px] font-bold mr-1 mb-0.5 ${c.badge}">${getStudentDisplayName(rId, true)}</span>`;
+                }).join('');
+
+                const maxShots = (lap.runners || []).length * 5;
+                const hits = getLapShootingScore(lap);
+                const pen = getLapEffectivePenalty(lap);
+
+                const tr = document.createElement('tr');
+                tr.className = `hover:bg-slate-800/70 cursor-pointer transition ${lap.lapNumber === state.currentLap ? 'bg-slate-800/90' : ''}`;
+                tr.onclick = () => jumpToLap(lap.lapNumber);
+
+                tr.innerHTML = `
+                    <td class="p-3 text-center font-black text-white">${lap.lapNumber}</td>
+                    <td class="p-3">${shooting ? '<span class="text-amber-400 font-bold">🎯 Tir</span>' : '<span class="text-slate-400">Course</span>'}</td>
+                    <td class="p-3">${runnersBadges}</td>
+                    <td class="p-3 text-center font-mono font-bold ${shooting ? 'text-amber-300' : 'text-slate-600'}">${shooting ? `${hits}/${maxShots}` : '-'}</td>
+                    <td class="p-3 text-center font-bold ${pen > 0 ? 'text-red-400' : 'text-slate-400'}">${shooting ? `${pen} tr` : '-'}</td>
+                    <td class="p-3 text-center">${lap.validated ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">Validé</span>' : '<span class="text-slate-500 text-[10px]">En attente</span>'}</td>
+                    <td class="p-3 text-right"><button type="button" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white font-bold text-[11px]">Éditer</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderAll() {
+            renderConfigAndStudents();
+            renderDashboard();
+            renderQuickEntry();
+            renderLapsGrid();
+        }
+
+        // --- PRINT, PDF & GOOGLE DRIVE EXPORT ---
+        function getGeneratedPdfFilename() {
+            const n = state.config.teamSize;
+            const names = [];
+            for (let id = 1; id <= n; id++) {
+                const raw = (state.students[id].firstName || `Eleve${id}`).trim();
+                const clean = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '');
+                if (clean) names.push(clean);
+            }
+            const today = new Date().toISOString().slice(0, 10);
+            return `Biathlon_${names.join('_') || 'Equipe'}_${today}.pdf`;
+        }
+
+        function populatePrintSheet() {
+            const stats = computeStats();
+            const n = state.config.teamSize;
+
+            document.getElementById('pdf-filename-preview').textContent = getGeneratedPdfFilename();
+            document.getElementById('print-subtitle').innerHTML =
+                `Équipe de ${n} élèves - Classe de 5ème (Piste <span id="print-lap-len">${state.config.lapDistanceMeters}</span>m • Durée ${state.config.durationMinutes} min)`;
+            document.getElementById('print-date').textContent = new Date().toLocaleDateString('fr-FR');
+
+            for (let id = 1; id <= 5; id++) {
+                const nameEl = document.getElementById(`print-s${id}-name`);
+                const vmaEl = document.getElementById(`print-s${id}-vma`);
+                if (id <= n) {
+                    nameEl.classList.remove('hidden');
+                    vmaEl.classList.remove('hidden');
+                    nameEl.textContent = `E${id} : ${getStudentDisplayName(id)}`;
+                    vmaEl.textContent = `E${id} : ${Number(state.students[id].vma).toFixed(1)} km/h`;
+                } else {
+                    nameEl.classList.add('hidden');
+                    vmaEl.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('print-team-avg-vma').textContent = `VMA Moyenne : ${stats.avgVma.toFixed(2)} km/h`;
+            document.getElementById('print-team-dist').textContent =
+                `Distance Totale : ${Math.round(stats.teamTotalDist)} m (${(stats.teamTotalDist / 1000).toFixed(2)} km)`;
+            document.getElementById('print-theo-dist').textContent =
+                `Contrat VMA (${state.config.durationMinutes} min, ${stats.simultaneousRunners} coureurs) : ${Math.round(stats.theoDistMeters)} m`;
+            document.getElementById('print-vma-ratio').textContent =
+                `Rapport VMA : ${stats.vmaRatioPct.toFixed(1)} %`;
+            document.getElementById('print-penalty-mode').textContent = state.config.countPenaltiesInDistance
+                ? `Pénalités incluses (${state.config.penaltyLapMeters}m / tour)`
+                : 'Pénalités non incluses dans la distance';
+            document.getElementById('print-team-shooting').textContent =
+                `Réussite Tir Équipe : ${stats.teamShootingPct.toFixed(1)}% (${stats.teamTotalHits}/${stats.teamTotalShots})`;
+
+            const studentsTbody = document.getElementById('print-students-tbody');
+            studentsTbody.innerHTML = '';
+            for (let id = 1; id <= n; id++) {
+                const st = stats.studentStats[id];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-1.5 border border-black font-bold">${getStudentDisplayName(id)}</td>
+                    <td class="p-1.5 border border-black text-center">${Number(state.students[id].vma).toFixed(1)} km/h</td>
+                    <td class="p-1.5 border border-black text-center">${st.normalLaps}</td>
+                    <td class="p-1.5 border border-black text-center">${Math.round(st.normalDist)} m</td>
+                    <td class="p-1.5 border border-black text-center">${st.penaltyLaps}</td>
+                    <td class="p-1.5 border border-black text-center">${Math.round(st.penaltyDist)} m</td>
+                    <td class="p-1.5 border border-black text-center font-bold">${Math.round(st.totalDist)} m</td>
+                    <td class="p-1.5 border border-black text-center font-bold">${st.shotsAttempted > 0 ? `${st.shootingPct.toFixed(1)}% (${st.shotsMade}/${st.shotsAttempted})` : '-'}</td>
+                `;
+                studentsTbody.appendChild(tr);
+            }
+
+            const lapsTbody = document.getElementById('print-laps-tbody');
+            lapsTbody.innerHTML = '';
+            for (let row = 0; row < 20; row++) {
+                const leftLap = state.laps[row];
+                const rightLap = state.laps[row + 20];
+
+                const formatCell = (l) => {
+                    if (!l || !l.validated) {
+                        const rNames = (l ? l.runners : []).map(id => getStudentDisplayName(id, true)).join(', ');
+                        return `<td class="p-1 border border-black text-center font-bold">${l.lapNumber}</td>
+                                <td class="p-1 border border-black text-gray-400">${rNames}</td>
+                                <td class="p-1 border border-black text-center text-gray-400">-</td>
+                                <td class="p-1 border border-black text-center text-gray-400">-</td>`;
+                    }
+                    const shooting = isShootingLap(l.lapNumber);
+                    const rNames = l.runners.map(id => getStudentDisplayName(id, true)).join(', ');
+                    const tirTxt = shooting ? `${getLapShootingScore(l)}/${l.runners.length * 5}` : '-';
+                    const penTxt = shooting ? `${getLapEffectivePenalty(l)} tr` : '-';
+                    return `<td class="p-1 border border-black text-center font-bold">${l.lapNumber}</td>
+                            <td class="p-1 border border-black">${rNames}</td>
+                            <td class="p-1 border border-black text-center font-semibold">${tirTxt}</td>
+                            <td class="p-1 border border-black text-center">${penTxt}</td>`;
+                };
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = formatCell(leftLap) + formatCell(rightLap);
+                lapsTbody.appendChild(tr);
+            }
+        }
+
+        function openPrintModal() {
+            populatePrintSheet();
+            document.getElementById('print-modal-container').classList.remove('hidden');
+        }
+
+        function closePrintModal() {
+            document.getElementById('print-modal-container').classList.add('hidden');
+        }
+
+        function triggerPrint() {
+            window.print();
+        }
+
+        function downloadDirectPDF() {
+            const element = document.getElementById('printable-sheet');
+            const filename = getGeneratedPdfFilename();
+            if (typeof html2pdf === 'undefined') {
+                showToast('Bibliothèque PDF indisponible, ouverture de l\'impression...', 'warning');
+                window.print();
+                return;
+            }
+            showToast('Génération du PDF en cours...', 'info');
+            const opt = {
+                margin: 8,
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast(`PDF "${filename}" téléchargé !`, 'success');
+            }).catch(() => {
+                showToast('Erreur PDF, bascule vers l\'impression système.', 'warning');
+                window.print();
+            });
+        }
+
+        async function uploadPDFToGoogleDrive() {
+            const webhookUrl = (state.config.driveWebhookUrl || DEFAULT_WEBHOOK_URL).trim();
+            const filename = getGeneratedPdfFilename();
+            const btn = document.getElementById('btn-upload-drive');
+
+            if (!webhookUrl) {
+                downloadDirectPDF();
+                window.open(state.config.driveFolderUrl || DEFAULT_FOLDER_URL, '_blank', 'noopener');
+                return;
+            }
+
+            if (typeof html2pdf === 'undefined') {
+                showToast('Génération PDF indisponible hors ligne.', 'error');
+                return;
+            }
+
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Envoi Drive...</span>';
+            showToast('Création et envoi du PDF vers Google Drive...', 'info');
+
+            try {
+                const element = document.getElementById('printable-sheet');
+                const opt = {
+                    margin: 8,
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                const pdfDataUri = await html2pdf().set(opt).from(element).outputPdf('datauristring');
+
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        filename: filename,
+                        folderId: state.config.driveFolderId || DEFAULT_FOLDER_ID,
+                        data: pdfDataUri
+                    })
+                });
+
+                playBeep(880, 0.15);
+                showToast(`Fiche "${filename}" envoyée dans le Google Drive !`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Échec réseau Drive : téléchargement local du PDF en secours.', 'warning');
+                downloadDirectPDF();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        function copyTextReport() {
+            const stats = computeStats();
+            const n = state.config.teamSize;
+            let lines = [
+                `=== BILAN BIATHLON EPS 5ème (${new Date().toLocaleDateString('fr-FR')}) ===`,
+                `Durée : ${state.config.durationMinutes} min | Piste : ${state.config.lapDistanceMeters}m | VMA Moyenne : ${stats.avgVma.toFixed(2)} km/h`,
+                `Distance Cumulée Équipe : ${Math.round(stats.teamTotalDist)} m (${(stats.teamTotalDist / 1000).toFixed(2)} km)`,
+                `Contrat VMA : ${Math.round(stats.theoDistMeters)} m | Rapport VMA : ${stats.vmaRatioPct.toFixed(1)} %`,
+                `Réussite Tir Équipe : ${stats.teamShootingPct.toFixed(1)}% (${stats.teamTotalHits}/${stats.teamTotalShots})`,
+                '',
+                '--- DÉTAIL PAR ÉLÈVE ---'
+            ];
+            for (let id = 1; id <= n; id++) {
+                const st = stats.studentStats[id];
+                lines.push(
+                    `- ${getStudentDisplayName(id)} (VMA ${Number(state.students[id].vma).toFixed(1)}) : ${Math.round(st.totalDist)} m (${st.normalLaps} tours + ${st.penaltyLaps} pén.) | Tir : ${st.shotsAttempted > 0 ? st.shootingPct.toFixed(1) + '%' : 'N/A'}`
+                );
+            }
+            const temp = document.createElement('textarea');
+            temp.value = lines.join('\n');
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Bilan texte copié dans le presse-papier !', 'success');
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function () {
+            loadSavedState();
+            if (state.highContrast) {
+                document.body.classList.add('high-contrast');
+            }
+            const audioIcon = document.getElementById('audio-icon');
+            if (audioIcon && !state.audioEnabled) {
+                audioIcon.className = 'fa-solid fa-volume-xmark text-slate-500';
+            }
+            renderAll();
+            renderTimer();
+        };
+    </script>
+</body>
+</html>

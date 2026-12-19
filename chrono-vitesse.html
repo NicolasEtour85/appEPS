@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChronoFinish Pro — Chronométrage Vidéo Photo-Finish</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            carbon: {
+              950: '#070a0f',
+              900: '#0d121b',
+              850: '#131b28',
+              800: '#1a2434',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Stylisation personnalisée de la molette de précision et des contrôles tactiles */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #070a0f;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Molette tactile crantée */
+    .jog-wheel-surface {
+      background: linear-gradient(
+        90deg,
+        #070a0f 0%,
+        #162030 18%,
+        #223047 50%,
+        #162030 82%,
+        #070a0f 100%
+      );
+      box-shadow:
+        inset 0 2px 6px rgba(255, 255, 255, 0.08),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.75),
+        0 6px 20px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+      user-select: none;
+      cursor: ew-resize;
+    }
+
+    .jog-wheel-surface:active {
+      cursor: grabbing;
+    }
+
+    .jog-tick-major {
+      width: 2px;
+      height: 26px;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .jog-tick-minor {
+      width: 1.5px;
+      height: 14px;
+      background-color: rgba(148, 163, 184, 0.42);
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    /* Curseur timeline vidéo */
+    input[type='range'].chrono-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type='range'].chrono-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+
+    input[type='range'].chrono-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      margin-top: -5px;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+
+    input[type='range'].chrono-slider::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+
+    input[type='range'].chrono-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Effet de flash lors de l'enregistrement d'un passage */
+    @keyframes recordPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.65);
+      }
+      100% {
+        box-shadow: 0 0 0 16px rgba(249, 115, 22, 0);
+      }
+    }
+
+    .pulse-recorded {
+      animation: recordPulse 0.45s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+ <!-- ==================== EN-TÊTE STYLE ACROSCORE & PARCOURS 3 ÉTAPES ==================== -->
+  <header class="sticky top-0 z-40 bg-carbon-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <!-- Ligne supérieure : Identité, statut & actions globales -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Bloc gauche : Accueil + Icône + Titre + Badge statut + Bouton son -->
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href="index.html"
+          title="Retour au portail d'accueil"
+          aria-label="Accueil"
+          class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 flex items-center justify-center shadow-lg shrink-0 hover:scale-[1.03] active:scale-[0.98] transition-transform"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+        </a>
+
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">
+              ChronoFinish <span class="text-emerald-400">Pro</span>
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950/90 text-emerald-400 border border-emerald-500/35">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Précision 1/1000s
+            </span>
+            <button id="btn-toggle-sound" type="button" title="Activer/Couper le clic sonore de la molette" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+              <svg id="icon-sound-on" class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <svg id="icon-sound-off" class="w-3.5 h-3.5 text-slate-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+              </svg>
+              <span id="sound-btn-label">Son : ON</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Chronométrage vidéo photo-finish • EPS & Athlétisme</p>
+        </div>
+      </div>
+
+      <!-- Bloc droit : Téléchargement app & Réinitialisation -->
+      <div class="flex items-center gap-2">
+        <button id="btn-download-app" type="button" title="Télécharger l'application autonome (.html)" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-white transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>App autonome (.html)</span>
+        </button>
+
+        <button id="btn-reset-all" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-indigo-500/20 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Nouvelle course</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ligne inférieure : Barre d'étapes bien visible (Vidéo => Départ => Arrivée) -->
+    <div class="border-t border-slate-800/80 bg-carbon-950/60">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <nav aria-label="Étapes du chronométrage" class="inline-flex flex-wrap items-center gap-1.5 bg-carbon-950 p-1.5 rounded-2xl border border-slate-800 shadow-inner w-full lg:w-auto">
+          <button id="nav-step-1" type="button" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-md shadow-emerald-600/25">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>1. Vidéo</span>
+          </button>
+
+          <span class="text-slate-500 font-extrabold text-xs sm:text-sm px-0.5 select-none" aria-hidden="true">➔</span>
+
+          <button id="nav-step-2" type="button" disabled class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-400 disabled:opacity-45 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+            </svg>
+            <span>2. Départ</span>
+          </button>
+
+          <span class="text-slate-500 font-extrabold text-xs sm:text-sm px-0.5 select-none" aria-hidden="true">➔</span>
+
+          <button id="nav-step-3" type="button" disabled class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-400 disabled:opacity-45 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>3. Arrivée</span>
+          </button>
+        </nav>
+
+        <div class="text-xs text-slate-400 flex items-center gap-2 px-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="header-step-status" class="font-medium">Mode actuel : 1. Filmer ou importer la vidéo de la course</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENU PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Barre de progression lors de la génération de la course simulée -->
+    <div id="sim-progress-box" class="hidden bg-carbon-900 border border-emerald-500/40 rounded-2xl p-4 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold">
+        <span class="text-emerald-400 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Génération de la vidéo de course simulée (60 ips)...
+        </span>
+        <span id="sim-progress-text" class="font-mono text-slate-300">0%</span>
+      </div>
+      <div class="w-full h-2 bg-carbon-950 rounded-full overflow-hidden">
+        <div id="sim-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- ==================== ÉTAPE 1 : ACQUISITION VIDÉO ==================== -->
+    <section id="step-1-view" class="space-y-5">
+      <!-- Rappel du protocole terrain -->
+      <div class="bg-carbon-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+            Protocole de prise de vue
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">
+            1. Filmez le starter au départ, puis pivotez de profil sur la ligne d'arrivée
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Dès que vous stoppez la vidéo après le dernier coureur, l'application ouvre automatiquement la molette de calage du départ.
+          </p>
+        </div>
+        <button id="btn-load-sim" type="button" class="shrink-0 w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-emerald-300 transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Tester avec une course simulée</span>
+        </button>
+      </div>
+
+      <!-- Grille principale : Caméra vs Importation -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        
+        <!-- Carte A : Caméra en direct / Caméra native -->
+        <div class="bg-carbon-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl">
+          <!-- État initial avant activation caméra -->
+          <div id="camera-placeholder" class="p-6 sm:p-8 flex-1 flex flex-col items-center justify-center text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-carbon-850 border border-slate-700/80 flex items-center justify-center text-emerald-400 shadow-inner">
+              <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+
+            <div class="space-y-1.5 max-w-md">
+              <h3 id="camera-title" class="text-lg font-extrabold text-white">Filmer la course</h3>
+              <p id="camera-desc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                Activez la caméra en direct ou utilisez l'appareil photo natif de votre tablette/smartphone pour capturer la course.
+              </p>
+            </div>
+
+            <!-- Boutons standards (hors iframe) -->
+            <div id="camera-standard-actions" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full max-w-md pt-1">
+              <button id="btn-enable-camera" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="btn-enable-camera-label">Activer la caméra en direct</span>
+              </button>
+
+              <label for="native-camera-input" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Caméra native</span>
+                <input id="native-camera-input" type="file" accept="video/*" capture="environment" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Boutons adaptés lorsque l'application est intégrée dans Google Sites -->
+            <div id="iframe-camera-actions" class="hidden flex-col items-center justify-center gap-2.5 w-full max-w-md pt-1">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full">
+                <label for="native-camera-input-iframe" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/25 cursor-pointer">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Filmer avec la caméra (Mobile / Tablette)</span>
+                  <input id="native-camera-input-iframe" type="file" accept="video/*" capture="environment" class="hidden" />
+                </label>
+
+                <button id="btn-download-from-card" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition">
+                  <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>App PC (.html)</span>
+                </button>
+              </div>
+
+              <button id="btn-force-inline-camera" type="button" class="text-[11px] text-slate-400 hover:text-emerald-300 underline underline-offset-2 pt-0.5 transition">
+                Tenter l'activation webcam en direct ici
+              </button>
+            </div>
+
+            <!-- Message d'erreur explicatif -->
+            <div id="camera-error-box" class="hidden w-full max-w-md text-left text-xs text-red-200 bg-red-950/75 border border-red-500/45 rounded-xl p-3.5 space-y-2.5">
+              <p id="camera-error-msg" class="leading-relaxed"></p>
+              <div id="camera-error-actions" class="hidden pt-0.5 flex flex-wrap gap-2">
+                <button id="btn-download-from-error" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>Télécharger ChronoFinish_Pro.html (Webcam PC)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flux caméra en direct (affiché une fois activé) -->
+          <div id="live-camera-wrapper" class="hidden flex-col">
+            <div class="relative bg-black aspect-video w-full overflow-hidden">
+              <video id="live-video" autoplay playsinline muted class="w-full h-full object-contain"></video>
+
+              <!-- Repère d'alignement central pour la ligne d'arrivée -->
+              <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-red-500/80 shadow-[0_0_8px_rgba(239,68,68,0.9)]">
+                <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-red-600/90 text-[10px] font-mono font-bold text-white uppercase tracking-wider whitespace-nowrap">
+                  Axe Ligne
+                </span>
+              </div>
+
+              <!-- Badge REC -->
+              <div id="rec-indicator" class="hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-red-600 text-white font-mono text-xs font-extrabold flex items-center gap-1.5 shadow-lg">
+                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                <span>REC</span>
+                <span id="rec-timer">00:00.0</span>
+              </div>
+            </div>
+
+            <!-- Contrôles d'enregistrement caméra -->
+            <div class="p-4 bg-carbon-950 border-t border-slate-800 space-y-3">
+              <div class="flex items-center gap-2">
+                <select id="camera-device-select" aria-label="Choisir la caméra" class="flex-1 bg-carbon-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-emerald-500">
+                  <option value="">Caméra par défaut</option>
+                </select>
+                <button id="btn-switch-camera" type="button" title="Basculer caméra avant/arrière" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+                  Inverser
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button id="btn-start-rec" type="button" class="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-red-600/25">
+                  <span class="w-3 h-3 rounded-full bg-white"></span>
+                  <span>Démarrer l'enregistrement</span>
+                </button>
+
+                <button id="btn-stop-rec" type="button" class="hidden flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/25">
+                  <span class="w-3 h-3 rounded-sm bg-slate-950"></span>
+                  <span>Stopper & Caler le départ</span>
+                </button>
+
+                <button id="btn-cancel-camera" type="button" class="py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">
+                  Fermer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carte B : Importer une vidéo existante -->
+        <div id="dropzone" class="bg-carbon-900 border-2 border-dashed border-slate-700/90 hover:border-emerald-500/60 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-4 transition cursor-pointer shadow-xl">
+          <div class="w-14 h-14 rounded-2xl bg-carbon-850 border border-slate-700/80 flex items-center justify-center text-sky-400 shadow-inner">
+            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+
+          <div class="space-y-1.5 max-w-md">
+            <h3 class="text-lg font-extrabold text-white">Importer une vidéo enregistrée</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Glissez-déposez un fichier vidéo ici ou parcourez votre appareil. Compatible avec les vidéos haute vitesse (60, 120 ou 240 ips) au format MP4, MOV ou WebM.
+            </p>
+          </div>
+
+          <label for="video-file-input" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-sky-500/20 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Choisir un fichier vidéo</span>
+            <input id="video-file-input" type="file" accept="video/*" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ÉTAPES 2 & 3 : ANALYSE & CHRONOMÉTRAGE ==================== -->
+    <section id="analysis-workspace" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- COLONNE GAUCHE (7 cols) : Lecteur Vidéo + Ligne Photo-Finish + Molette de Précision -->
+      <div class="lg:col-span-7 space-y-4">
+        
+        <!-- Lecteur Vidéo & Superpositions Photo-Finish -->
+        <div class="bg-carbon-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+          <div id="video-viewport" class="relative bg-black aspect-video w-full overflow-hidden flex items-center justify-center select-none">
+            <video id="analysis-video" playsinline preload="auto" class="w-full h-full object-contain transition-transform duration-150 origin-center"></video>
+
+            <!-- Ligne d'arrivée laser verticale -->
+            <div id="finish-line-overlay" class="pointer-events-none absolute inset-y-0 w-0.5 bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.95)]" style="left: 50%;">
+              <span id="finish-line-label" class="absolute top-2.5 left-2 px-1.5 py-0.5 rounded bg-red-600/95 text-[10px] font-mono font-extrabold text-white uppercase tracking-wider shadow">
+                Ligne d'arrivée
+              </span>
+            </div>
+
+            <!-- HUD supérieur gauche : Repère Départ & Temps Écoulé -->
+            <div class="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
+              <div id="hud-badge-start" class="hidden px-2.5 py-1 rounded-lg bg-carbon-950/85 backdrop-blur border border-emerald-500/40 text-[11px] font-mono text-emerald-300">
+                Départ : <strong id="hud-start-value">00:00.000</strong>
+              </div>
+              <div id="hud-badge-elapsed" class="hidden px-2.5 py-1 rounded-lg bg-carbon-950/90 backdrop-blur border border-orange-500/50 text-[11px] font-mono text-orange-300">
+                Course : <strong id="hud-elapsed-value">00:00.000</strong>
+              </div>
+            </div>
+
+            <!-- HUD inférieur droit : Timecode brut de la vidéo -->
+            <div class="pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur border border-slate-700/70 font-mono text-xs font-bold text-slate-200 tabular-nums">
+              Vidéo <span id="hud-video-time">00:00.000</span>
+            </div>
+          </div>
+
+          <!-- Barre de lecture & réglages visuels -->
+          <div class="p-3.5 bg-carbon-950/90 border-t border-slate-800 space-y-3">
+            <!-- Lecture / Pause + Barre de progression -->
+            <div class="flex items-center gap-3">
+              <button id="btn-play-pause" type="button" aria-label="Lecture ou Pause" class="w-10 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 transition shadow">
+                <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+              </button>
+
+              <input id="timeline-scrubber" type="range" min="0" max="10" step="0.001" value="0" aria-label="Position dans la vidéo" class="chrono-slider flex-1" />
+            </div>
+
+            <!-- Vitesses de ralenti + Outils ligne/loupe -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div id="speed-controls" class="flex items-center gap-1 bg-carbon-900 p-1 rounded-xl border border-slate-800">
+                <button type="button" data-speed="0.1" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">0.1x</button>
+                <button type="button" data-speed="0.25" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">0.25x</button>
+                <button type="button" data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-slate-400 hover:text-white transition">0.5x</button>
+                <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-slate-700 text-white transition">1.0x</button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button id="btn-toggle-line" type="button" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-bold transition">
+                  Ligne : ON
+                </button>
+                <button id="btn-toggle-zoom" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">
+                  Zoom 2.5x
+                </button>
+              </div>
+            </div>
+
+            <!-- Réglage position horizontale de la ligne d'arrivée -->
+            <div class="flex items-center gap-3 pt-1 border-t border-slate-800/80">
+              <label for="line-pos-slider" class="text-[11px] font-semibold text-slate-400 whitespace-nowrap">
+                Position ligne :
+              </label>
+              <input id="line-pos-slider" type="range" min="10" max="90" step="0.5" value="50" class="chrono-slider flex-1" />
+              <span id="line-pos-value" class="font-mono text-[11px] text-slate-300 w-9 text-right">50%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOLETTE DE PRÉCISION TACTILE -->
+        <div class="bg-carbon-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Molette de précision image par image
+              </h3>
+              <p class="text-[11px] text-slate-400">Glissez horizontalement, utilisez la molette souris ou les flèches ◀ ▶</p>
+            </div>
+
+            <!-- Sélecteur de sensibilité de la molette -->
+            <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-slate-800">
+              <button id="jog-mode-fine" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition">
+                Fin (1/1000s)
+              </button>
+              <button id="jog-mode-coarse" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
+                Rapide
+              </button>
+            </div>
+          </div>
+
+          <!-- Cylindre cranté interactif -->
+          <div id="jog-wheel" class="jog-wheel-surface relative h-14 rounded-2xl border border-slate-700/80 overflow-hidden flex items-center justify-center">
+            <!-- Repère fixe central -->
+            <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-amber-400 z-10 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></div>
+            <!-- Piste de crans animée -->
+            <div id="jog-ticks-track" class="flex items-center gap-3 will-change-transform"></div>
+          </div>
+
+          <!-- Boutons de pas calibrés -->
+          <div class="grid grid-cols-4 gap-2">
+            <button id="btn-step-back-coarse" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-950 hover:bg-slate-800 border border-slate-800 font-mono text-xs font-bold text-slate-200 transition active:scale-95">
+              -0.100s
+            </button>
+            <button id="btn-step-back-frame" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-850 hover:bg-slate-800 border border-slate-700 font-mono text-xs font-extrabold text-emerald-300 transition active:scale-95">
+              ◀ -1 img
+            </button>
+            <button id="btn-step-fwd-frame" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-850 hover:bg-slate-800 border border-slate-700 font-mono text-xs font-extrabold text-emerald-300 transition active:scale-95">
+              +1 img ▶
+            </button>
+            <button id="btn-step-fwd-coarse" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-950 hover:bg-slate-800 border border-slate-800 font-mono text-xs font-bold text-slate-200 transition active:scale-95">
+              +0.100s
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLONNE DROITE (5 cols) : Étape 2 (Calage Départ) OU Étape 3 (Pointage & Classement) -->
+      <div class="lg:col-span-5 space-y-4">
+        
+        <!-- ==================== PANNEAU ÉTAPE 2 : CALAGE DU DÉPART ==================== -->
+        <div id="step-2-panel" class="bg-carbon-900 border border-slate-800 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Étape 2 sur 3 • Calage du départ
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">
+              Positionnez la vidéo sur l'instant exact du départ
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Utilisez la molette de précision pour repérer la flamme/fumée du pistolet du starter ou le premier mouvement de départ des coureurs.
+            </p>
+          </div>
+
+          <div class="bg-carbon-950 border border-slate-800 rounded-2xl p-4 text-center space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Repère vidéo sélectionné</span>
+            <div id="start-preview-timecode" class="font-mono text-3xl sm:text-4xl font-extrabold text-white tabular-nums py-1">
+              00:00.000
+            </div>
+            <p class="text-xs text-slate-400 font-mono">
+              Soit <span id="start-preview-seconds" class="text-emerald-400 font-bold">0.000 s</span> depuis le début de la vidéo
+            </p>
+          </div>
+
+          <button id="btn-confirm-start" type="button" class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Valider ce départ (T = 0.000s)</span>
+          </button>
+        </div>
+
+        <!-- ==================== PANNEAU ÉTAPE 3 : POINTAGE DES ARRIVÉES ==================== -->
+        <div id="step-3-panel" class="hidden space-y-4">
+          
+          <!-- Carte Chrono de course & Enregistrement d'un coureur -->
+          <div class="bg-carbon-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-400">
+                <span class="w-2 h-2 rounded-full bg-orange-400"></span> Étape 3 sur 3 • Pointage Arrivées
+              </span>
+              <button id="btn-recalibrate-start" type="button" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
+                Recaler le départ (<span id="mini-start-time" class="font-mono tabular-nums">00:00.000</span>)
+              </button>
+            </div>
+
+            <!-- Double affichage temporel : Chrono officiel de course -->
+            <div id="race-chrono-box" class="bg-carbon-950 border border-emerald-500/35 rounded-2xl p-4 text-center space-y-1 transition-colors">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Temps écoulé depuis le départ</span>
+              <div id="race-elapsed-main" class="font-mono text-4xl sm:text-5xl font-extrabold text-emerald-400 tabular-nums tracking-tight py-1">
+                00:00.000
+              </div>
+              <div class="flex items-center justify-center gap-3 text-xs font-mono text-slate-400 tabular-nums">
+                <span>Soit <strong id="race-elapsed-seconds" class="text-white">0.000 s</strong></span>
+                <span class="text-slate-600">•</span>
+                <span>Vidéo : <span id="race-raw-secondary" class="text-slate-300">00:00.000</span></span>
+              </div>
+            </div>
+
+            <!-- Saisie dossard / nom + Validation du passage -->
+            <div class="space-y-2.5">
+              <label for="runner-name-input" class="block text-xs font-semibold text-slate-300">
+                Nom ou numéro de dossard du coureur sur la ligne :
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="runner-name-input"
+                  type="text"
+                  value="Coureur #1"
+                  placeholder="Ex: Dossard 104 - Lucas"
+                  class="flex-1 px-3.5 py-3 rounded-xl bg-carbon-950 border border-slate-700 focus:border-emerald-500 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition"
+                />
+                <button
+                  id="btn-record-finish"
+                  type="button"
+                  class="px-5 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition whitespace-nowrap"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>Enregistrer le passage</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carte Classement & Exportation -->
+          <div class="bg-carbon-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+            <div class="px-4 py-3 bg-carbon-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-sm text-white">Classement officiel</h3>
+                <span id="runners-count-badge" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-800 text-emerald-400">0</span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="btn-copy-results"
+                  type="button"
+                  disabled
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-xs font-semibold text-slate-200 transition"
+                >
+                  <svg class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                  </svg>
+                  <span>Copier</span>
+                </button>
+
+                <button
+                  id="btn-export-csv"
+                  type="button"
+                  disabled
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:pointer-events-none border border-emerald-500/40 text-xs font-bold text-emerald-300 transition"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- État vide -->
+            <div id="results-empty-state" class="p-6 text-center space-y-1.5">
+              <p class="text-xs font-semibold text-slate-300">Aucun coureur enregistré pour le moment</p>
+              <p class="text-[11px] text-slate-500">
+                Calez le buste d'un coureur sur la ligne d'arrivée avec la molette, puis cliquez sur « Enregistrer le passage ».
+              </p>
+            </div>
+
+            <!-- Tableau des résultats -->
+            <div id="results-table-wrapper" class="hidden overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-carbon-950/40">
+                    <th class="py-2.5 px-3">Rg</th>
+                    <th class="py-2.5 px-3">Coureur</th>
+                    <th class="py-2.5 px-3">Temps</th>
+                    <th class="py-2.5 px-3">Écart</th>
+                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="results-tbody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALE DE CONFIRMATION PERSONNALISÉE ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-carbon-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 id="confirm-modal-title" class="text-base font-extrabold text-white">Confirmer l'action</h3>
+      <p id="confirm-modal-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+          Annuler
+        </button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-extrabold text-white transition">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFICATION TOAST ==================== -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-200 opacity-0 translate-y-3">
+    <div id="toast-box" class="px-4 py-2.5 rounded-xl bg-carbon-900/95 backdrop-blur border border-slate-700 text-xs sm:text-sm font-semibold text-white shadow-2xl flex items-center gap-2">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Message</span>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIQUE APPLICATIVE ==================== -->
+  <script>
+    // Capture immédiate du code HTML initial propre pour permettre le téléchargement autonome
+    const INITIAL_PAGE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    (function () {
+      'use strict';
+
+      // État global de l'application
+      const state = {
+        step: 1,
+        videoUrl: null,
+        startTime: null,
+        runners: [],
+        nextRunnerIndex: 1,
+        jogSensitivity: 'fine', // 'fine' (1ms/px) ou 'coarse' (10ms/px)
+        jogVisualOffset: 0,
+        soundEnabled: true,
+        lineVisible: true,
+        zoomActive: false,
+        playbackRate: 1,
+        cameraStream: null,
+        mediaRecorder: null,
+        recordedChunks: [],
+        recStartTime: 0,
+        recTimerInterval: null,
+        facingMode: 'environment',
+        isEmbedded: false,
+        pendingConfirmAction: null,
+      };
+
+      // Références DOM centralisées
+      const dom = {
+        navStep1: document.getElementById('nav-step-1'),
+        navStep2: document.getElementById('nav-step-2'),
+        navStep3: document.getElementById('nav-step-3'),
+        headerStepStatus: document.getElementById('header-step-status'),
+        btnToggleSound: document.getElementById('btn-toggle-sound'),
+        iconSoundOn: document.getElementById('icon-sound-on'),
+        iconSoundOff: document.getElementById('icon-sound-off'),
+        soundBtnLabel: document.getElementById('sound-btn-label'),
+        btnDownloadApp: document.getElementById('btn-download-app'),
+        btnResetAll: document.getElementById('btn-reset-all'),
+
+        simProgressBox: document.getElementById('sim-progress-box'),
+        simProgressBar: document.getElementById('sim-progress-bar'),
+        simProgressText: document.getElementById('sim-progress-text'),
+
+        step1View: document.getElementById('step-1-view'),
+        btnLoadSim: document.getElementById('btn-load-sim'),
+        cameraPlaceholder: document.getElementById('camera-placeholder'),
+        cameraTitle: document.getElementById('camera-title'),
+        cameraDesc: document.getElementById('camera-desc'),
+        cameraStandardActions: document.getElementById('camera-standard-actions'),
+        btnEnableCamera: document.getElementById('btn-enable-camera'),
+        btnEnableCameraLabel: document.getElementById('btn-enable-camera-label'),
+        nativeCameraInput: document.getElementById('native-camera-input'),
+        iframeCameraActions: document.getElementById('iframe-camera-actions'),
+        nativeCameraInputIframe: document.getElementById('native-camera-input-iframe'),
+        btnDownloadFromCard: document.getElementById('btn-download-from-card'),
+        btnForceInlineCamera: document.getElementById('btn-force-inline-camera'),
+        cameraErrorBox: document.getElementById('camera-error-box'),
+        cameraErrorMsg: document.getElementById('camera-error-msg'),
+        cameraErrorActions: document.getElementById('camera-error-actions'),
+        btnDownloadFromError: document.getElementById('btn-download-from-error'),
+
+        liveCameraWrapper: document.getElementById('live-camera-wrapper'),
+        liveVideo: document.getElementById('live-video'),
+        recIndicator: document.getElementById('rec-indicator'),
+        recTimer: document.getElementById('rec-timer'),
+        cameraDeviceSelect: document.getElementById('camera-device-select'),
+        btnSwitchCamera: document.getElementById('btn-switch-camera'),
+        btnStartRec: document.getElementById('btn-start-rec'),
+        btnStopRec: document.getElementById('btn-stop-rec'),
+        btnCancelCamera: document.getElementById('btn-cancel-camera'),
+
+        dropzone: document.getElementById('dropzone'),
+        videoFileInput: document.getElementById('video-file-input'),
+
+        analysisWorkspace: document.getElementById('analysis-workspace'),
+        analysisVideo: document.getElementById('analysis-video'),
+        finishLineOverlay: document.getElementById('finish-line-overlay'),
+        hudBadgeStart: document.getElementById('hud-badge-start'),
+        hudStartValue: document.getElementById('hud-start-value'),
+        hudBadgeElapsed: document.getElementById('hud-badge-elapsed'),
+        hudElapsedValue: document.getElementById('hud-elapsed-value'),
+        hudVideoTime: document.getElementById('hud-video-time'),
+
+        btnPlayPause: document.getElementById('btn-play-pause'),
+        iconPlay: document.getElementById('icon-play'),
+        iconPause: document.getElementById('icon-pause'),
+        timelineScrubber: document.getElementById('timeline-scrubber'),
+        speedControls: document.getElementById('speed-controls'),
+        btnToggleLine: document.getElementById('btn-toggle-line'),
+        btnToggleZoom: document.getElementById('btn-toggle-zoom'),
+        linePosSlider: document.getElementById('line-pos-slider'),
+        linePosValue: document.getElementById('line-pos-value'),
+
+        jogModeFine: document.getElementById('jog-mode-fine'),
+        jogModeCoarse: document.getElementById('jog-mode-coarse'),
+        jogWheel: document.getElementById('jog-wheel'),
+        jogTicksTrack: document.getElementById('jog-ticks-track'),
+        btnStepBackCoarse: document.getElementById('btn-step-back-coarse'),
+        btnStepBackFrame: document.getElementById('btn-step-back-frame'),
+        btnStepFwdFrame: document.getElementById('btn-step-fwd-frame'),
+        btnStepFwdCoarse: document.getElementById('btn-step-fwd-coarse'),
+
+        step2Panel: document.getElementById('step-2-panel'),
+        startPreviewTimecode: document.getElementById('start-preview-timecode'),
+        startPreviewSeconds: document.getElementById('start-preview-seconds'),
+        btnConfirmStart: document.getElementById('btn-confirm-start'),
+
+        step3Panel: document.getElementById('step-3-panel'),
+        btnRecalibrateStart: document.getElementById('btn-recalibrate-start'),
+        miniStartTime: document.getElementById('mini-start-time'),
+        raceChronoBox: document.getElementById('race-chrono-box'),
+        raceElapsedMain: document.getElementById('race-elapsed-main'),
+        raceElapsedSeconds: document.getElementById('race-elapsed-seconds'),
+        raceRawSecondary: document.getElementById('race-raw-secondary'),
+        runnerNameInput: document.getElementById('runner-name-input'),
+        btnRecordFinish: document.getElementById('btn-record-finish'),
+        runnersCountBadge: document.getElementById('runners-count-badge'),
+        btnCopyResults: document.getElementById('btn-copy-results'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+        resultsEmptyState: document.getElementById('results-empty-state'),
+        resultsTableWrapper: document.getElementById('results-table-wrapper'),
+        resultsTbody: document.getElementById('results-tbody'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmModalTitle: document.getElementById('confirm-modal-title'),
+        confirmModalDesc: document.getElementById('confirm-modal-desc'),
+        btnConfirmCancel: document.getElementById('btn-confirm-cancel'),
+        btnConfirmOk: document.getElementById('btn-confirm-ok'),
+
+        toastContainer: document.getElementById('toast-container'),
+        toastDot: document.getElementById('toast-dot'),
+        toastMessage: document.getElementById('toast-message'),
+      };
+
+      // ==================== UTILITAIRES TEMPORELS & AUDIO ====================
+
+      function formatTimecode(seconds) {
+        const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+        const totalMs = Math.round(safe * 1000);
+        const mins = Math.floor(totalMs / 60000);
+        const secs = Math.floor((totalMs % 60000) / 1000);
+        const ms = totalMs % 1000;
+        return (
+          String(mins).padStart(2, '0') +
+          ':' +
+          String(secs).padStart(2, '0') +
+          '.' +
+          String(ms).padStart(3, '0')
+        );
+      }
+
+      function formatSecondsDecimal(seconds) {
+        const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+        return safe.toFixed(3) + ' s';
+      }
+
+      let audioCtx = null;
+      let lastTickAudioTime = 0;
+
+      function playMechanicalTick() {
+        if (!state.soundEnabled) return;
+        const now = performance.now();
+        if (now - lastTickAudioTime < 28) return;
+        lastTickAudioTime = now;
+
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(920, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(240, audioCtx.currentTime + 0.018);
+
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.018);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.02);
+        } catch (_) {
+          // Audio ignoré si bloqué par le navigateur
+        }
+      }
+
+      let toastTimeout = null;
+      function showToast(message, type = 'info') {
+        if (!dom.toastContainer || !dom.toastMessage) return;
+        dom.toastMessage.textContent = message;
+
+        if (type === 'success') {
+          dom.toastDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        } else if (type === 'error') {
+          dom.toastDot.className = 'w-2 h-2 rounded-full bg-red-400';
+        } else if (type === 'warning') {
+          dom.toastDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        } else {
+          dom.toastDot.className = 'w-2 h-2 rounded-full bg-sky-400';
+        }
+
+        dom.toastContainer.classList.remove('opacity-0', 'translate-y-3');
+        dom.toastContainer.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          dom.toastContainer.classList.add('opacity-0', 'translate-y-3');
+          dom.toastContainer.classList.remove('opacity-100', 'translate-y-0');
+        }, 3200);
+      }
+
+      function openConfirmModal(title, description, onConfirm) {
+        state.pendingConfirmAction = onConfirm;
+        dom.confirmModalTitle.textContent = title;
+        dom.confirmModalDesc.textContent = description;
+        dom.confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        state.pendingConfirmAction = null;
+        dom.confirmModal.classList.add('hidden');
+      }
+
+      // ==================== GESTION DES ÉTAPES & CHARGEMENT VIDÉO ====================
+
+      function setStep(targetStep) {
+        state.step = targetStep;
+
+        // Mise à jour des boutons de navigation (Vidéo ➔ Départ ➔ Arrivée)
+        const activeBtnClass =
+          'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-md shadow-emerald-600/25';
+        const completedBtnClass =
+          'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-900/60';
+        const availableBtnClass =
+          'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-200 hover:bg-slate-800';
+        const disabledBtnClass =
+          'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 disabled:opacity-45 disabled:cursor-not-allowed';
+
+        dom.navStep1.className =
+          targetStep === 1 ? activeBtnClass : state.videoUrl ? completedBtnClass : availableBtnClass;
+
+        dom.navStep2.disabled = !state.videoUrl;
+        dom.navStep2.className = !state.videoUrl
+          ? disabledBtnClass
+          : targetStep === 2
+          ? activeBtnClass
+          : state.startTime !== null
+          ? completedBtnClass
+          : availableBtnClass;
+
+        dom.navStep3.disabled = !state.videoUrl || state.startTime === null;
+        dom.navStep3.className =
+          !state.videoUrl || state.startTime === null
+            ? disabledBtnClass
+            : targetStep === 3
+            ? activeBtnClass
+            : availableBtnClass;
+
+        // Texte indicateur contextuel dans le bandeau
+        if (dom.headerStepStatus) {
+          if (targetStep === 1) {
+            dom.headerStepStatus.textContent = 'Mode actuel : 1. Filmer ou importer la vidéo de la course';
+          } else if (targetStep === 2) {
+            dom.headerStepStatus.textContent = "Mode actuel : 2. Caler la vidéo sur l'instant exact du départ";
+          } else if (targetStep === 3) {
+            dom.headerStepStatus.textContent = "Mode actuel : 3. Pointer le passage des coureurs sur la ligne d'arrivée";
+          }
+        }
+
+        // Affichage des vues correspondantes
+        if (targetStep === 1) {
+          dom.step1View.classList.remove('hidden');
+          dom.analysisWorkspace.classList.add('hidden');
+          dom.analysisWorkspace.classList.remove('grid');
+          if (!dom.analysisVideo.paused) {
+            dom.analysisVideo.pause();
+          }
+        } else {
+          dom.step1View.classList.add('hidden');
+          dom.analysisWorkspace.classList.remove('hidden');
+          dom.analysisWorkspace.classList.add('grid');
+
+          if (targetStep === 2) {
+            dom.step2Panel.classList.remove('hidden');
+            dom.step3Panel.classList.add('hidden');
+          } else if (targetStep === 3) {
+            dom.step2Panel.classList.add('hidden');
+            dom.step3Panel.classList.remove('hidden');
+          }
+          updateTelemetry();
+        }
+      }
+
+      function loadVideoSource(url, toastMsg) {
+        if (state.videoUrl && state.videoUrl !== url) {
+          try {
+            URL.revokeObjectURL(state.videoUrl);
+          } catch (_) {}
+        }
+
+        state.videoUrl = url;
+        state.startTime = null;
+        state.runners = [];
+        state.nextRunnerIndex = 1;
+        dom.runnerNameInput.value = 'Coureur #1';
+        renderResultsTable();
+
+        dom.hudBadgeStart.classList.add('hidden');
+        dom.hudBadgeElapsed.classList.add('hidden');
+
+        dom.analysisVideo.src = url;
+        dom.analysisVideo.playbackRate = state.playbackRate;
+        dom.analysisVideo.load();
+
+        setStep(2);
+        if (toastMsg) {
+          showToast(toastMsg, 'success');
+        }
+      }
+
+      // ==================== DÉTECTION IFRAME & CAMÉRA ====================
+
+      function detectEmbeddedIframe() {
+        let embedded = false;
+        try {
+          embedded = window.self !== window.top;
+        } catch (_) {
+          embedded = true;
+        }
+        state.isEmbedded = embedded;
+
+        if (embedded) {
+          dom.cameraStandardActions.classList.add('hidden');
+          dom.iframeCameraActions.classList.remove('hidden');
+          dom.iframeCameraActions.classList.add('flex');
+          dom.cameraTitle.textContent = 'Filmer avec votre appareil';
+          dom.cameraDesc.textContent =
+            'Sur smartphone ou tablette, appuyez sur le bouton vert pour ouvrir la caméra vidéo haute vitesse. Sur PC, téléchargez l’app autonome (.html).';
+        }
+      }
+
+      function downloadStandaloneHtmlApp() {
+        try {
+          const blob = new Blob([INITIAL_PAGE_HTML], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'ChronoFinish_Pro.html';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          showToast('ChronoFinish_Pro.html téléchargé ! Ouvrez ce fichier pour filmer en direct.', 'success');
+        } catch (err) {
+          showToast('Impossible de générer le téléchargement sur ce navigateur.', 'error');
+        }
+      }
+
+      async function refreshCameraDevicesList() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoInputs = devices.filter((d) => d.kind === 'videoinput');
+          const currentVal = dom.cameraDeviceSelect.value;
+
+          dom.cameraDeviceSelect.innerHTML = '';
+          if (videoInputs.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Caméra par défaut';
+            dom.cameraDeviceSelect.appendChild(opt);
+            return;
+          }
+
+          videoInputs.forEach((dev, idx) => {
+            const opt = document.createElement('option');
+            opt.value = dev.deviceId;
+            opt.textContent = dev.label || `Caméra #${idx + 1}`;
+            dom.cameraDeviceSelect.appendChild(opt);
+          });
+
+          if (currentVal && videoInputs.some((d) => d.deviceId === currentVal)) {
+            dom.cameraDeviceSelect.value = currentVal;
+          }
+        } catch (_) {}
+      }
+
+      function stopLiveCameraStream() {
+        if (state.recTimerInterval) {
+          clearInterval(state.recTimerInterval);
+          state.recTimerInterval = null;
+        }
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          try {
+            state.mediaRecorder.stop();
+          } catch (_) {}
+        }
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((track) => track.stop());
+          state.cameraStream = null;
+        }
+        dom.liveVideo.srcObject = null;
+        dom.recIndicator.classList.add('hidden');
+        dom.btnStartRec.classList.remove('hidden');
+        dom.btnStopRec.classList.add('hidden');
+        dom.liveCameraWrapper.classList.add('hidden');
+        dom.liveCameraWrapper.classList.remove('flex');
+        dom.cameraPlaceholder.classList.remove('hidden');
+      }
+
+      async function enableLiveCamera(deviceIdOverride) {
+        dom.cameraErrorBox.classList.add('hidden');
+        dom.cameraErrorActions.classList.add('hidden');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          dom.cameraErrorMsg.textContent =
+            'Votre navigateur ne prend pas en charge la webcam en direct ici. Utilisez le bouton « Caméra native » ou importez une vidéo.';
+          dom.cameraErrorBox.classList.remove('hidden');
+          return;
+        }
+
+        const originalLabel = dom.btnEnableCameraLabel.textContent;
+        dom.btnEnableCamera.disabled = true;
+        dom.btnEnableCameraLabel.textContent = 'Activation de la caméra...';
+
+        // Délai de sécurité pour ne jamais rester bloqué
+        let timedOut = false;
+        const safetyTimer = setTimeout(() => {
+          timedOut = true;
+          dom.btnEnableCamera.disabled = false;
+          dom.btnEnableCameraLabel.textContent = originalLabel;
+          dom.cameraErrorMsg.textContent =
+            'La caméra met trop de temps à répondre ou est bloquée par le cadre intégré (Google Sites). Utilisez « Caméra native » sur mobile/tablette ou téléchargez l’app PC (.html).';
+          dom.cameraErrorBox.classList.remove('hidden');
+          dom.cameraErrorActions.classList.remove('hidden');
+        }, 7000);
+
+        try {
+          if (state.cameraStream) {
+            state.cameraStream.getTracks().forEach((t) => t.stop());
+            state.cameraStream = null;
+          }
+
+          let stream = null;
+          const preferredConstraints = deviceIdOverride
+            ? { video: { deviceId: { exact: deviceIdOverride }, frameRate: { ideal: 60 } }, audio: false }
+            : { video: { facingMode: { ideal: state.facingMode }, frameRate: { ideal: 60 } }, audio: false };
+
+          try {
+            stream = await navigator.mediaDevices.getUserMedia(preferredConstraints);
+          } catch (_) {
+            // Repli ultra-compatible
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+
+          clearTimeout(safetyTimer);
+          if (timedOut) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+
+          state.cameraStream = stream;
+          dom.liveVideo.srcObject = stream;
+          await dom.liveVideo.play().catch(() => {});
+
+          await refreshCameraDevicesList();
+          const activeTrack = stream.getVideoTracks()[0];
+          if (activeTrack && activeTrack.getSettings && activeTrack.getSettings().deviceId) {
+            dom.cameraDeviceSelect.value = activeTrack.getSettings().deviceId;
+          }
+
+          dom.cameraPlaceholder.classList.add('hidden');
+          dom.liveCameraWrapper.classList.remove('hidden');
+          dom.liveCameraWrapper.classList.add('flex');
+          showToast('Caméra en direct prête ! Cadrez le starter puis la ligne d’arrivée.', 'success');
+        } catch (err) {
+          clearTimeout(safetyTimer);
+          if (timedOut) return;
+
+          const reason =
+            err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')
+              ? 'Accès caméra refusé par le navigateur ou par le cadre intégré Google Sites.'
+              : `Impossible d'accéder à la caméra (${err && err.message ? err.message : 'capteur occupé'}).`;
+
+          dom.cameraErrorMsg.textContent =
+            reason +
+            ' Sur mobile/tablette, utilisez le bouton « Caméra native ». Sur PC, téléchargez ChronoFinish_Pro.html pour l’ouvrir directement.';
+          dom.cameraErrorBox.classList.remove('hidden');
+          dom.cameraErrorActions.classList.remove('hidden');
+        } finally {
+          dom.btnEnableCamera.disabled = false;
+          dom.btnEnableCameraLabel.textContent = originalLabel;
+        }
+      }
+
+      function startLiveRecording() {
+        if (!state.cameraStream) return;
+
+        state.recordedChunks = [];
+        const mimeCandidates = [
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm',
+          'video/mp4',
+        ];
+        let chosenMime = '';
+        if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+          chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+        }
+
+        try {
+          state.mediaRecorder = chosenMime
+            ? new MediaRecorder(state.cameraStream, { mimeType: chosenMime })
+            : new MediaRecorder(state.cameraStream);
+        } catch (err) {
+          showToast('Enregistrement vidéo non supporté sur ce navigateur.', 'error');
+          return;
+        }
+
+        state.mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            state.recordedChunks.push(e.data);
+          }
+        };
+
+        state.mediaRecorder.onstop = () => {
+          const blobType = chosenMime || 'video/webm';
+          const videoBlob = new Blob(state.recordedChunks, { type: blobType });
+          const url = URL.createObjectURL(videoBlob);
+          stopLiveCameraStream();
+          loadVideoSource(url, 'Enregistrement terminé ! Calez maintenant le départ exact.');
+        };
+
+        state.mediaRecorder.start(100);
+        state.recStartTime = performance.now();
+
+        dom.recIndicator.classList.remove('hidden');
+        dom.btnStartRec.classList.add('hidden');
+        dom.btnStopRec.classList.remove('hidden');
+
+        state.recTimerInterval = setInterval(() => {
+          const elapsedSec = (performance.now() - state.recStartTime) / 1000;
+          const mins = Math.floor(elapsedSec / 60);
+          const secs = (elapsedSec % 60).toFixed(1).padStart(4, '0');
+          dom.recTimer.textContent = `${String(mins).padStart(2, '0')}:${secs}`;
+        }, 100);
+      }
+
+      function stopLiveRecording() {
+        if (state.recTimerInterval) {
+          clearInterval(state.recTimerInterval);
+          state.recTimerInterval = null;
+        }
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.stop();
+        }
+      }
+
+      // ==================== GÉNÉRATEUR DE COURSE SIMULÉE (60 IPS) ====================
+
+      async function generateSimulatedRace() {
+        if (typeof MediaRecorder === 'undefined') {
+          showToast('Votre navigateur ne supporte pas la génération vidéo.', 'error');
+          return;
+        }
+
+        dom.btnLoadSim.disabled = true;
+        dom.simProgressBox.classList.remove('hidden');
+        dom.simProgressBar.style.width = '0%';
+        dom.simProgressText.textContent = '0%';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 960;
+        canvas.height = 540;
+        const ctx = canvas.getContext('2d');
+
+        const fps = 60;
+        const durationSec = 8.0;
+        const totalFrames = fps * durationSec;
+        const gunTime = 1.2; // Départ exact à 1.200s
+
+        const runnersSpec = [
+          { bib: '104', color: '#ef4444', laneY: 220, finishTime: 4.65 },
+          { bib: '217', color: '#3b82f6', laneY: 270, finishTime: 4.82 },
+          { bib: '309', color: '#f59e0b', laneY: 320, finishTime: 5.15 },
+          { bib: '412', color: '#10b981', laneY: 370, finishTime: 5.48 },
+          { bib: '501', color: '#a855f7', laneY: 420, finishTime: 5.95 },
+        ];
+
+        const stream = canvas.captureStream(fps);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+          ? 'video/webm;codecs=vp8'
+          : 'video/webm';
+        const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 });
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const finishedPromise = new Promise((resolve) => {
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: mime });
+            resolve(URL.createObjectURL(blob));
+          };
+        });
+
+        recorder.start();
+
+        for (let frame = 0; frame <= totalFrames; frame++) {
+          const t = frame / fps;
+
+          // Fond piste & stade
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Piste athlétisme brique
+          ctx.fillStyle = '#9a3412';
+          ctx.fillRect(0, 185, canvas.width, 290);
+
+          // Lignes de couloirs
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 2;
+          for (let y = 185; y <= 475; y += 58) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+          }
+
+          if (t < 2.2) {
+            // Phase 1 : Vue sur le starter
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 22px Inter, sans-serif';
+            ctx.fillText('VUE STARTER — PRÉPAREZ-VOUS AU COUP DE PISTOLET', 36, 48);
+
+            // Silhouette starter
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(240, 250, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(226, 276, 28, 85);
+            // Bras levé tenant le pistolet
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(245, 290);
+            ctx.lineTo(315, 225);
+            ctx.stroke();
+
+            // Flash & Fumée au coup de feu (t >= 1.200s)
+            if (t >= gunTime) {
+              const dt = t - gunTime;
+              if (dt < 0.16) {
+                ctx.fillStyle = '#fb923c';
+                ctx.beginPath();
+                ctx.arc(335, 215, 38 - dt * 150, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(335, 215, 20, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              // Nuage de fumée blanche
+              ctx.fillStyle = `rgba(241, 245, 249, ${Math.max(0, 0.85 - dt * 0.6)})`;
+              ctx.beginPath();
+              ctx.arc(340 + dt * 25, 205 - dt * 35, 24 + dt * 40, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = '#34d399';
+              ctx.font = 'bold 28px JetBrains Mono, monospace';
+              ctx.fillText('PAN ! DÉPART OFFICIEL (1.200s)', 36, 92);
+            }
+          } else {
+            // Phase 2 : Vue de profil sur la ligne d'arrivée (X = 480)
+            const finishX = 480;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(finishX - 4, 185, 8, 290);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 20px Inter, sans-serif';
+            ctx.fillText("VUE DE PROFIL — LIGNE D'ARRIVÉE", 36, 48);
+
+            // Dessin des 5 coureurs traversant la ligne à finishTime
+            runnersSpec.forEach((r) => {
+              const runDuration = r.finishTime - gunTime;
+              const speedPxPerSec = 780 / runDuration;
+              const chestX = finishX + (t - r.finishTime) * speedPxPerSec;
+
+              if (chestX > -60 && chestX < canvas.width + 60) {
+                // Torse (avant du buste aligné sur chestX)
+                ctx.fillStyle = r.color;
+                ctx.fillRect(chestX - 24, r.laneY - 34, 24, 42);
+
+                // Tête
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.arc(chestX - 10, r.laneY - 46, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Jambes animées
+                const stride = Math.sin(t * 24 + r.laneY) * 16;
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(chestX - 12, r.laneY + 8);
+                ctx.lineTo(chestX - 12 + stride, r.laneY + 34);
+                ctx.moveTo(chestX - 12, r.laneY + 8);
+                ctx.lineTo(chestX - 12 - stride, r.laneY + 34);
+                ctx.stroke();
+
+                // Dossard
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px JetBrains Mono, monospace';
+                ctx.fillText('#' + r.bib, chestX - 24, r.laneY - 10);
+              }
+            });
+          }
+
+          // Incrustation timecode vidéo
+          ctx.fillStyle = 'rgba(0,0,0,0.65)';
+          ctx.fillRect(canvas.width - 210, 20, 185, 36);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 18px JetBrains Mono, monospace';
+          ctx.fillText('T=' + formatTimecode(t), canvas.width - 196, 44);
+
+          if (frame % 6 === 0) {
+            const pct = Math.round((frame / totalFrames) * 100);
+            dom.simProgressBar.style.width = pct + '%';
+            dom.simProgressText.textContent = pct + '%';
+            await new Promise((r) => setTimeout(r, 1000 / fps));
+          }
+        }
+
+        recorder.stop();
+        const simUrl = await finishedPromise;
+
+        dom.simProgressBox.classList.add('hidden');
+        dom.btnLoadSim.disabled = false;
+        loadVideoSource(simUrl, 'Course simulée chargée ! Repérez le flash du départ vers 00:01.200.');
+      }
+
+      // ==================== TÉLÉMÉTRIE & MOLETTE DE PRÉCISION ====================
+
+      function updateTelemetry() {
+        const current = dom.analysisVideo.currentTime || 0;
+        const duration = dom.analysisVideo.duration || 10;
+
+        dom.hudVideoTime.textContent = formatTimecode(current);
+        dom.timelineScrubber.max = duration;
+        dom.timelineScrubber.value = current;
+
+        // Étape 2 : prévisualisation du départ
+        dom.startPreviewTimecode.textContent = formatTimecode(current);
+        dom.startPreviewSeconds.textContent = formatSecondsDecimal(current);
+
+        // Étape 3 : calcul du temps écoulé depuis le départ
+        if (state.startTime !== null) {
+          const elapsed = Math.max(0, current - state.startTime);
+          const formatted = formatTimecode(elapsed);
+          dom.hudElapsedValue.textContent = formatted;
+          dom.raceElapsedMain.textContent = formatted;
+          dom.raceElapsedSeconds.textContent = formatSecondsDecimal(elapsed);
+          dom.raceRawSecondary.textContent = formatTimecode(current);
+        }
+      }
+
+      function seekVideoByDelta(deltaSeconds) {
+        if (!state.videoUrl) return;
+        if (!dom.analysisVideo.paused) {
+          dom.analysisVideo.pause();
+        }
+        const duration = Number.isFinite(dom.analysisVideo.duration) ? dom.analysisVideo.duration : 9999;
+        const target = Math.min(duration, Math.max(0, (dom.analysisVideo.currentTime || 0) + deltaSeconds));
+        dom.analysisVideo.currentTime = target;
+        updateTelemetry();
+        playMechanicalTick();
+      }
+
+      function renderJogWheelTicks() {
+        if (!dom.jogTicksTrack) return;
+        const totalTicks = 65;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < totalTicks; i++) {
+          const tick = document.createElement('div');
+          tick.className = i % 5 === 0 ? 'jog-tick-major' : 'jog-tick-minor';
+          frag.appendChild(tick);
+        }
+        dom.jogTicksTrack.innerHTML = '';
+        dom.jogTicksTrack.appendChild(frag);
+      }
+
+      function setupJogWheelInteractions() {
+        let isDragging = false;
+        let lastClientX = 0;
+
+        const updateVisualTrack = (dx) => {
+          state.jogVisualOffset = (state.jogVisualOffset + dx) % 70;
+          dom.jogTicksTrack.style.transform = `translateX(${state.jogVisualOffset}px)`;
+        };
+
+        const onPointerDown = (e) => {
+          isDragging = true;
+          lastClientX = e.clientX;
+          if (dom.jogWheel.setPointerCapture) {
+            try {
+              dom.jogWheel.setPointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+        };
+
+        const onPointerMove = (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - lastClientX;
+          lastClientX = e.clientX;
+          if (dx === 0) return;
+
+          updateVisualTrack(dx);
+          const secPerPixel = state.jogSensitivity === 'fine' ? 0.001 : 0.01;
+          seekVideoByDelta(dx * secPerPixel);
+        };
+
+        const onPointerUp = (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          if (dom.jogWheel.releasePointerCapture) {
+            try {
+              dom.jogWheel.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+        };
+
+        dom.jogWheel.addEventListener('pointerdown', onPointerDown);
+        dom.jogWheel.addEventListener('pointermove', onPointerMove);
+        dom.jogWheel.addEventListener('pointerup', onPointerUp);
+        dom.jogWheel.addEventListener('pointercancel', onPointerUp);
+
+        // Support molette souris sur la molette
+        dom.jogWheel.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            const dir = e.deltaY > 0 ? 1 : -1;
+            const step = state.jogSensitivity === 'fine' ? 0.005 : 0.033;
+            updateVisualTrack(dir * 12);
+            seekVideoByDelta(dir * step);
+          },
+          { passive: false }
+        );
+      }
+
+      // ==================== POINTAGE & CLASSEMENT DES COUREURS ====================
+
+      function confirmRaceStart() {
+        const t = dom.analysisVideo.currentTime || 0;
+        state.startTime = t;
+        const formatted = formatTimecode(t);
+
+        dom.hudStartValue.textContent = formatted;
+        dom.miniStartTime.textContent = formatted;
+        dom.hudBadgeStart.classList.remove('hidden');
+        dom.hudBadgeElapsed.classList.remove('hidden');
+
+        // Recalculer automatiquement les temps des coureurs si on recale le départ
+        state.runners.forEach((r) => {
+          r.elapsed = Math.max(0, r.videoTime - state.startTime);
+        });
+        renderResultsTable();
+
+        setStep(3);
+        showToast(`Départ validé à ${formatted}. Pointez maintenant chaque arrivée !`, 'success');
+      }
+
+      function recordRunnerFinish() {
+        if (state.startTime === null) {
+          showToast('Veuillez d’abord valider le départ à l’étape 2.', 'warning');
+          return;
+        }
+
+        const videoTime = dom.analysisVideo.currentTime || 0;
+        const elapsed = Math.max(0, videoTime - state.startTime);
+        const rawName = dom.runnerNameInput.value.trim();
+        const runnerName = rawName || `Coureur #${state.nextRunnerIndex}`;
+
+        state.runners.push({
+          id: Date.now() + Math.random(),
+          name: runnerName,
+          videoTime,
+          elapsed,
+        });
+
+        state.nextRunnerIndex += 1;
+        dom.runnerNameInput.value = `Coureur #${state.nextRunnerIndex}`;
+
+        // Animation visuelle de confirmation
+        dom.raceChronoBox.classList.remove('pulse-recorded');
+        void dom.raceChronoBox.offsetWidth;
+        dom.raceChronoBox.classList.add('pulse-recorded');
+
+        renderResultsTable();
+        showToast(`${runnerName} enregistré : ${formatTimecode(elapsed)}`, 'success');
+      }
+
+      function renderResultsTable() {
+        const sorted = [...state.runners].sort((a, b) => a.elapsed - b.elapsed);
+        dom.runnersCountBadge.textContent = String(sorted.length);
+
+        const hasRunners = sorted.length > 0;
+        dom.btnCopyResults.disabled = !hasRunners;
+        dom.btnExportCsv.disabled = !hasRunners;
+
+        if (!hasRunners) {
+          dom.resultsEmptyState.classList.remove('hidden');
+          dom.resultsTableWrapper.classList.add('hidden');
+          dom.resultsTbody.innerHTML = '';
+          return;
+        }
+
+        dom.resultsEmptyState.classList.add('hidden');
+        dom.resultsTableWrapper.classList.remove('hidden');
+        dom.resultsTbody.innerHTML = '';
+
+        const leaderTime = sorted[0].elapsed;
+
+        sorted.forEach((runner, idx) => {
+          const rank = idx + 1;
+          const gap = runner.elapsed - leaderTime;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-800/40 transition';
+
+          const rankBadgeClass =
+            rank === 1
+              ? 'bg-amber-400/20 text-amber-300 border-amber-400/40'
+              : rank === 2
+              ? 'bg-slate-300/20 text-slate-200 border-slate-300/40'
+              : rank === 3
+              ? 'bg-orange-400/20 text-orange-300 border-orange-400/40'
+              : 'bg-slate-800 text-slate-400 border-slate-700';
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-3">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg border font-mono text-xs font-extrabold ${rankBadgeClass}">
+                ${rank}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(runner.name)}</td>
+            <td class="py-2.5 px-3 font-mono font-extrabold text-emerald-400 tabular-nums">
+              ${formatTimecode(runner.elapsed)}
+            </td>
+            <td class="py-2.5 px-3 font-mono text-slate-400 tabular-nums">
+              ${rank === 1 ? 'Leader' : '+' + gap.toFixed(3) + 's'}
+            </td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" data-action="seek" data-id="${runner.id}" title="Revoir l'image d'arrivée" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 transition">
+                Revoir
+              </button>
+              <button type="button" data-action="delete" data-id="${runner.id}" title="Supprimer ce temps" class="px-2 py-1 rounded bg-red-950/60 hover:bg-red-900/70 text-[11px] font-semibold text-red-300 transition">
+                ✕
+              </button>
+            </td>
+          `;
+          dom.resultsTbody.appendChild(tr);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function copyResultsToClipboard() {
+        const sorted = [...state.runners].sort((a, b) => a.elapsed - b.elapsed);
+        if (sorted.length === 0) return;
+
+        const leader = sorted[0].elapsed;
+        const lines = ['Rang | Coureur | Temps Officiel | Secondes | Écart'];
+        sorted.forEach((r, idx) => {
+          const gap = idx === 0 ? '0.000s' : '+' + (r.elapsed - leader).toFixed(3) + 's';
+          lines.push(
+            `${idx + 1} | ${r.name} | ${formatTimecode(r.elapsed)} | ${r.elapsed.toFixed(3)}s | ${gap}`
+          );
+        });
+
+        const textArea = document.createElement('textarea');
+        textArea.value = lines.join('\n');
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Classement copié dans le presse-papier !', 'success');
+        } catch (_) {
+          showToast('Impossible de copier automatiquement.', 'error');
+        }
+        document.body.removeChild(textArea);
+      }
+
+      function exportResultsCsv() {
+        const sorted = [...state.runners].sort((a, b) => a.elapsed - b.elapsed);
+        if (sorted.length === 0) return;
+
+        const leader = sorted[0].elapsed;
+        const rows = [['Rang', 'Coureur', 'Temps Officiel', 'Temps (s)', 'Ecart Leader (s)', 'Timecode Video']];
+        sorted.forEach((r, idx) => {
+          const gap = (r.elapsed - leader).toFixed(3);
+          rows.push([
+            String(idx + 1),
+            `"${r.name.replace(/"/g, '""')}"`,
+            formatTimecode(r.elapsed),
+            r.elapsed.toFixed(3),
+            gap,
+            formatTimecode(r.videoTime),
+          ]);
+        });
+
+        const csvContent = '\uFEFF' + rows.map((row) => row.join(';')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `chronofinish_resultats_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast('Fichier CSV exporté avec succès !', 'success');
+      }
+
+      // ==================== LIAISON DES ÉVÉNEMENTS ====================
+
+      function bindEvents() {
+        // Navigation entre les étapes
+        dom.navStep1.addEventListener('click', () => setStep(1));
+        dom.navStep2.addEventListener('click', () => {
+          if (state.videoUrl) setStep(2);
+        });
+        dom.navStep3.addEventListener('click', () => {
+          if (state.videoUrl && state.startTime !== null) setStep(3);
+        });
+
+        // Bascule son molette
+        dom.btnToggleSound.addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          dom.iconSoundOn.classList.toggle('hidden', !state.soundEnabled);
+          dom.iconSoundOff.classList.toggle('hidden', state.soundEnabled);
+          if (dom.soundBtnLabel) {
+            dom.soundBtnLabel.textContent = state.soundEnabled ? 'Son : ON' : 'Son : OFF';
+          }
+          showToast(state.soundEnabled ? 'Son de la molette activé' : 'Son de la molette coupé');
+        });
+
+        // Téléchargement fichier autonome .html
+        [
+          dom.btnDownloadApp,
+          dom.btnDownloadFromCard,
+          dom.btnDownloadFromError,
+        ]
+          .filter(Boolean)
+          .forEach((btn) => btn.addEventListener('click', downloadStandaloneHtmlApp));
+
+        // Réinitialisation complète avec modale sécurisée
+        dom.btnResetAll.addEventListener('click', () => {
+          openConfirmModal(
+            'Nouvelle course',
+            'Voulez-vous effacer la vidéo en cours et tous les temps enregistrés pour démarrer une nouvelle course ?',
+            () => {
+              stopLiveCameraStream();
+              if (state.videoUrl) {
+                try {
+                  URL.revokeObjectURL(state.videoUrl);
+                } catch (_) {}
+              }
+              state.videoUrl = null;
+              state.startTime = null;
+              state.runners = [];
+              state.nextRunnerIndex = 1;
+              dom.analysisVideo.removeAttribute('src');
+              dom.analysisVideo.load();
+              renderResultsTable();
+              setStep(1);
+              showToast('Application réinitialisée pour une nouvelle course.');
+            }
+          );
+        });
+
+        dom.btnConfirmCancel.addEventListener('click', closeConfirmModal);
+        dom.btnConfirmOk.addEventListener('click', () => {
+          const action = state.pendingConfirmAction;
+          closeConfirmModal();
+          if (typeof action === 'function') action();
+        });
+
+        // Caméra native appareil (PC / Tablette / Smartphone)
+        const handleNativeVideoFile = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          loadVideoSource(url, `Vidéo caméra chargée : ${file.name}`);
+          e.target.value = '';
+        };
+        dom.nativeCameraInput.addEventListener('change', handleNativeVideoFile);
+        if (dom.nativeCameraInputIframe) {
+          dom.nativeCameraInputIframe.addEventListener('change', handleNativeVideoFile);
+        }
+
+        // Caméra en direct
+        dom.btnEnableCamera.addEventListener('click', () => enableLiveCamera());
+        dom.btnForceInlineCamera.addEventListener('click', () => enableLiveCamera());
+        dom.cameraDeviceSelect.addEventListener('change', (e) => {
+          enableLiveCamera(e.target.value);
+        });
+        dom.btnSwitchCamera.addEventListener('click', () => {
+          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+          enableLiveCamera();
+        });
+        dom.btnStartRec.addEventListener('click', startLiveRecording);
+        dom.btnStopRec.addEventListener('click', stopLiveRecording);
+        dom.btnCancelCamera.addEventListener('click', stopLiveCameraStream);
+
+        // Import vidéo & Glisser-Déposer
+        dom.dropzone.addEventListener('click', (e) => {
+          if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'LABEL') {
+            dom.videoFileInput.click();
+          }
+        });
+        dom.videoFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          loadVideoSource(url, `Vidéo importée : ${file.name}`);
+          e.target.value = '';
+        });
+
+        dom.dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dom.dropzone.classList.add('border-emerald-400', 'bg-carbon-850');
+        });
+        dom.dropzone.addEventListener('dragleave', () => {
+          dom.dropzone.classList.remove('border-emerald-400', 'bg-carbon-850');
+        });
+        dom.dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dom.dropzone.classList.remove('border-emerald-400', 'bg-carbon-850');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (!file) return;
+          if (!file.type.startsWith('video/')) {
+            showToast('Veuillez déposer un fichier vidéo valide (MP4, MOV, WebM).', 'error');
+            return;
+          }
+          const url = URL.createObjectURL(file);
+          loadVideoSource(url, `Vidéo chargée : ${file.name}`);
+        });
+
+        // Course simulée
+        dom.btnLoadSim.addEventListener('click', generateSimulatedRace);
+
+        // Événements du lecteur vidéo d'analyse
+        dom.analysisVideo.addEventListener('loadedmetadata', () => {
+          dom.analysisVideo.currentTime = 0;
+          updateTelemetry();
+        });
+        dom.analysisVideo.addEventListener('timeupdate', updateTelemetry);
+        dom.analysisVideo.addEventListener('play', () => {
+          dom.iconPlay.classList.add('hidden');
+          dom.iconPause.classList.remove('hidden');
+          const tickAnim = () => {
+            if (!dom.analysisVideo.paused && !dom.analysisVideo.ended) {
+              updateTelemetry();
+              requestAnimationFrame(tickAnim);
+            }
+          };
+          requestAnimationFrame(tickAnim);
+        });
+        dom.analysisVideo.addEventListener('pause', () => {
+          dom.iconPlay.classList.remove('hidden');
+          dom.iconPause.classList.add('hidden');
+          updateTelemetry();
+        });
+
+        dom.btnPlayPause.addEventListener('click', () => {
+          if (!state.videoUrl) return;
+          if (dom.analysisVideo.paused) {
+            dom.analysisVideo.play().catch(() => {});
+          } else {
+            dom.analysisVideo.pause();
+          }
+        });
+
+        dom.timelineScrubber.addEventListener('input', (e) => {
+          if (!dom.analysisVideo.paused) dom.analysisVideo.pause();
+          dom.analysisVideo.currentTime = parseFloat(e.target.value) || 0;
+          updateTelemetry();
+        });
+
+        // Vitesses de ralenti
+        dom.speedControls.addEventListener('click', (e) => {
+          const btn = e.target.closest('.speed-btn');
+          if (!btn) return;
+          const speed = parseFloat(btn.dataset.speed) || 1;
+          state.playbackRate = speed;
+          dom.analysisVideo.playbackRate = speed;
+
+          dom.speedControls.querySelectorAll('.speed-btn').forEach((b) => {
+            b.className =
+              'speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-slate-400 hover:text-white transition';
+          });
+          btn.className =
+            'speed-btn px-2 py-1 rounded-lg text-[11px] font-mono font-bold bg-slate-700 text-white transition';
+        });
+
+        // Ligne d'arrivée & Loupe 2.5x
+        dom.btnToggleLine.addEventListener('click', () => {
+          state.lineVisible = !state.lineVisible;
+          dom.finishLineOverlay.classList.toggle('hidden', !state.lineVisible);
+          dom.btnToggleLine.textContent = state.lineVisible ? 'Ligne : ON' : 'Ligne : OFF';
+          dom.btnToggleLine.className = state.lineVisible
+            ? 'px-2.5 py-1.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-bold transition'
+            : 'px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 text-xs font-bold transition';
+        });
+
+        dom.linePosSlider.addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value) || 50;
+          dom.finishLineOverlay.style.left = val + '%';
+          dom.linePosValue.textContent = val + '%';
+        });
+
+        dom.btnToggleZoom.addEventListener('click', () => {
+          state.zoomActive = !state.zoomActive;
+          if (state.zoomActive) {
+            const linePct = parseFloat(dom.linePosSlider.value) || 50;
+            dom.analysisVideo.style.transformOrigin = `${linePct}% 50%`;
+            dom.analysisVideo.style.transform = 'scale(2.5)';
+            dom.btnToggleZoom.className =
+              'px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold transition';
+          } else {
+            dom.analysisVideo.style.transform = 'scale(1)';
+            dom.btnToggleZoom.className =
+              'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition';
+          }
+        });
+
+        // Sensibilité molette & Pas calibrés
+        dom.jogModeFine.addEventListener('click', () => {
+          state.jogSensitivity = 'fine';
+          dom.jogModeFine.className =
+            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition';
+          dom.jogModeCoarse.className =
+            'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+        });
+
+        dom.jogModeCoarse.addEventListener('click', () => {
+          state.jogSensitivity = 'coarse';
+          dom.jogModeCoarse.className =
+            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition';
+          dom.jogModeFine.className =
+            'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+        });
+
+        const frameStep = 1 / 60; // ~0.0167s (1 image à 60 ips)
+        dom.btnStepBackCoarse.addEventListener('click', () => seekVideoByDelta(-0.1));
+        dom.btnStepBackFrame.addEventListener('click', () => seekVideoByDelta(-frameStep));
+        dom.btnStepFwdFrame.addEventListener('click', () => seekVideoByDelta(frameStep));
+        dom.btnStepFwdCoarse.addEventListener('click', () => seekVideoByDelta(0.1));
+
+        // Validation départ & Pointage arrivées
+        dom.btnConfirmStart.addEventListener('click', confirmRaceStart);
+        dom.btnRecalibrateStart.addEventListener('click', () => {
+          if (state.startTime !== null) {
+            dom.analysisVideo.currentTime = state.startTime;
+          }
+          setStep(2);
+        });
+
+        dom.btnRecordFinish.addEventListener('click', recordRunnerFinish);
+        dom.runnerNameInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            recordRunnerFinish();
+          }
+        });
+
+        // Actions sur le tableau de classement (Revoir / Supprimer)
+        dom.resultsTbody.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = parseFloat(btn.dataset.id);
+          const runner = state.runners.find((r) => r.id === id);
+          if (!runner) return;
+
+          if (btn.dataset.action === 'seek') {
+            if (!dom.analysisVideo.paused) dom.analysisVideo.pause();
+            dom.analysisVideo.currentTime = runner.videoTime;
+            updateTelemetry();
+            showToast(`Positionné sur l'arrivée de ${runner.name}`);
+          } else if (btn.dataset.action === 'delete') {
+            state.runners = state.runners.filter((r) => r.id !== id);
+            renderResultsTable();
+            showToast(`Temps de ${runner.name} supprimé.`);
+          }
+        });
+
+        dom.btnCopyResults.addEventListener('click', copyResultsToClipboard);
+        dom.btnExportCsv.addEventListener('click', exportResultsCsv);
+
+        // Raccourcis clavier (Flèches gauche/droite + Espace)
+        document.addEventListener('keydown', (e) => {
+          if (state.step === 1 || document.activeElement === dom.runnerNameInput) return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            seekVideoByDelta(e.shiftKey ? -0.1 : -frameStep);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            seekVideoByDelta(e.shiftKey ? 0.1 : frameStep);
+          } else if (e.key === ' ') {
+            e.preventDefault();
+            dom.btnPlayPause.click();
+          }
+        });
+      }
+
+      // ==================== INITIALISATION ====================
+
+      function init() {
+        try {
+          detectEmbeddedIframe();
+          renderJogWheelTicks();
+          setupJogWheelInteractions();
+          bindEvents();
+        } catch (err) {
+          console.error('Erreur initialisation ChronoFinish Pro:', err);
+          showToast("Une erreur s'est produite lors du chargement.", 'error');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

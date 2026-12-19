@@ -1,0 +1,3690 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcroScore EPS — Collège ND Bourgenay</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .tap-target {
+      min-height: 46px;
+      touch-action: manipulation;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-modal {
+      animation: fadeSlideUp 0.18s ease-out forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden antialiased selection:bg-emerald-600 selection:text-white">
+
+<!-- ===================================================================== -->
+  <!-- BANDEAU SUPÉRIEUR (ACCUEIL, LOGO PYRAMIDE, SYNCHRO & MODES)           -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-slate-800 text-white shadow-lg border-b border-slate-700/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 pb-2.5">
+      <!-- Ligne 1 : Bouton Accueil + Logo Pyramide Humaine + Statut Google Sheets + Barème & Espace Prof -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <a href="index.html" class="tap-target inline-flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-700/90 hover:bg-slate-600 active:scale-[0.98] text-slate-100 border border-slate-600 transition shrink-0" title="Retour au portail d'accueil" aria-label="Accueil">
+            <svg class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"></path>
+            </svg>
+          </a>
+
+          <div onclick="app.goToActiveClass()" class="cursor-pointer w-11 h-11 sm:w-12 sm:h-12 aspect-square rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 p-1.5 shadow-md shadow-emerald-950/30 border border-emerald-400/30 flex items-center justify-center shrink-0 hover:scale-[1.03] active:scale-[0.98] transition" title="AcroScore EPS — Accueil">
+            <!-- Logo Pyramide Humaine Acrosport (proportions carrées verrouillées) -->
+            <svg viewBox="0 0 64 64" width="36" height="36" class="w-full h-full block" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Pyramide Humaine Acrosport">
+              <rect x="6" y="53" width="52" height="4" rx="2" fill="#A7F3D0" fill-opacity="0.45" />
+              <circle cx="32" cy="12" r="4.2" fill="#FFFFFF" />
+              <path d="M21 15.5L27.5 22.5H36.5L43 15.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M32 22.5V31" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" />
+              <path d="M26.5 36L32 30.5L37.5 36" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="15.5" cy="36.5" r="3.8" fill="#D1FAE5" />
+              <path d="M13 52V44.5C13 42.8 14.3 41.5 16 41.5H25.5C27.2 41.5 28.5 42.8 28.5 44.5V52" stroke="#D1FAE5" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="48.5" cy="36.5" r="3.8" fill="#D1FAE5" />
+              <path d="M35.5 52V44.5C35.5 42.8 36.8 41.5 38.5 41.5H48C49.7 41.5 51 42.8 51 44.5V52" stroke="#D1FAE5" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 onclick="app.goToActiveClass()" class="cursor-pointer text-lg sm:text-xl font-black tracking-tight leading-none">AcroScore EPS</h1>
+              <!-- Pilule permanente de statut Google Sheets -->
+              <button id="sheetsSyncPill" type="button" onclick="app.handleSyncPillClick()" title="Vérifier ou forcer la sauvegarde vers Google Sheets" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition">
+                <span id="sheetsSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <svg id="sheetsSyncSpinner" class="hidden w-3.5 h-3.5 animate-spin text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+                </svg>
+                <span id="sheetsSyncLabel">Google Sheets synchronisé</span>
+              </button>
+              <button type="button" onclick="app.pullFromGoogleSheets({ isStartup: false })" title="Recharger les données depuis Google Sheets" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-700/90 hover:bg-slate-600 text-slate-200 border border-slate-600 transition">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+                <span class="hidden sm:inline">Recharger</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-300 font-medium mt-0.5 hidden sm:block">Collège ND Bourgenay • Les Sables d'Olonne</p>
+          </div>
+        </div>
+
+        <!-- Actions droite -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="app.openRubricModal()" class="tap-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-700/90 hover:bg-slate-600 active:scale-[0.98] text-slate-100 text-xs sm:text-sm font-bold border border-slate-600 transition">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+              <rect x="9" y="3" width="6" height="4" rx="2"></rect>
+              <path d="M9 12h6"></path>
+              <path d="M9 16h6"></path>
+            </svg>
+            <span>Barème officiel</span>
+          </button>
+
+          <button id="teacherModeBtn" type="button" onclick="app.handleTeacherBtnClick()" class="tap-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            <svg id="teacherLockIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="teacherBtnLabel">Espace Prof</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ligne 1 bis : Sélecteur de mode (Saisie des pyramides / Évaluation Jury) -->
+      <div class="mt-3 pt-2.5 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex rounded-2xl bg-slate-900/90 p-1 border border-slate-700 w-full sm:w-auto">
+          <button type="button" id="modePyramidsBtn" onclick="app.switchAppMode('pyramids')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow-sm transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <polygon points="12 3 21 19 3 19"></polygon>
+            </svg>
+            <span>1. Saisie des pyramides</span>
+          </button>
+          <button type="button" id="modeEvaluationBtn" onclick="app.switchAppMode('evaluation')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span>2. Évaluation (Jury)</span>
+          </button>
+        </div>
+        <span id="activeModeHint" class="text-[11px] font-semibold text-slate-300 hidden md:inline">Mode actuel : Saisie et photo des pyramides par groupe</span>
+      </div>
+
+      <!-- Ligne 2 : Onglets horizontaux des classes + Bouton "+" -->
+      <div id="classTabsBar" class="hidden mt-2.5 pt-2.5 border-t border-slate-700/80 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Classes :</span>
+        <div id="classTabsList" class="flex items-center gap-2"></div>
+        <button type="button" onclick="app.openCreateClassModal()" title="Créer une nouvelle classe" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-extrabold shadow-sm transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Classe</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENU PRINCIPAL                                                     -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    
+    <!-- ÉCRAN DE CHARGEMENT -->
+    <div id="loadingScreen" class="flex flex-col items-center justify-center py-24 text-center">
+      <div class="w-12 h-12 border-4 border-slate-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
+      <p class="text-base font-bold text-slate-800">Initialisation d'AcroScore EPS...</p>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VUE 0 : ÉTAT VIDE INITIAL (AUCUNE CLASSE CRÉÉE)                     -->
+    <!-- =================================================================== -->
+    <section id="emptyClassesView" class="hidden flex items-center justify-center py-10 sm:py-16">
+      <div class="bg-white rounded-3xl max-w-lg w-full p-8 sm:p-10 text-center shadow-sm border border-slate-200 space-y-6 animate-modal">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center">
+          <svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 3 21 19 3 19"></polygon>
+            <line x1="7.5" y1="11" x2="16.5" y2="11"></line>
+            <line x1="12" y1="11" x2="12" y2="19"></line>
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Aucune classe créée</h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            Commencez par créer une classe (ex. <strong>4ème E</strong>, <strong>3ème B</strong>) pour y ajouter vos groupes d'élèves.
+          </p>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="button" onclick="app.openCreateClassModal()" class="tap-target w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-600/20 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Créer une classe</span>
+          </button>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+          <button type="button" onclick="app.pullFromGoogleSheets({ isStartup: false })" class="text-xs font-bold text-slate-500 hover:text-emerald-700 underline transition">
+            Déjà des données sur Google Sheets ? Importer maintenant
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VUE 1 : VUE CLASSE ACTIVE (GRILLE DES GROUPES + CARTE "+")          -->
+    <!-- =================================================================== -->
+    <section id="classView" class="hidden space-y-6">
+      <!-- En-tête de la classe -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">Classe active</span>
+            <span id="classSummaryStats" class="text-xs font-bold text-slate-500">0 groupe • 0 pyramide</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 id="activeClassTitle" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Classe</h2>
+            <!-- Boutons Renommer / Supprimer classe visibles en Mode Professeur -->
+            <div id="classTeacherControls" class="hidden flex items-center gap-1.5">
+              <button type="button" onclick="app.openRenameClassModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                Renommer
+              </button>
+              <button type="button" onclick="app.confirmDeleteActiveClass()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                Supprimer
+              </button>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 mt-1">Touchez votre groupe pour photographier et évaluer vos pyramides, ou créez un nouveau groupe.</p>
+        </div>
+
+        <button type="button" onclick="app.openGroupModal()" class="tap-target shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-md shadow-emerald-600/20 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Nouveau groupe</span>
+        </button>
+      </div>
+
+      <!-- Grille des groupes + Carte "+" intégrée -->
+      <div id="groupsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VUE 2 : ESPACE DE TRAVAIL DU GROUPE                                 -->
+    <!-- =================================================================== -->
+    <section id="groupView" class="hidden space-y-6">
+      <!-- Barre retour & édition -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="app.goToActiveClass()" class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm border border-slate-200 shadow-sm transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Retour à la classe</span>
+        </button>
+
+        <button type="button" onclick="app.openCurrentGroupModal()" class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm border border-slate-200 shadow-sm transition">
+          <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>Modifier le groupe</span>
+        </button>
+      </div>
+
+      <!-- Bannière Identité & Score Total Top 6 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="detailGroupClass" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">Classe</span>
+              <span id="detailGroupLockBadge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                Accès libre
+              </span>
+            </div>
+            <h2 id="detailGroupName" class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">Nom du groupe</h2>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mt-4 mb-2">Élèves du groupe</p>
+            <div id="detailGroupMembers" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100">
+            <button type="button" onclick="app.openPyramidModal()" class="tap-target w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-emerald-600/20 transition">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span>+ Ajouter une pyramide</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Total (Top 6) -->
+        <div class="lg:col-span-6 bg-slate-800 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Score Total (Top 6)</span>
+              <span id="detailCountBadge" class="px-3 py-1 rounded-full bg-white/10 text-slate-200 text-xs font-bold">0 / 6 retenues</span>
+            </div>
+            <p id="detailTotalPyramidsSub" class="text-xs text-slate-300 mt-1">0 pyramide créée au total</p>
+
+            <div class="mt-4 flex items-baseline gap-2">
+              <span id="detailTotalScore" class="text-5xl sm:text-6xl font-black tracking-tight text-red-400 transition-colors">0,0</span>
+              <span class="text-xl sm:text-2xl font-bold text-slate-300">pts</span>
+            </div>
+
+            <!-- Jauge 4 paliers avec repères 3,4 / 4,5 / 5,5 -->
+            <div class="mt-4 space-y-1.5">
+              <div class="relative w-full h-3.5 bg-slate-700 rounded-full overflow-hidden p-0.5">
+                <div id="detailScoreBar" class="h-full rounded-full bg-red-500 transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <div class="relative h-4 text-[10px] font-extrabold text-slate-400 select-none">
+                <span style="left: 40.5%" class="absolute -translate-x-1/2 flex flex-col items-center">
+                  <span class="w-0.5 h-1 bg-slate-500 mb-0.5"></span>
+                  <span>3,4</span>
+                </span>
+                <span style="left: 53.6%" class="absolute -translate-x-1/2 flex flex-col items-center">
+                  <span class="w-0.5 h-1 bg-slate-500 mb-0.5"></span>
+                  <span>4,5</span>
+                </span>
+                <span style="left: 65.5%" class="absolute -translate-x-1/2 flex flex-col items-center">
+                  <span class="w-0.5 h-1 bg-slate-500 mb-0.5"></span>
+                  <span>5,5</span>
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[10px] sm:text-[11px] font-semibold text-slate-300">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>&lt; 3,4</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></span>3,4 – 4,5</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-400 inline-block"></span>4,6 – 5,5</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-700 ring-1 ring-green-400/60 inline-block"></span>&gt; 5,5</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-700">
+            <p class="text-xs font-semibold text-slate-400 mb-2">Détail des 6 meilleures notes :</p>
+            <div id="detailTop6Breakdown" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste des pyramides + Toggle de tri -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Pyramides du groupe</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Les 6 meilleures pyramides sont automatiquement retenues pour le score final.</p>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-200/80 p-1 border border-slate-200">
+            <button type="button" id="sortScoreBtn" onclick="app.setPyramidSort('score')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
+              Par score (Top 6)
+            </button>
+            <button type="button" id="sortChronoBtn" onclick="app.setPyramidSort('chrono')" class="px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Chronologique
+            </button>
+          </div>
+        </div>
+
+        <div id="pyramidsList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VUE 2 BIS : MODE ÉVALUATION (JURY ÉLÈVES SUR TABLETTE)              -->
+    <!-- =================================================================== -->
+    <section id="evaluationView" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-indigo-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-indigo-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-xs font-extrabold mb-2">
+            <span>Mode Jury Élève</span>
+            <span>•</span>
+            <span id="evalActiveClassBadge">Classe</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Évaluation du passage d'un groupe</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Renseignez votre identité de juge, choisissez le groupe qui passe puis évaluez les 2 critères d'enchaînement.
+          </p>
+        </div>
+        <div id="juryIdentitySummaryPill" class="hidden shrink-0 px-4 py-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-extrabold">
+          Juge : —
+        </div>
+      </div>
+
+      <!-- ÉTAPE 1 : IDENTITÉ DU JUGE -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black text-sm flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Identité de l'élève jury</h3>
+            <p class="text-xs text-slate-500">Écrivez votre prénom et votre nom avant d'évaluer un groupe.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="juryFirstNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Prénom du juge *</label>
+            <input type="text" id="juryFirstNameInput" oninput="app.onJuryJudgeInput()" placeholder="Ex : Léo" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="juryLastNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Nom du juge *</label>
+            <input type="text" id="juryLastNameInput" oninput="app.onJuryJudgeInput()" placeholder="Ex : MARTIN" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-base font-bold uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 2 : CHOIX DU GROUPE ÉVALUÉ -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black text-sm flex items-center justify-center shrink-0">2</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Choisir le groupe évalué</h3>
+              <p class="text-xs text-slate-500">Sélectionnez le groupe qui présente son enchaînement parmi les groupes enregistrés.</p>
+            </div>
+          </div>
+          <span id="evalGroupsCountBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 groupe</span>
+        </div>
+
+        <div id="evalGroupsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- ÉTAPE 3 : GRILLE D'ÉVALUATION SUR LES 2 CRITÈRES -->
+      <div id="evalCriteriaCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black text-sm flex items-center justify-center shrink-0">3</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Grille d'évaluation du jury</h3>
+              <p id="evalTargetGroupBanner" class="text-xs sm:text-sm font-bold text-indigo-700">Sélectionnez d'abord un groupe à l'étape 2.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-base sm:text-lg font-black text-slate-900">
+            1. Imaginer et réaliser des pyramides originales et maîtrisées
+          </h4>
+          <div id="juryCrit1Container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="space-y-3 pt-4 border-t border-slate-100">
+          <h4 class="text-base sm:text-lg font-black text-slate-900">
+            2. Enchaîner plusieurs pyramides de façon fluide et esthétique
+          </h4>
+          <div id="juryCrit2Container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <p id="evalSubmitHelper" class="text-xs sm:text-sm font-bold text-amber-700">
+            Complétez votre nom/prénom, le groupe et les 2 critères.
+          </p>
+          <button type="button" id="submitJuryEvalBtn" onclick="app.submitJuryEvaluation()" disabled class="tap-target w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:pointer-events-none active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-emerald-600/20 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Enregistrer mon évaluation</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VUE 3 : ESPACE PROF (TABLEAU DE BORD PAR CLASSE & GROUPE)           -->
+    <!-- =================================================================== -->
+    <section id="teacherView" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="app.goToActiveClass()" class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm border border-slate-200 shadow-sm transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Retour à la vue élève</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="app.exportCsvReport()" class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Exporter CSV</span>
+          </button>
+
+          <button type="button" onclick="app.lockTeacherMode()" class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Verrouiller</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 1 PROF : CHOIX DE LA CLASSE -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Espace Enseignant • Étape 1</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Sélectionner une classe</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="teacherDeleteClassBtn" onclick="app.confirmDeleteTeacherSelectedClass()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+              Supprimer cette classe
+            </button>
+            <button type="button" onclick="app.openCreateClassModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+              + Nouvelle classe
+            </button>
+          </div>
+        </div>
+        <div id="teacherClassSelector" class="flex flex-wrap gap-2.5"></div>
+      </div>
+
+      <!-- ÉTAPE 2 PROF : CHOIX DU GROUPE DE LA CLASSE -->
+      <div id="teacherGroupSelectorCard" class="hidden bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Étape 2</span>
+            <h3 id="teacherSelectedClassHeading" class="text-lg sm:text-xl font-black text-slate-900">Choisir un groupe</h3>
+          </div>
+          <span id="teacherClassGroupsCount" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 groupe</span>
+        </div>
+        <div id="teacherGroupSelector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- ÉTAPE 3 PROF : RÉCAPITULATIF COMPLET DU GROUPE SÉLECTIONNÉ -->
+      <div id="teacherGroupRecapContainer" class="hidden space-y-6"></div>
+
+      <!-- CONFIGURATION SYNCHRONISATION GOOGLE SHEETS & CODE PROF -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+        <!-- Synchronisation Google Sheets -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Synchronisation Google Sheets (Multi-tablettes)</h3>
+              <p class="text-xs text-slate-500">Fusion automatique des tablettes simultanées et sauvegarde vers votre feuille Google Sheets.</p>
+            </div>
+            <span id="teacherSheetsBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">Actif</span>
+          </div>
+
+          <div class="space-y-2">
+            <label for="webhookUrlInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">URL Web App Google Apps Script</label>
+            <input type="url" id="webhookUrlInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="app.saveWebhookUrl()" class="tap-target px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition">
+              Enregistrer l'URL
+            </button>
+            <button type="button" onclick="app.pushToGoogleSheets(true)" class="tap-target px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+              Forcer la sauvegarde
+            </button>
+            <button type="button" onclick="app.pullFromGoogleSheets({ isStartup: false })" class="tap-target px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold border border-indigo-200 transition">
+              Importer depuis Sheets
+            </button>
+            <a id="teacherTestUrlLink" href="https://script.google.com/macros/s/AKfycbz3vSQAk58F3BuLckZAt9JzapmKfrDCk7ys29bYGSGB0uDfjdbUtkpXrC4S3WlB4wX4/exec" target="_blank" rel="noopener noreferrer" class="tap-target inline-flex items-center px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              Tester l'URL ↗
+            </a>
+          </div>
+
+          <details class="pt-2 border-t border-slate-100">
+            <summary class="cursor-pointer text-xs font-extrabold text-slate-600 hover:text-slate-900">
+              Afficher le code Google Apps Script (Code.gs — Multi-tablettes)
+            </summary>
+            <div class="mt-3 space-y-2">
+              <pre id="appsScriptCodeBlock" class="p-3 rounded-xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto leading-relaxed">function mergeById(existingArr, incomingArr, deletedSet) {
+  var map = {};
+  (existingArr || []).forEach(function(item) {
+    if (item && item.id && !deletedSet[item.id]) map[item.id] = item;
+  });
+  (incomingArr || []).forEach(function(item) {
+    if (!item || !item.id || deletedSet[item.id]) return;
+    var prev = map[item.id];
+    if (!prev) {
+      map[item.id] = item;
+    } else {
+      var prevTs = Number(prev.updatedAt || prev.createdAt || 0);
+      var nextTs = Number(item.updatedAt || item.createdAt || 0);
+      if (nextTs >= prevTs) map[item.id] = item;
+    }
+  });
+  return Object.keys(map).map(function(k) { return map[k]; }).sort(function(a, b) {
+    return Number(a.createdAt || 0) - Number(b.createdAt || 0);
+  });
+}
+
+function mergePayloadServerSide(existing, incoming, deletedSet) {
+  var mergedClasses = mergeById(existing.classes, incoming.classes, deletedSet);
+  var existingGroups = [];
+  var incomingGroups = [];
+  (existing.classes || []).forEach(function(c) {
+    (c.groups || []).forEach(function(g) { g.classId = c.id; existingGroups.push(g); });
+  });
+  (incoming.classes || []).forEach(function(c) {
+    (c.groups || []).forEach(function(g) { g.classId = c.id; incomingGroups.push(g); });
+  });
+
+  var groupMap = {};
+  existingGroups.forEach(function(g) {
+    if (g && g.id && !deletedSet[g.id] && !deletedSet[g.classId]) groupMap[g.id] = g;
+  });
+  incomingGroups.forEach(function(g) {
+    if (!g || !g.id || deletedSet[g.id] || deletedSet[g.classId]) return;
+    var prev = groupMap[g.id];
+    if (!prev) {
+      groupMap[g.id] = g;
+    } else {
+      var prevTs = Number(prev.updatedAt || prev.createdAt || 0);
+      var nextTs = Number(g.updatedAt || g.createdAt || 0);
+      var winner = nextTs >= prevTs ? g : prev;
+      winner.pyramids = mergeById(prev.pyramids, g.pyramids, deletedSet);
+      groupMap[g.id] = winner;
+    }
+  });
+
+  var allMergedGroups = Object.keys(groupMap).map(function(k) { return groupMap[k]; }).sort(function(a, b) {
+    return Number(a.createdAt || 0) - Number(b.createdAt || 0);
+  });
+
+  var mergedEvals = mergeById(existing.evaluations, incoming.evaluations, deletedSet).filter(function(ev) {
+    return !deletedSet[ev.groupId] && !deletedSet[ev.classId];
+  });
+
+  mergedClasses.forEach(function(cls) {
+    cls.groups = allMergedGroups.filter(function(g) { return g.classId === cls.id; });
+  });
+
+  return {
+    exportedAt: new Date().toISOString(),
+    teacherPin: incoming.teacherPin || existing.teacherPin || "EPS2026",
+    deletedIds: Object.keys(deletedSet),
+    classes: mergedClasses,
+    evaluations: mergedEvals
+  };
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    // Verrou atomique : met les tablettes simultanées en file d'attente (15s max)
+    lock.waitLock(15000);
+
+    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : (e && e.parameter ? e.parameter.payload : "");
+    var incoming = JSON.parse(rawBody);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var dbSheet = ss.getSheetByName("_AcroScore_DB") || ss.insertSheet("_AcroScore_DB");
+
+    // 1. Lecture de l'état serveur existant pour fusion sans écrasement
+    var existing = { classes: [], evaluations: [], deletedIds: [] };
+    if (dbSheet.getLastRow() > 0) {
+      var oldVals = dbSheet.getRange(1, 1, dbSheet.getLastRow(), 1).getValues();
+      var oldRaw = "";
+      for (var r = 0; r < oldVals.length; r++) oldRaw += String(oldVals[r][0] || "");
+      if (oldRaw) {
+        try { existing = JSON.parse(oldRaw); } catch (_) {}
+      }
+    }
+
+    var deletedSet = {};
+    (existing.deletedIds || []).forEach(function(id) { deletedSet[id] = true; });
+    (incoming.deletedIds || []).forEach(function(id) { deletedSet[id] = true; });
+
+    var payload = mergePayloadServerSide(existing, incoming, deletedSet);
+
+    // 2. Sauvegarde JSON découpée en blocs de 40 000 caractères
+    dbSheet.clear();
+    var jsonStr = JSON.stringify(payload);
+    var chunkSize = 40000;
+    var rows = [];
+    for (var i = 0; i < jsonStr.length; i += chunkSize) {
+      rows.push([jsonStr.substring(i, i + chunkSize)]);
+    }
+    if (rows.length > 0) {
+      dbSheet.getRange(1, 1, rows.length, 1).setValues(rows);
+    }
+
+    // 3. Génération des onglets lisibles par classe, par groupe et évaluations jurys
+    if (payload.classes && payload.classes.length) {
+      payload.classes.forEach(function(cls) {
+        var sumName = ("Synthèse - " + cls.name).substring(0, 95);
+        var sumSheet = ss.getSheetByName(sumName) || ss.insertSheet(sumName);
+        sumSheet.clear();
+        sumSheet.appendRow([
+          "Classe", "Groupe", "Élèves", "Nb Pyramides", "Retenues Top 6",
+          "Score Total (/8,4)", "Nb Juges", "Moy. Jury C1 (/4)", "Moy. Jury C2 (/4)", "Moy. Globale Jury (/4)"
+        ]);
+
+        var juryName = ("Évaluations Jury - " + cls.name).substring(0, 95);
+        var jurySheet = ss.getSheetByName(juryName) || ss.insertSheet(juryName);
+        jurySheet.clear();
+        jurySheet.appendRow(["Classe", "Groupe", "Prénom Juge", "Nom Juge", "Critère 1 (/4)", "Critère 2 (/4)", "Moyenne Juge (/4)"]);
+
+        (cls.groups || []).forEach(function(grp) {
+          var membersStr = (grp.members || []).map(function(m) {
+            return (m.firstName + " " + (m.lastName || "")).trim();
+          }).join(", ");
+          var grpEvals = (payload.evaluations || []).filter(function(ev) { return ev.groupId === grp.id; });
+          var jCount = grpEvals.length;
+          var avgC1 = 0, avgC2 = 0, avgG = 0;
+          if (jCount > 0) {
+            var s1 = grpEvals.reduce(function(a, b) { return a + Number(b.crit1Level || 0); }, 0);
+            var s2 = grpEvals.reduce(function(a, b) { return a + Number(b.crit2Level || 0); }, 0);
+            avgC1 = Math.round((s1 / jCount) * 10) / 10;
+            avgC2 = Math.round((s2 / jCount) * 10) / 10;
+            avgG = Math.round(((avgC1 + avgC2) / 2) * 10) / 10;
+          }
+
+          sumSheet.appendRow([
+            cls.name, grp.name, membersStr, (grp.pyramids || []).length, grp.retainedCount || 0, grp.totalScore || 0,
+            jCount, jCount > 0 ? avgC1 : "-", jCount > 0 ? avgC2 : "-", jCount > 0 ? avgG : "-"
+          ]);
+
+          grpEvals.forEach(function(ev) {
+            var mJuge = Math.round(((Number(ev.crit1Level || 0) + Number(ev.crit2Level || 0)) / 2) * 10) / 10;
+            jurySheet.appendRow([cls.name, grp.name, ev.judgeFirstName, ev.judgeLastName, ev.crit1Level, ev.crit2Level, mJuge]);
+          });
+
+          var tabName = (cls.name + " - " + grp.name).substring(0, 95);
+          var grpSheet = ss.getSheetByName(tabName) || ss.insertSheet(tabName);
+          grpSheet.clear();
+          grpSheet.appendRow(["N°", "Titre", "Statut", "Validé Prof", "Hauteur", "Appuis", "Nature", "Rapport V/P", "Note"]);
+          (grp.pyramids || []).forEach(function(p, idx) {
+            grpSheet.appendRow([
+              p.number || (idx + 1), p.title, p.inTop6 ? "Top 6" : "Hors Top 6", p.validated ? "Oui" : "Non",
+              p.criteria.hauteur, p.criteria.nbAppuis, p.criteria.natureAppuis, p.criteria.rapportVP,
+              (p.points && p.points.total) ? p.points.total : 0
+            ]);
+          });
+        });
+      });
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok", chunks: rows.length, merged: payload })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: String(err) })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+function doGet(e) {
+  try {
+    if (e && e.parameter && e.parameter.ping === "1") {
+      var pong = JSON.stringify({ status: "pong", ts: Date.now() });
+      var pingCb = e.parameter.callback;
+      if (pingCb) {
+        var safePingCb = String(pingCb).replace(/[^a-zA-Z0-9_$.]/g, "");
+        return ContentService.createTextOutput(safePingCb + "(" + pong + ");").setMimeType(ContentService.MimeType.JAVASCRIPT);
+      }
+      return ContentService.createTextOutput(pong).setMimeType(ContentService.MimeType.JSON);
+    }
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var dbSheet = ss.getSheetByName("_AcroScore_DB");
+    var raw = "";
+    if (dbSheet && dbSheet.getLastRow() > 0) {
+      var vals = dbSheet.getRange(1, 1, dbSheet.getLastRow(), 1).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        raw += String(vals[i][0] || "");
+      }
+    }
+    var out = raw ? raw : JSON.stringify({ status: "empty", classes: [], groups: [], evaluations: [], deletedIds: [] });
+    var cb = e && e.parameter && e.parameter.callback;
+    if (cb) {
+      var safeCb = String(cb).replace(/[^a-zA-Z0-9_$.]/g, "");
+      return ContentService.createTextOutput(safeCb + "(" + out + ");").setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    var errOut = JSON.stringify({ status: "error", message: String(err) });
+    var errCb = e && e.parameter && e.parameter.callback;
+    if (errCb) {
+      var safeErrCb = String(errCb).replace(/[^a-zA-Z0-9_$.]/g, "");
+      return ContentService.createTextOutput(safeErrCb + "(" + errOut + ");").setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(errOut).setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+              <button type="button" onclick="app.copyAppsScriptCode()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+                Copier Code.gs
+              </button>
+            </div>
+          </details>
+        </div>
+
+        <!-- Code PIN Professeur -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-lg font-extrabold text-slate-900">Code d'accès Professeur</h3>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Code actuel : <strong id="currentPinDisplay" class="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-900">EPS2026</strong>
+            </p>
+            <div class="space-y-2 pt-2">
+              <label for="newTeacherPinInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">Modifier le code Prof</label>
+              <input type="text" id="newTeacherPinInput" placeholder="Nouveau code (ex. PROF2026)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <button type="button" onclick="app.updateTeacherPin()" class="tap-target w-full px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm transition">
+            Enregistrer le nouveau code Prof
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE A : CRÉER / RENOMMER UNE CLASSE                                -->
+  <!-- ===================================================================== -->
+  <div id="createClassModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal">
+      <div class="px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <h3 id="classModalTitle" class="text-lg font-extrabold">Créer une classe</h3>
+        <button type="button" onclick="app.closeModal('createClassModal')" class="p-2 rounded-xl hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="editingClassId" value="" />
+        <div>
+          <label for="classNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Nom de la classe *</label>
+          <input type="text" id="classNameInput" onkeydown="if(event.key==='Enter') app.saveClass()" placeholder="Ex : 4ème E, 3ème B, AS Acrosport..." class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="app.closeModal('createClassModal')" class="tap-target px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            Annuler
+          </button>
+          <button type="button" onclick="app.saveClass()" class="tap-target px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">
+            Enregistrer la classe
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE B : CRÉER / MODIFIER UN GROUPE (SANS SUPPRESSION ÉLÈVE)        -->
+  <!-- ===================================================================== -->
+  <div id="groupModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal my-auto">
+      <div class="px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <div>
+          <h3 id="groupModalTitle" class="text-lg font-extrabold">Nouveau groupe d'élèves</h3>
+          <p id="groupModalClassSub" class="text-xs text-slate-300">Classe active</p>
+        </div>
+        <button type="button" onclick="app.closeModal('groupModal')" class="p-2 rounded-xl hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="editingGroupId" value="" />
+
+        <!-- Liste des élèves -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Élèves du groupe (Prénom & Nom) *</label>
+            <button type="button" onclick="app.addMemberRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">
+              <span>+ Ajouter un élève</span>
+            </button>
+          </div>
+          <div id="memberRowsContainer" class="space-y-2"></div>
+        </div>
+
+        <!-- Nom du groupe -->
+        <div>
+          <label for="groupNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Nom du groupe *</label>
+          <input type="text" id="groupNameInput" oninput="app.onGroupNameManualInput()" placeholder="Généré automatiquement d'après les prénoms..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm sm:text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Mot de passe optionnel -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <label for="groupPasswordInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">Code secret du groupe (optionnel)</label>
+          <input type="text" id="groupPasswordInput" placeholder="Laisser vide pour un accès libre" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="text-[11px] text-slate-500">Si vous définissez un code, les autres élèves ne pourront pas modifier vos pyramides.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button type="button" onclick="app.closeModal('groupModal')" class="tap-target px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            Annuler
+          </button>
+          <button type="button" onclick="app.saveGroup()" class="tap-target px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">
+            Enregistrer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE C : CRÉER / MODIFIER UNE PYRAMIDE (CAMÉRA + 4 CRITÈRES)        -->
+  <!-- ===================================================================== -->
+  <div id="pyramidModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal my-auto">
+      <div class="px-5 sm:px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <div>
+          <h3 id="pyramidModalTitle" class="text-lg font-extrabold">Nouvelle pyramide</h3>
+          <p class="text-xs text-slate-300">Photographiez la figure puis sélectionnez les 4 critères du barème.</p>
+        </div>
+        <button type="button" onclick="app.closePyramidModal()" class="p-2 rounded-xl hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5 max-h-[84vh] overflow-y-auto">
+        <input type="hidden" id="editingPyramidId" value="" />
+
+        <!-- Titre de la pyramide -->
+        <div>
+          <label for="pyramidTitleInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Nom ou numéro de la pyramide</label>
+          <input type="text" id="pyramidTitleInput" placeholder="Ex : Pyramide N°1 — La Tour" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm sm:text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Section Photo / Caméra en direct -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Photo de la pyramide</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="app.startLiveCamera()" class="tap-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span>Prendre une photo</span>
+              </button>
+
+              <label class="tap-target cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-extrabold border border-slate-300 transition">
+                <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>Galerie</span>
+                <input type="file" id="galleryPhotoInput" accept="image/*" onchange="app.handlePhotoFileSelected(event)" class="hidden" />
+              </label>
+
+              <!-- Repli appareil photo natif si flux vidéo bloqué -->
+              <input type="file" id="nativeCameraFallbackInput" accept="image/*" capture="environment" onchange="app.handlePhotoFileSelected(event)" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Flux caméra en direct -->
+          <div id="liveCameraContainer" class="hidden space-y-2.5">
+            <div class="relative rounded-2xl overflow-hidden bg-black aspect-video max-h-72 mx-auto flex items-center justify-center">
+              <video id="liveCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" onclick="app.captureLivePhoto()" class="tap-target inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">
+                <span>Capturer la photo</span>
+              </button>
+              <button type="button" onclick="app.switchCameraFacing()" class="tap-target px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+                Basculer caméra
+              </button>
+              <button type="button" onclick="app.stopLiveCamera()" class="tap-target px-3.5 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition">
+                Fermer caméra
+              </button>
+            </div>
+          </div>
+
+          <!-- Aperçu de la photo capturée/importée -->
+          <div id="photoPreviewBox" class="hidden relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-300">
+            <img id="pyramidPhotoPreviewImg" src="" alt="Aperçu pyramide" class="w-full max-h-64 object-contain mx-auto" />
+            <button type="button" onclick="app.clearDraftPhoto()" class="absolute top-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-700 text-white text-xs font-extrabold shadow">
+              Supprimer la photo
+            </button>
+          </div>
+        </div>
+
+        <!-- Les 4 critères d'évaluation de la pyramide -->
+        <div id="pyramidCriteriaContainer" class="space-y-4"></div>
+
+        <!-- Encart Note Pyramide (sans /1,4pt, rouge < 0,4 ; jaune 0,4–0,7 ; vert >= 0,8) -->
+        <div id="pyramidLiveScoreBox" class="p-4 sm:p-5 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-900 flex flex-wrap items-center justify-between gap-3 transition-colors">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider opacity-80 block">Note pyramide</span>
+            <span id="pyramidLiveScoreHint" class="text-xs font-bold opacity-85">Sélectionnez les 4 critères</span>
+          </div>
+          <div class="text-right">
+            <span id="pyramidLiveScoreValue" class="text-3xl sm:text-4xl font-black tracking-tight">0,0</span>
+            <span class="text-base font-extrabold ml-1">pt</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button type="button" onclick="app.closePyramidModal()" class="tap-target px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            Annuler
+          </button>
+          <button type="button" id="savePyramidBtn" onclick="app.savePyramid()" class="tap-target px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-extrabold text-sm shadow transition">
+            Enregistrer la pyramide
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE D : BARÈME OFFICIEL                                            -->
+  <!-- ===================================================================== -->
+  <div id="rubricModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal my-auto">
+      <div class="px-6 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Barème officiel Acrosport EPS</h3>
+          <p class="text-xs text-slate-300">Les 6 meilleures pyramides réalisées sont retenues pour le score final.</p>
+        </div>
+        <button type="button" onclick="app.closeModal('rubricModal')" class="p-2 rounded-xl hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="rubricReferenceBody" class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE E : DÉVERROUILLAGE CODE (ESPACE PROF OU GROUPE PROTÉGÉ)         -->
+  <!-- ===================================================================== -->
+  <div id="unlockModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal">
+      <div class="px-6 py-4 bg-indigo-700 text-white flex items-center justify-between">
+        <h3 id="unlockModalTitle" class="text-base font-extrabold">Accès protégé</h3>
+        <button type="button" onclick="app.closeModal('unlockModal')" class="p-1.5 rounded-xl hover:bg-indigo-800 text-indigo-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="unlockModalDesc" class="text-sm text-slate-600">Saisissez le code d'accès.</p>
+        <input type="password" id="unlockPinInput" onkeydown="if(event.key==='Enter') app.submitUnlock()" placeholder="Code..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-center text-lg font-black tracking-widest text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="unlockErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center">Code incorrect.</p>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="app.closeModal('unlockModal')" class="tap-target px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            Annuler
+          </button>
+          <button type="button" onclick="app.submitUnlock()" class="tap-target px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow">
+            Déverrouiller
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE F : APERÇU PHOTO EN PLEIN ÉCRAN                                -->
+  <!-- ===================================================================== -->
+  <div id="photoModal" onclick="app.closeModal('photoModal')" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-700 animate-modal">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+        <h4 id="photoModalTitle" class="text-sm sm:text-base font-extrabold truncate">Photo de la pyramide</h4>
+        <button type="button" onclick="app.closeModal('photoModal')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">
+          Fermer
+        </button>
+      </div>
+      <div class="bg-black flex items-center justify-center max-h-[80vh]">
+        <img id="photoModalImg" src="" alt="Pyramide plein écran" class="max-h-[80vh] w-auto object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE G : CONFIRMATION PERSONNALISÉE (SANS CONFIRM() NATIF)          -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal">
+      <div class="px-6 py-4 bg-rose-600 text-white">
+        <h3 id="confirmModalTitle" class="text-base font-extrabold">Confirmation</h3>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="confirmModalMessage" class="text-sm text-slate-700 leading-relaxed">Voulez-vous continuer ?</p>
+        <div class="flex items-center justify-end gap-2.5">
+          <button type="button" onclick="app.closeModal('confirmModal')" class="tap-target px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+            Annuler
+          </button>
+          <button type="button" id="confirmModalAcceptBtn" class="tap-target px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE H : DIAGNOSTIC CONNEXION GOOGLE SHEETS                         -->
+  <!-- ===================================================================== -->
+  <div id="sheetsHelpModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-modal my-auto">
+      <div class="px-6 py-4 bg-rose-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Connexion Google Sheets interrompue</h3>
+          <p class="text-xs text-rose-100">Vérification rapide de votre déploiement Google Apps Script</p>
+        </div>
+        <button type="button" onclick="app.closeModal('sheetsHelpModal')" class="p-2 rounded-xl hover:bg-rose-800 text-rose-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto text-sm text-slate-700">
+        <p class="leading-relaxed">
+          Le navigateur n'a pas reçu de réponse valide de votre script Google. Cliquez sur le bouton ci-dessous pour ouvrir l'URL directement dans un nouvel onglet et voir ce que Google affiche :
+        </p>
+
+        <div class="flex flex-wrap gap-2.5">
+          <a id="diagTestUrlBtn" href="https://script.google.com/macros/s/AKfycbz3vSQAk58F3BuLckZAt9JzapmKfrDCk7ys29bYGSGB0uDfjdbUtkpXrC4S3WlB4wX4/exec" target="_blank" rel="noopener noreferrer" class="tap-target flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow transition">
+            <span>1. Tester l'URL dans un onglet ↗</span>
+          </a>
+          <button type="button" onclick="app.copyAppsScriptCode()" class="tap-target inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs sm:text-sm border border-slate-300 transition">
+            <span>Copier Code.gs</span>
+          </button>
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-1">
+            <p class="font-black text-amber-950">Cas A — L'onglet demande une connexion Google (Workspace Éducation) :</p>
+            <p class="text-amber-900">Dans Apps Script : <strong>Déployer &gt; Gérer les déploiements &gt; Modifier (crayon)</strong>, puis réglez <em>« Qui a accès »</em> sur <strong>Tout le monde</strong> (et non uniquement l'établissement) et cliquez sur <strong>Déployer</strong>.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs space-y-1">
+            <p class="font-black text-rose-950">Cas B — L'onglet affiche « Script function not found: doGet » :</p>
+            <p class="text-rose-900">Collez <strong>Code.gs</strong>, appuyez sur <strong>Ctrl + S (Enregistrer)</strong>, puis cliquez sur <strong>Déployer &gt; Gérer les déploiements &gt; Modifier (crayon) &gt; Version : Nouvelle version &gt; Déployer</strong>.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs space-y-1">
+            <p class="font-black text-emerald-950">Cas C — L'onglet affiche {"status":"empty",...} :</p>
+            <p class="text-emerald-900">Votre script est prêt ! Cliquez simplement sur <strong>Réessayer la connexion</strong> ci-dessous.</p>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <label for="diagWebhookUrlInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500">URL Web App Google Apps Script</label>
+          <input type="url" id="diagWebhookUrlInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="app.closeModal('sheetsHelpModal')" class="tap-target px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
+            Fermer
+          </button>
+          <button type="button" onclick="app.saveDiagWebhookUrl()" class="tap-target px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow">
+            Réessayer la connexion
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE APPLICATIVE, FIREBASE & SYNCHRO AUTOMATIQUE GOOGLE SHEETS     -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const LEGACY_APPS_SCRIPT_IDS = [
+      "AKfycbzymkMO1JmT3q7Tdjk69Kjtwtd-U7IxDch2pGurXE4tgbFeZsvuHqdLUp944zgY3wPL",
+      "AKfycbwlukXYHyqzOv-22sVVZWG_wh2ROjv3Vtz7lnKgaIwWeaVSJ1IiMB30ro6QD4o5Xx0u"
+    ];
+    const DEFAULT_APPS_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbz3vSQAk58F3BuLckZAt9JzapmKfrDCk7ys29bYGSGB0uDfjdbUtkpXrC4S3WlB4wX4/exec";
+
+    const STORAGE_KEY = "acroscore_eps_bourgenay_v2";
+
+    // Barème officiel des 4 critères de pyramide
+    const RUBRIC = {
+      hauteur: {
+        title: "1. Hauteur (Hauteur de la pyramide totale)",
+        options: [
+          { label: "Basse (hauteur d'un élève à 4 pattes)", points: 0.1 },
+          { label: "Moyenne (hauteur d'un élève debout)", points: 0.2 },
+          { label: "Haute (supérieure à la taille d'un élève debout)", points: 0.3 }
+        ]
+      },
+      nbAppuis: {
+        title: "2. Nombre d'appuis (Nombre moyen d'appuis par élève)",
+        options: [
+          { label: "4 appuis ou plus en moyenne par élève", points: 0.1 },
+          { label: "3 appuis en moyenne par élève", points: 0.2 },
+          { label: "Moins de 3 appuis en moyenne par élève", points: 0.4 }
+        ]
+      },
+      natureAppuis: {
+        title: "3. Nature des appuis (Porteurs et voltigeurs)",
+        options: [
+          { label: "Appuis larges et stables (genoux, mains, dos)", points: 0.1 },
+          { label: "Appuis réduits (pieds, mains uniquement)", points: 0.2 },
+          { label: "Appuis manuels ou déséquilibrés (ATR, équilibre)", points: 0.3 }
+        ]
+      },
+      rapportVP: {
+        title: "4. Rapport voltigeurs / porteurs (Nb voltigeurs / nb porteurs)",
+        options: [
+          { label: "Plus de porteurs que de voltigeurs", points: 0.1 },
+          { label: "Autant de porteurs que de voltigeurs", points: 0.2 },
+          { label: "Plus de voltigeurs que de porteurs", points: 0.4 }
+        ]
+      }
+    };
+
+    // Grille officielle du mode Évaluation (Jury élèves)
+    const JURY_RUBRIC = {
+      crit1: {
+        title: "1. Imaginer et réaliser des pyramides originales et maîtrisées",
+        levels: [
+          {
+            level: 1,
+            badge: "Maîtrise insuffisante",
+            desc: "Les pyramides sont instables, le montage et le démontage manquent de maîtrise.",
+            cardIdle: "bg-red-50/80 border-red-200 hover:border-red-400 text-red-950",
+            cardActive: "bg-red-600 border-red-700 text-white shadow-md ring-2 ring-red-400/50",
+            dotClass: "bg-red-500"
+          },
+          {
+            level: 2,
+            badge: "Maîtrise fragile",
+            desc: "Quelques pyramides posent encore des problèmes d’équilibre, de montage et de démontage.",
+            cardIdle: "bg-amber-50/80 border-amber-200 hover:border-amber-400 text-amber-950",
+            cardActive: "bg-amber-400 border-amber-500 text-slate-950 shadow-md ring-2 ring-amber-300/60",
+            dotClass: "bg-amber-400"
+          },
+          {
+            level: 3,
+            badge: "Maîtrise satisfaisante",
+            desc: "Les pyramides sont stables, mais soit le montage, soit le démontage est encore imprécis.",
+            cardIdle: "bg-lime-50/80 border-lime-300 hover:border-lime-500 text-lime-950",
+            cardActive: "bg-lime-500 border-lime-600 text-slate-950 shadow-md ring-2 ring-lime-400/60",
+            dotClass: "bg-lime-500"
+          },
+          {
+            level: 4,
+            badge: "Très bonne maîtrise",
+            desc: "Les pyramides sont montées avec fluidité, tenue aisément et démontées de façon maîtrisée, dans la continuité de l’enchaînement.",
+            cardIdle: "bg-emerald-50/80 border-emerald-300 hover:border-emerald-600 text-emerald-950",
+            cardActive: "bg-emerald-700 border-emerald-800 text-white shadow-md ring-2 ring-emerald-500/50",
+            dotClass: "bg-emerald-700"
+          }
+        ]
+      },
+      crit2: {
+        title: "2. Enchaîner plusieurs pyramides de façon fluide et esthétique",
+        levels: [
+          {
+            level: 1,
+            badge: "Maîtrise insuffisante",
+            desc: "Les pyramides sont simplement mises les unes à la suite des autres. Nous marchons beaucoup.",
+            cardIdle: "bg-red-50/80 border-red-200 hover:border-red-400 text-red-950",
+            cardActive: "bg-red-600 border-red-700 text-white shadow-md ring-2 ring-red-400/50",
+            dotClass: "bg-red-500"
+          },
+          {
+            level: 2,
+            badge: "Maîtrise fragile",
+            desc: "Entre chaque pyramide, nous cherchons à varier, de façon lente et peu travaillée.",
+            cardIdle: "bg-amber-50/80 border-amber-200 hover:border-amber-400 text-amber-950",
+            cardActive: "bg-amber-400 border-amber-500 text-slate-950 shadow-md ring-2 ring-amber-300/60",
+            dotClass: "bg-amber-400"
+          },
+          {
+            level: 3,
+            badge: "Maîtrise satisfaisante",
+            desc: "L'enchaînement est fluide, sans temps-mort entre les pyramides.",
+            cardIdle: "bg-lime-50/80 border-lime-300 hover:border-lime-500 text-lime-950",
+            cardActive: "bg-lime-500 border-lime-600 text-slate-950 shadow-md ring-2 ring-lime-400/60",
+            dotClass: "bg-lime-500"
+          },
+          {
+            level: 4,
+            badge: "Très bonne maîtrise",
+            desc: "L'enchaînement est au rythme de la musique, avec un thème original et travaillé.",
+            cardIdle: "bg-emerald-50/80 border-emerald-300 hover:border-emerald-600 text-emerald-950",
+            cardActive: "bg-emerald-700 border-emerald-800 text-white shadow-md ring-2 ring-emerald-500/50",
+            dotClass: "bg-emerald-700"
+          }
+        ]
+      }
+    };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "acroscore-eps-bourgenay";
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    try {
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        const parsedCfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+        if (parsedCfg && parsedCfg.apiKey) {
+          const fbApp = initializeApp(parsedCfg);
+          auth = getAuth(fbApp);
+          db = getFirestore(fbApp);
+        }
+      }
+    } catch (fbErr) {
+      console.warn("Firebase non configuré, mode Google Sheets + Cache local actif:", fbErr);
+    }
+
+    const state = {
+      classes: [],
+      groups: [],
+      evaluations: [],
+      deletedIds: [],
+      selectedClassId: null,
+      selectedGroupId: null,
+      teacherSelectedClassId: null,
+      teacherSelectedGroupId: null,
+      appMode: "pyramids", // "pyramids" | "evaluation"
+      currentView: "loading", // "empty" | "class" | "group" | "evaluation" | "teacher"
+      pyramidSort: "score", // "score" | "chrono"
+      isTeacherUnlocked: false,
+      teacherPin: "EPS2026",
+      webhookUrl: DEFAULT_APPS_SCRIPT_URL,
+      unlockedGroupIds: new Set(),
+      pendingUnlockContext: null,
+      groupNameManuallyEdited: false,
+      draftCriteria: {
+        hauteur: null,
+        nbAppuis: null,
+        natureAppuis: null,
+        rapportVP: null
+      },
+      draftPhotoDataUrl: "",
+      cameraStream: null,
+      cameraFacingMode: "environment",
+      juryJudgeFirstName: "",
+      juryJudgeLastName: "",
+      jurySelectedGroupId: null,
+      juryCrit1: null,
+      juryCrit2: null,
+      syncStatus: "syncing",
+      syncTimer: null,
+      autoRefreshInterval: null,
+      isSyncing: false
+    };
+
+    const app = {
+      // ===================================================================
+      // INITIALISATION & PERSISTANCE
+      // ===================================================================
+      async init() {
+        this.loadFromLocalCache();
+        this.syncUrlInputs();
+        this.renderRubricReference();
+        this.ensureValidSelections();
+
+        if (state.classes.length > 0) {
+          this.goToActiveClass();
+        } else {
+          this.showView("empty");
+        }
+
+        if (auth && db) {
+          try {
+            onAuthStateChanged(auth, (user) => {
+              currentUser = user;
+              if (user) {
+                this.bindFirestoreListeners();
+              }
+            });
+            if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(auth);
+            }
+          } catch (authErr) {
+            console.warn("Authentification Firebase ignorée:", authErr);
+          }
+        }
+
+        // Chargement automatique depuis Google Sheets dès l'ouverture
+        await this.pullFromGoogleSheets({ isStartup: true });
+
+        // Synchronisation silencieuse multi-tablettes toutes les 15 secondes
+        if (state.autoRefreshInterval) clearInterval(state.autoRefreshInterval);
+        state.autoRefreshInterval = setInterval(() => {
+          if (!state.isSyncing && !document.hidden) {
+            this.pullFromGoogleSheets({ isStartup: true, silent: true });
+          }
+        }, 15000);
+      },
+
+      syncUrlInputs() {
+        const url = state.webhookUrl || DEFAULT_APPS_SCRIPT_URL;
+        const wInput = document.getElementById("webhookUrlInput");
+        if (wInput) wInput.value = url;
+        const dInput = document.getElementById("diagWebhookUrlInput");
+        if (dInput) dInput.value = url;
+        const dLink = document.getElementById("diagTestUrlBtn");
+        if (dLink) dLink.href = url;
+        const tLink = document.getElementById("teacherTestUrlLink");
+        if (tLink) tLink.href = url;
+        const pinDisp = document.getElementById("currentPinDisplay");
+        if (pinDisp) pinDisp.textContent = state.teacherPin;
+      },
+
+      loadFromLocalCache() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.classes)) state.classes = parsed.classes;
+          if (Array.isArray(parsed.groups)) state.groups = parsed.groups;
+          if (Array.isArray(parsed.evaluations)) state.evaluations = parsed.evaluations;
+          if (Array.isArray(parsed.deletedIds)) state.deletedIds = parsed.deletedIds;
+          if (parsed.teacherPin) state.teacherPin = String(parsed.teacherPin);
+          if (parsed.selectedClassId) state.selectedClassId = parsed.selectedClassId;
+          if (parsed.webhookUrl && !LEGACY_APPS_SCRIPT_IDS.some((id) => parsed.webhookUrl.includes(id))) {
+            state.webhookUrl = parsed.webhookUrl;
+          } else {
+            state.webhookUrl = DEFAULT_APPS_SCRIPT_URL;
+          }
+        } catch (err) {
+          console.warn("Lecture cache local impossible:", err);
+        }
+      },
+
+      saveToLocalCache() {
+        try {
+          const snapshot = {
+            classes: state.classes,
+            groups: state.groups,
+            evaluations: state.evaluations,
+            deletedIds: state.deletedIds.slice(-300),
+            teacherPin: state.teacherPin,
+            webhookUrl: state.webhookUrl,
+            selectedClassId: state.selectedClassId,
+            savedAt: Date.now()
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+        } catch (err) {
+          console.warn("Cache local saturé ou indisponible:", err);
+        }
+      },
+
+      recordDeletedIds(ids) {
+        const list = Array.isArray(ids) ? ids : [ids];
+        const set = new Set(state.deletedIds);
+        list.filter(Boolean).forEach((id) => set.add(id));
+        state.deletedIds = Array.from(set).slice(-300);
+      },
+
+      mergeEntitiesById(localArr, remoteArr, deletedSet) {
+        const map = new Map();
+        (localArr || []).forEach((item) => {
+          if (item && item.id && !deletedSet.has(item.id)) {
+            map.set(item.id, item);
+          }
+        });
+        (remoteArr || []).forEach((item) => {
+          if (!item || !item.id || deletedSet.has(item.id)) return;
+          const prev = map.get(item.id);
+          if (!prev) {
+            map.set(item.id, item);
+          } else {
+            const prevTs = Number(prev.updatedAt || prev.createdAt || 0);
+            const nextTs = Number(item.updatedAt || item.createdAt || 0);
+            if (nextTs >= prevTs) {
+              map.set(item.id, item);
+            }
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+      },
+
+      mergeRemoteSnapshot(data) {
+        const deletedSet = new Set([...(state.deletedIds || []), ...(Array.isArray(data.deletedIds) ? data.deletedIds : [])]);
+        state.deletedIds = Array.from(deletedSet).slice(-300);
+
+        const remoteClasses = [];
+        const remoteGroups = [];
+
+        (data.classes || []).forEach((cls) => {
+          if (!cls || !cls.id || deletedSet.has(cls.id)) return;
+          remoteClasses.push({
+            id: cls.id,
+            name: cls.name,
+            createdAt: cls.createdAt || Date.now(),
+            updatedAt: cls.updatedAt || cls.createdAt || Date.now()
+          });
+          (cls.groups || []).forEach((grp) => {
+            if (!grp || !grp.id || deletedSet.has(grp.id)) return;
+            remoteGroups.push({
+              id: grp.id,
+              classId: cls.id,
+              name: grp.name,
+              members: Array.isArray(grp.members) ? grp.members : [],
+              password: grp.password || "",
+              pyramids: (grp.pyramids || [])
+                .filter((p) => p && p.id && !deletedSet.has(p.id))
+                .map((p) => ({
+                  id: p.id,
+                  title: p.title,
+                  criteria: p.criteria || {},
+                  photoDataUrl: p.photoDataUrl || "",
+                  validated: Boolean(p.validated),
+                  createdAt: p.createdAt || Date.now(),
+                  updatedAt: p.updatedAt || p.createdAt || Date.now()
+                })),
+              createdAt: grp.createdAt || Date.now(),
+              updatedAt: grp.updatedAt || grp.createdAt || Date.now()
+            });
+          });
+        });
+
+        // 1. Fusion des classes
+        state.classes = this.mergeEntitiesById(state.classes, remoteClasses, deletedSet);
+        const validClassIds = new Set(state.classes.map((c) => c.id));
+
+        // 2. Fusion des groupes ET fusion interne de leurs pyramides (pour 2 tablettes sur le même groupe)
+        const groupMap = new Map();
+        (state.groups || []).forEach((g) => {
+          if (g && g.id && !deletedSet.has(g.id) && validClassIds.has(g.classId)) {
+            groupMap.set(g.id, g);
+          }
+        });
+        remoteGroups.forEach((rg) => {
+          if (!rg || !rg.id || deletedSet.has(rg.id) || !validClassIds.has(rg.classId)) return;
+          const localGrp = groupMap.get(rg.id);
+          if (!localGrp) {
+            groupMap.set(rg.id, rg);
+          } else {
+            const localTs = Number(localGrp.updatedAt || localGrp.createdAt || 0);
+            const remoteTs = Number(rg.updatedAt || rg.createdAt || 0);
+            const winnerMeta = remoteTs >= localTs ? rg : localGrp;
+            const mergedPyramids = this.mergeEntitiesById(localGrp.pyramids, rg.pyramids, deletedSet);
+            groupMap.set(rg.id, {
+              ...winnerMeta,
+              pyramids: mergedPyramids
+            });
+          }
+        });
+        state.groups = Array.from(groupMap.values()).sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+        const validGroupIds = new Set(state.groups.map((g) => g.id));
+
+        // 3. Fusion des évaluations jurys
+        const remoteEvals = Array.isArray(data.evaluations) ? data.evaluations : [];
+        state.evaluations = this.mergeEntitiesById(state.evaluations, remoteEvals, deletedSet).filter(
+          (ev) => validGroupIds.has(ev.groupId) && validClassIds.has(ev.classId)
+        );
+
+        if (data.teacherPin) {
+          state.teacherPin = String(data.teacherPin);
+        }
+      },
+
+      bindFirestoreListeners() {
+        if (!db || !currentUser) return;
+        const basePath = ["artifacts", appId, "public", "data"];
+
+        onSnapshot(collection(db, ...basePath, "classes"), (snap) => {
+          const items = [];
+          snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+          if (items.length > 0) {
+            state.classes = items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            this.ensureValidSelections();
+            this.saveToLocalCache();
+            this.refreshCurrentView();
+          }
+        });
+
+        onSnapshot(collection(db, ...basePath, "groups"), (snap) => {
+          const items = [];
+          snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+          if (items.length > 0) {
+            state.groups = items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            this.ensureValidSelections();
+            this.saveToLocalCache();
+            this.refreshCurrentView();
+          }
+        });
+
+        onSnapshot(collection(db, ...basePath, "evaluations"), (snap) => {
+          const items = [];
+          snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+          if (items.length > 0) {
+            state.evaluations = items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            this.saveToLocalCache();
+            this.refreshCurrentView();
+          }
+        });
+      },
+
+      async persistEntity(colName, item) {
+        this.saveToLocalCache();
+        if (db && currentUser) {
+          try {
+            await setDoc(doc(db, "artifacts", appId, "public", "data", colName, item.id), item);
+          } catch (err) {
+            console.warn("Erreur écriture Firestore:", err);
+          }
+        }
+        this.scheduleSheetsSync();
+      },
+
+      async removeEntity(colName, docId) {
+        this.saveToLocalCache();
+        if (db && currentUser) {
+          try {
+            await deleteDoc(doc(db, "artifacts", appId, "public", "data", colName, docId));
+          } catch (err) {
+            console.warn("Erreur suppression Firestore:", err);
+          }
+        }
+        this.scheduleSheetsSync();
+      },
+
+      scheduleSheetsSync() {
+        if (state.syncTimer) clearTimeout(state.syncTimer);
+        this.setSyncPillStatus("syncing", "Sauvegarde en cours…", "Envoi vers Google Sheets…");
+        state.syncTimer = setTimeout(() => {
+          this.pushToGoogleSheets(false);
+        }, 700);
+      },
+
+      ensureValidSelections() {
+        if (state.classes.length === 0) {
+          state.selectedClassId = null;
+          state.selectedGroupId = null;
+          state.teacherSelectedClassId = null;
+          state.teacherSelectedGroupId = null;
+          return;
+        }
+        if (!state.classes.some((c) => c.id === state.selectedClassId)) {
+          state.selectedClassId = state.classes[0].id;
+        }
+        if (state.selectedGroupId && !state.groups.some((g) => g.id === state.selectedGroupId && g.classId === state.selectedClassId)) {
+          state.selectedGroupId = null;
+        }
+        if (!state.classes.some((c) => c.id === state.teacherSelectedClassId)) {
+          state.teacherSelectedClassId = state.classes[0].id;
+        }
+        const tClassGroups = state.groups.filter((g) => g.classId === state.teacherSelectedClassId);
+        if (!tClassGroups.some((g) => g.id === state.teacherSelectedGroupId)) {
+          state.teacherSelectedGroupId = tClassGroups.length > 0 ? tClassGroups[0].id : null;
+        }
+      },
+
+      // ===================================================================
+      // NAVIGATION & MODES (SAISIE PYRAMIDES / ÉVALUATION JURY / PROF)
+      // ===================================================================
+      showView(viewName) {
+        state.currentView = viewName;
+        const views = ["loadingScreen", "emptyClassesView", "classView", "groupView", "evaluationView", "teacherView"];
+        const map = {
+          loading: "loadingScreen",
+          empty: "emptyClassesView",
+          class: "classView",
+          group: "groupView",
+          evaluation: "evaluationView",
+          teacher: "teacherView"
+        };
+        views.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", id !== map[viewName]);
+        });
+        this.renderClassTabs();
+        this.updateModeButtonsUI();
+      },
+
+      refreshCurrentView() {
+        this.renderClassTabs();
+        if (state.classes.length === 0 && state.currentView !== "teacher") {
+          this.showView("empty");
+          return;
+        }
+        if (state.currentView === "empty" && state.classes.length > 0) {
+          this.goToActiveClass();
+          return;
+        }
+        if (state.currentView === "class") this.renderClassView();
+        else if (state.currentView === "group") this.renderGroupView();
+        else if (state.currentView === "evaluation") this.renderEvaluationView();
+        else if (state.currentView === "teacher") this.renderTeacherView();
+      },
+
+      switchAppMode(mode) {
+        state.appMode = mode;
+        this.updateModeButtonsUI();
+        if (state.classes.length === 0) {
+          this.showView("empty");
+          return;
+        }
+        if (mode === "evaluation") {
+          this.showView("evaluation");
+          this.renderEvaluationView();
+        } else {
+          this.goToActiveClass();
+        }
+      },
+
+      updateModeButtonsUI() {
+        const pyrBtn = document.getElementById("modePyramidsBtn");
+        const evalBtn = document.getElementById("modeEvaluationBtn");
+        const hint = document.getElementById("activeModeHint");
+        if (!pyrBtn || !evalBtn) return;
+
+        if (state.appMode === "evaluation") {
+          pyrBtn.className = "flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+          evalBtn.className = "flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition";
+          if (hint) hint.textContent = "Mode actuel : Notation du passage d'un groupe par les élèves jurys";
+        } else {
+          pyrBtn.className = "flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow-sm transition";
+          evalBtn.className = "flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+          if (hint) hint.textContent = "Mode actuel : Saisie et photo des pyramides par groupe";
+        }
+      },
+
+      goToActiveClass() {
+        this.ensureValidSelections();
+        if (state.classes.length === 0) {
+          this.showView("empty");
+          return;
+        }
+        if (state.appMode === "evaluation") {
+          this.showView("evaluation");
+          this.renderEvaluationView();
+        } else {
+          this.showView("class");
+          this.renderClassView();
+        }
+      },
+
+      selectClass(classId) {
+        state.selectedClassId = classId;
+        state.selectedGroupId = null;
+        state.jurySelectedGroupId = null;
+        this.saveToLocalCache();
+        this.goToActiveClass();
+      },
+
+      renderClassTabs() {
+        const bar = document.getElementById("classTabsBar");
+        const list = document.getElementById("classTabsList");
+        if (!bar || !list) return;
+
+        if (state.classes.length === 0) {
+          bar.classList.add("hidden");
+          return;
+        }
+        bar.classList.remove("hidden");
+        list.innerHTML = state.classes
+          .map((cls) => {
+            const active = cls.id === state.selectedClassId && state.currentView !== "teacher";
+            const count = state.groups.filter((g) => g.classId === cls.id).length;
+            return `
+              <button type="button" onclick="app.selectClass('${cls.id}')" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                active
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "bg-slate-700/80 hover:bg-slate-600 text-slate-200"
+              }">
+                <span>${this.escapeHtml(cls.name)}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
+                  active ? "bg-emerald-100 text-emerald-800" : "bg-slate-800 text-slate-300"
+                }">${count}</span>
+              </button>
+            `;
+          })
+          .join("");
+      },
+
+      // ===================================================================
+      // GESTION DES CLASSES (CRÉATION, RENOMMAGE, SUPPRESSION)
+      // ===================================================================
+      openCreateClassModal() {
+        document.getElementById("classModalTitle").textContent = "Créer une classe";
+        document.getElementById("editingClassId").value = "";
+        document.getElementById("classNameInput").value = "";
+        this.openModal("createClassModal");
+        setTimeout(() => document.getElementById("classNameInput")?.focus(), 80);
+      },
+
+      openRenameClassModal() {
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        if (!cls) return;
+        document.getElementById("classModalTitle").textContent = "Renommer la classe";
+        document.getElementById("editingClassId").value = cls.id;
+        document.getElementById("classNameInput").value = cls.name;
+        this.openModal("createClassModal");
+        setTimeout(() => document.getElementById("classNameInput")?.focus(), 80);
+      },
+
+      async saveClass() {
+        const name = (document.getElementById("classNameInput").value || "").trim();
+        if (!name) {
+          this.showToast("Veuillez saisir un nom de classe.", "warning");
+          return;
+        }
+        const editId = document.getElementById("editingClassId").value;
+        const now = Date.now();
+        if (editId) {
+          const cls = state.classes.find((c) => c.id === editId);
+          if (cls) {
+            cls.name = name;
+            cls.updatedAt = now;
+            this.closeModal("createClassModal");
+            this.refreshCurrentView();
+            this.showToast(`Classe renommée en « ${name} ».`, "success");
+            await this.persistEntity("classes", cls);
+          }
+        } else {
+          const newClass = {
+            id: "cls_" + now + "_" + Math.random().toString(36).slice(2, 6),
+            name,
+            createdAt: now,
+            updatedAt: now
+          };
+          state.classes.push(newClass);
+          state.selectedClassId = newClass.id;
+          state.teacherSelectedClassId = newClass.id;
+          this.closeModal("createClassModal");
+          this.goToActiveClass();
+          this.showToast(`Classe « ${name} » créée !`, "success");
+          await this.persistEntity("classes", newClass);
+        }
+      },
+
+      confirmDeleteActiveClass() {
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        if (!cls) return;
+        this.deleteClassById(cls.id);
+      },
+
+      confirmDeleteTeacherSelectedClass() {
+        const cls = state.classes.find((c) => c.id === state.teacherSelectedClassId);
+        if (!cls) return;
+        this.deleteClassById(cls.id);
+      },
+
+      deleteClassById(classId) {
+        const cls = state.classes.find((c) => c.id === classId);
+        if (!cls) return;
+        const classGroups = state.groups.filter((g) => g.classId === cls.id);
+
+        this.openConfirmModal(
+          "Supprimer la classe",
+          `Voulez-vous vraiment supprimer la classe « ${cls.name} » ainsi que ses ${classGroups.length} groupe(s) et leurs évaluations ?`,
+          async () => {
+            const removedGroups = state.groups.filter((g) => g.classId === cls.id);
+            const removedEvals = state.evaluations.filter((ev) => ev.classId === cls.id);
+            this.recordDeletedIds([
+              cls.id,
+              ...removedGroups.map((g) => g.id),
+              ...removedEvals.map((ev) => ev.id)
+            ]);
+
+            state.classes = state.classes.filter((c) => c.id !== cls.id);
+            state.groups = state.groups.filter((g) => g.classId !== cls.id);
+            state.evaluations = state.evaluations.filter((ev) => ev.classId !== cls.id);
+
+            this.ensureValidSelections();
+            this.saveToLocalCache();
+            this.refreshCurrentView();
+            this.showToast(`Classe « ${cls.name} » supprimée.`, "info");
+
+            await this.removeEntity("classes", cls.id);
+            for (const g of removedGroups) {
+              await this.removeEntity("groups", g.id);
+            }
+            for (const ev of removedEvals) {
+              await this.removeEntity("evaluations", ev.id);
+            }
+          }
+        );
+      },
+
+      // ===================================================================
+      // VUE CLASSE & GESTION DES GROUPES
+      // ===================================================================
+      renderClassView() {
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        if (!cls) {
+          this.showView("empty");
+          return;
+        }
+        const classGroups = state.groups.filter((g) => g.classId === cls.id);
+        const totalPyramids = classGroups.reduce((acc, g) => acc + (g.pyramids?.length || 0), 0);
+
+        document.getElementById("activeClassTitle").textContent = cls.name;
+        document.getElementById("classSummaryStats").textContent = `${classGroups.length} groupe${
+          classGroups.length > 1 ? "s" : ""
+        } • ${totalPyramids} pyramide${totalPyramids > 1 ? "s" : ""}`;
+
+        const profControls = document.getElementById("classTeacherControls");
+        if (profControls) profControls.classList.toggle("hidden", !state.isTeacherUnlocked);
+
+        const grid = document.getElementById("groupsGrid");
+        const groupCardsHtml = classGroups
+          .map((grp) => {
+            const stats = this.computeGroupStats(grp);
+            const tier = this.getScoreTier(stats.totalScore);
+            const isLocked = Boolean(grp.password) && !state.unlockedGroupIds.has(grp.id) && !state.isTeacherUnlocked;
+            const membersBadges = (grp.members || [])
+              .map(
+                (m) =>
+                  `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${this.escapeHtml(
+                    `${m.firstName} ${m.lastName || ""}`.trim()
+                  )}</span>`
+              )
+              .join("");
+
+            return `
+              <div onclick="app.openGroup('${grp.id}')" class="cursor-pointer bg-white hover:border-emerald-400 rounded-3xl p-5 shadow-sm hover:shadow-md border border-slate-200 flex flex-col justify-between transition group">
+                <div>
+                  <div class="flex items-start justify-between gap-2 mb-3">
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-emerald-700 transition leading-snug">
+                      ${this.escapeHtml(grp.name)}
+                    </h3>
+                    ${
+                      grp.password
+                        ? `<span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
+                            isLocked ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"
+                          }">${isLocked ? "🔒 Protégé" : "🔓 Déverrouillé"}</span>`
+                        : `<span class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">Libre</span>`
+                    }
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 mb-4">${membersBadges}</div>
+                </div>
+
+                <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-bold text-slate-400 block">Score Top 6 (${stats.retainedCount}/6)</span>
+                    <span class="text-2xl font-black ${tier.textClass}">${this.formatFr(stats.totalScore)} <span class="text-xs font-bold text-slate-500">pts</span></span>
+                  </div>
+                  <span class="px-3.5 py-2 rounded-xl bg-slate-900 group-hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+                    Ouvrir →
+                  </span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        const addGroupCardHtml = `
+          <button type="button" onclick="app.openGroupModal()" class="min-h-[210px] rounded-3xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-white/70 hover:bg-emerald-50/40 p-6 flex flex-col items-center justify-center text-center gap-3 transition group">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 group-hover:scale-105 flex items-center justify-center transition">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </div>
+            <div>
+              <p class="text-base font-extrabold text-slate-800 group-hover:text-emerald-700">Créer un groupe</p>
+              <p class="text-xs text-slate-500 mt-0.5">Ajouter les élèves de votre équipe</p>
+            </div>
+          </button>
+        `;
+
+        grid.innerHTML = groupCardsHtml + addGroupCardHtml;
+      },
+
+      openGroupModal(groupToEdit = null) {
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        if (!cls) return;
+
+        document.getElementById("groupModalClassSub").textContent = `Classe : ${cls.name}`;
+        const container = document.getElementById("memberRowsContainer");
+        container.innerHTML = "";
+
+        if (groupToEdit) {
+          document.getElementById("groupModalTitle").textContent = "Modifier le groupe";
+          document.getElementById("editingGroupId").value = groupToEdit.id;
+          document.getElementById("groupNameInput").value = groupToEdit.name;
+          document.getElementById("groupPasswordInput").value = groupToEdit.password || "";
+          state.groupNameManuallyEdited = true;
+          (groupToEdit.members || []).forEach((m) => this.addMemberRow(m.firstName, m.lastName));
+        } else {
+          document.getElementById("groupModalTitle").textContent = "Nouveau groupe d'élèves";
+          document.getElementById("editingGroupId").value = "";
+          document.getElementById("groupNameInput").value = "";
+          document.getElementById("groupPasswordInput").value = "";
+          state.groupNameManuallyEdited = false;
+          this.addMemberRow();
+          this.addMemberRow();
+          this.addMemberRow();
+        }
+        this.openModal("groupModal");
+      },
+
+      openCurrentGroupModal() {
+        const grp = state.groups.find((g) => g.id === state.selectedGroupId);
+        if (grp) this.openGroupModal(grp);
+      },
+
+      addMemberRow(firstName = "", lastName = "") {
+        const container = document.getElementById("memberRowsContainer");
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2";
+        row.innerHTML = `
+          <input type="text" data-role="firstName" value="${this.escapeHtml(firstName)}" oninput="app.onMemberNameChange()" placeholder="Prénom" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="text" data-role="lastName" value="${this.escapeHtml(lastName)}" placeholder="NOM" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" onclick="this.parentElement.remove(); app.onMemberNameChange();" title="Retirer cet élève" class="p-2.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        `;
+        container.appendChild(row);
+      },
+
+      onGroupNameManualInput() {
+        state.groupNameManuallyEdited = true;
+      },
+
+      onMemberNameChange() {
+        if (state.groupNameManuallyEdited) return;
+        const rows = document.querySelectorAll("#memberRowsContainer > div");
+        const firstNames = [];
+        rows.forEach((r) => {
+          const fn = (r.querySelector('[data-role="firstName"]')?.value || "").trim();
+          if (fn) firstNames.push(fn);
+        });
+        document.getElementById("groupNameInput").value = firstNames.join(" • ");
+      },
+
+      async saveGroup() {
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        if (!cls) return;
+
+        const rows = document.querySelectorAll("#memberRowsContainer > div");
+        const members = [];
+        rows.forEach((r) => {
+          const firstName = (r.querySelector('[data-role="firstName"]')?.value || "").trim();
+          const lastName = (r.querySelector('[data-role="lastName"]')?.value || "").trim().toUpperCase();
+          if (firstName || lastName) {
+            members.push({ firstName, lastName });
+          }
+        });
+
+        if (members.length === 0) {
+          this.showToast("Ajoutez au moins un élève dans le groupe.", "warning");
+          return;
+        }
+
+        let groupName = (document.getElementById("groupNameInput").value || "").trim();
+        if (!groupName) {
+          groupName = members.map((m) => m.firstName || m.lastName).join(" • ");
+        }
+        const password = (document.getElementById("groupPasswordInput").value || "").trim();
+        const editId = document.getElementById("editingGroupId").value;
+        const now = Date.now();
+
+        if (editId) {
+          const grp = state.groups.find((g) => g.id === editId);
+          if (grp) {
+            grp.name = groupName;
+            grp.members = members;
+            grp.password = password;
+            grp.updatedAt = now;
+            if (password) state.unlockedGroupIds.add(grp.id);
+            this.closeModal("groupModal");
+            this.refreshCurrentView();
+            this.showToast("Groupe mis à jour !", "success");
+            await this.persistEntity("groups", grp);
+          }
+        } else {
+          const newGroup = {
+            id: "grp_" + now + "_" + Math.random().toString(36).slice(2, 6),
+            classId: cls.id,
+            name: groupName,
+            members,
+            password,
+            pyramids: [],
+            createdAt: now,
+            updatedAt: now
+          };
+          state.groups.push(newGroup);
+          if (password) state.unlockedGroupIds.add(newGroup.id);
+          state.selectedGroupId = newGroup.id;
+          this.closeModal("groupModal");
+          this.showView("group");
+          this.renderGroupView();
+          this.showToast(`Groupe « ${groupName} » créé !`, "success");
+          await this.persistEntity("groups", newGroup);
+        }
+      },
+
+      deleteGroupFromTeacher(groupId) {
+        const grp = state.groups.find((g) => g.id === groupId);
+        if (!grp) return;
+
+        this.openConfirmModal(
+          "Supprimer le groupe",
+          `Voulez-vous vraiment supprimer le groupe « ${grp.name} » et toutes ses pyramides ?`,
+          async () => {
+            const removedEvals = state.evaluations.filter((ev) => ev.groupId === grp.id);
+            this.recordDeletedIds([grp.id, ...removedEvals.map((ev) => ev.id)]);
+            state.groups = state.groups.filter((g) => g.id !== grp.id);
+            state.evaluations = state.evaluations.filter((ev) => ev.groupId !== grp.id);
+            if (state.selectedGroupId === grp.id) state.selectedGroupId = null;
+
+            this.ensureValidSelections();
+            this.saveToLocalCache();
+            this.refreshCurrentView();
+            this.showToast(`Groupe « ${grp.name} » supprimé.`, "info");
+
+            await this.removeEntity("groups", grp.id);
+            for (const ev of removedEvals) {
+              await this.removeEntity("evaluations", ev.id);
+            }
+          }
+        );
+      },
+
+      openGroup(groupId) {
+        const grp = state.groups.find((g) => g.id === groupId);
+        if (!grp) return;
+
+        if (grp.password && !state.unlockedGroupIds.has(grp.id) && !state.isTeacherUnlocked) {
+          state.pendingUnlockContext = { type: "group", groupId: grp.id };
+          document.getElementById("unlockModalTitle").textContent = `Groupe protégé : ${grp.name}`;
+          document.getElementById("unlockModalDesc").textContent = "Saisissez le code secret défini par votre groupe.";
+          document.getElementById("unlockPinInput").value = "";
+          document.getElementById("unlockErrorMsg").classList.add("hidden");
+          this.openModal("unlockModal");
+          setTimeout(() => document.getElementById("unlockPinInput")?.focus(), 80);
+          return;
+        }
+
+        state.selectedGroupId = grp.id;
+        this.showView("group");
+        this.renderGroupView();
+      },
+
+      // ===================================================================
+      // VUE GROUPE & NOTATION DES PYRAMIDES (TOP 6)
+      // ===================================================================
+      setPyramidSort(mode) {
+        state.pyramidSort = mode;
+        this.renderGroupView();
+      },
+
+      renderGroupView() {
+        const grp = state.groups.find((g) => g.id === state.selectedGroupId);
+        if (!grp) {
+          this.goToActiveClass();
+          return;
+        }
+        const cls = state.classes.find((c) => c.id === grp.classId);
+        const stats = this.computeGroupStats(grp);
+        const tier = this.getScoreTier(stats.totalScore);
+
+        document.getElementById("detailGroupClass").textContent = cls ? cls.name : "Classe";
+        document.getElementById("detailGroupName").textContent = grp.name;
+        document.getElementById("detailGroupLockBadge").textContent = grp.password ? "🔒 Protégé par code" : "Accès libre";
+
+        document.getElementById("detailGroupMembers").innerHTML = (grp.members || [])
+          .map(
+            (m) =>
+              `<span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold">${this.escapeHtml(
+                `${m.firstName} ${m.lastName || ""}`.trim()
+              )}</span>`
+          )
+          .join("");
+
+        document.getElementById("detailCountBadge").textContent = `${stats.retainedCount} / 6 retenues`;
+        document.getElementById("detailTotalPyramidsSub").textContent = `${stats.pyramids.length} pyramide${
+          stats.pyramids.length > 1 ? "s" : ""
+        } créée${stats.pyramids.length > 1 ? "s" : ""} au total`;
+
+        const scoreEl = document.getElementById("detailTotalScore");
+        scoreEl.textContent = this.formatFr(stats.totalScore);
+        scoreEl.className = `text-5xl sm:text-6xl font-black tracking-tight transition-colors ${tier.heroTextClass}`;
+
+        const barEl = document.getElementById("detailScoreBar");
+        const pct = Math.min(100, Math.round((stats.totalScore / 8.4) * 100));
+        barEl.style.width = `${pct}%`;
+        barEl.className = `h-full rounded-full transition-all duration-500 ${tier.barClass}`;
+
+        const top6 = stats.pyramids.filter((p) => p.inTop6).sort((a, b) => b.computedTotal - a.computedTotal);
+        document.getElementById("detailTop6Breakdown").innerHTML =
+          top6.length === 0
+            ? `<span class="text-slate-400 italic">Aucune pyramide enregistrée</span>`
+            : top6
+                .map(
+                  (p) =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-slate-700 text-emerald-300 font-extrabold">#${p.chronoIndex} : ${this.formatFr(
+                      p.computedTotal
+                    )}</span>`
+                )
+                .join("");
+
+        const scoreBtn = document.getElementById("sortScoreBtn");
+        const chronoBtn = document.getElementById("sortChronoBtn");
+        if (state.pyramidSort === "score") {
+          scoreBtn.className = "px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition";
+          chronoBtn.className = "px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        } else {
+          chronoBtn.className = "px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition";
+          scoreBtn.className = "px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        }
+
+        const displayed = [...stats.pyramids];
+        if (state.pyramidSort === "score") {
+          displayed.sort((a, b) => b.computedTotal - a.computedTotal || a.chronoIndex - b.chronoIndex);
+        } else {
+          displayed.sort((a, b) => a.chronoIndex - b.chronoIndex);
+        }
+
+        const listEl = document.getElementById("pyramidsList");
+        if (displayed.length === 0) {
+          listEl.innerHTML = `
+            <div class="md:col-span-2 bg-white rounded-3xl p-8 text-center border-2 border-dashed border-slate-300 space-y-3">
+              <p class="text-base font-extrabold text-slate-700">Aucune pyramide enregistrée pour ce groupe</p>
+              <p class="text-xs sm:text-sm text-slate-500">Touchez « + Ajouter une pyramide » pour prendre une photo et évaluer votre figure.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = displayed
+          .map((p) => {
+            const pTier = this.getPyramidScoreTier(p.computedTotal);
+            return `
+              <div class="bg-white rounded-3xl overflow-hidden shadow-sm border ${
+                p.inTop6 ? "border-emerald-300 ring-1 ring-emerald-200" : "border-slate-200 opacity-90"
+              } flex flex-col justify-between">
+                <div>
+                  ${
+                    p.photoDataUrl
+                      ? `<div onclick="app.openPhotoModal('${grp.id}', '${p.id}')" class="cursor-pointer relative h-48 bg-slate-900 overflow-hidden group">
+                           <img src="${p.photoDataUrl}" alt="${this.escapeHtml(p.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                           <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/70 text-white text-[11px] font-bold">Agrandir</span>
+                         </div>`
+                      : `<div class="h-28 bg-slate-100 flex items-center justify-center text-slate-400 text-xs font-bold">Aucune photo</div>`
+                  }
+
+                  <div class="p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                          <span class="px-2 py-0.5 rounded-md bg-slate-800 text-white text-[11px] font-black">#${p.chronoIndex}</span>
+                          ${
+                            p.inTop6
+                              ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">✓ Retenue Top 6</span>`
+                              : `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">Hors Top 6</span>`
+                          }
+                          ${
+                            p.validated
+                              ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold">Validée Prof</span>`
+                              : ""
+                          }
+                        </div>
+                        <h4 class="text-lg font-black text-slate-900">${this.escapeHtml(p.title)}</h4>
+                      </div>
+
+                      <!-- Valeur de la pyramide uniquement (sans /1,4pt) -->
+                      <div class="px-3 py-1.5 rounded-2xl border ${pTier.badgeClass} text-right shrink-0">
+                        <span class="text-xl font-black">${this.formatFr(p.computedTotal)}</span>
+                        <span class="text-xs font-extrabold ml-0.5">pt</span>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-1.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                      <div><strong class="text-slate-800">Hauteur :</strong> ${this.escapeHtml(p.criteria?.hauteur || "—")}</div>
+                      <div><strong class="text-slate-800">Nb appuis :</strong> ${this.escapeHtml(p.criteria?.nbAppuis || "—")}</div>
+                      <div><strong class="text-slate-800">Nature :</strong> ${this.escapeHtml(p.criteria?.natureAppuis || "—")}</div>
+                      <div><strong class="text-slate-800">Rapport V/P :</strong> ${this.escapeHtml(p.criteria?.rapportVP || "—")}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <button type="button" onclick="app.openPyramidModal('${p.id}')" class="tap-target px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-extrabold border border-slate-200 transition">
+                    Modifier
+                  </button>
+                  <button type="button" onclick="app.confirmDeletePyramid('${p.id}')" class="tap-target px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition">
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      },
+
+      // ===================================================================
+      // MODALE PYRAMIDE & CAMÉRA EN DIRECT
+      // ===================================================================
+      openPyramidModal(pyramidId = null) {
+        const grp = state.groups.find((g) => g.id === state.selectedGroupId);
+        if (!grp) return;
+
+        this.stopLiveCamera();
+        const pyr = pyramidId ? (grp.pyramids || []).find((p) => p.id === pyramidId) : null;
+
+        if (pyr) {
+          document.getElementById("pyramidModalTitle").textContent = "Modifier la pyramide";
+          document.getElementById("editingPyramidId").value = pyr.id;
+          document.getElementById("pyramidTitleInput").value = pyr.title || "";
+          state.draftCriteria = {
+            hauteur: pyr.criteria?.hauteur || null,
+            nbAppuis: pyr.criteria?.nbAppuis || null,
+            natureAppuis: pyr.criteria?.natureAppuis || null,
+            rapportVP: pyr.criteria?.rapportVP || null
+          };
+          state.draftPhotoDataUrl = pyr.photoDataUrl || "";
+        } else {
+          const nextNum = (grp.pyramids?.length || 0) + 1;
+          document.getElementById("pyramidModalTitle").textContent = "Nouvelle pyramide";
+          document.getElementById("editingPyramidId").value = "";
+          document.getElementById("pyramidTitleInput").value = `Pyramide N°${nextNum}`;
+          state.draftCriteria = {
+            hauteur: null,
+            nbAppuis: null,
+            natureAppuis: null,
+            rapportVP: null
+          };
+          state.draftPhotoDataUrl = "";
+        }
+
+        this.updatePhotoPreviewUI();
+        this.renderPyramidCriteriaButtons();
+        this.updatePyramidLiveScore();
+        this.openModal("pyramidModal");
+      },
+
+      closePyramidModal() {
+        this.stopLiveCamera();
+        this.closeModal("pyramidModal");
+      },
+
+      async startLiveCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          document.getElementById("nativeCameraFallbackInput")?.click();
+          return;
+        }
+        try {
+          this.stopLiveCamera();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.cameraFacingMode },
+            audio: false
+          });
+          state.cameraStream = stream;
+          const video = document.getElementById("liveCameraVideo");
+          video.srcObject = stream;
+          document.getElementById("liveCameraContainer").classList.remove("hidden");
+        } catch (err) {
+          console.warn("Caméra web indisponible, bascule sur appareil photo natif:", err);
+          document.getElementById("nativeCameraFallbackInput")?.click();
+        }
+      },
+
+      async switchCameraFacing() {
+        state.cameraFacingMode = state.cameraFacingMode === "environment" ? "user" : "environment";
+        await this.startLiveCamera();
+      },
+
+      stopLiveCamera() {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((t) => t.stop());
+          state.cameraStream = null;
+        }
+        const video = document.getElementById("liveCameraVideo");
+        if (video) video.srcObject = null;
+        document.getElementById("liveCameraContainer")?.classList.add("hidden");
+      },
+
+      captureLivePhoto() {
+        const video = document.getElementById("liveCameraVideo");
+        if (!video || !video.videoWidth) return;
+
+        const maxDim = 900;
+        let w = video.videoWidth;
+        let h = video.videoHeight;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, w, h);
+        state.draftPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        this.stopLiveCamera();
+        this.updatePhotoPreviewUI();
+        this.showToast("Photo capturée !", "success");
+      },
+
+      handlePhotoFileSelected(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            state.draftPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+            this.stopLiveCamera();
+            this.updatePhotoPreviewUI();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = "";
+      },
+
+      clearDraftPhoto() {
+        state.draftPhotoDataUrl = "";
+        this.updatePhotoPreviewUI();
+      },
+
+      updatePhotoPreviewUI() {
+        const box = document.getElementById("photoPreviewBox");
+        const img = document.getElementById("pyramidPhotoPreviewImg");
+        if (state.draftPhotoDataUrl) {
+          img.src = state.draftPhotoDataUrl;
+          box.classList.remove("hidden");
+        } else {
+          img.src = "";
+          box.classList.add("hidden");
+        }
+      },
+
+      renderPyramidCriteriaButtons() {
+        const container = document.getElementById("pyramidCriteriaContainer");
+        container.innerHTML = Object.entries(RUBRIC)
+          .map(([key, crit]) => {
+            const selectedLabel = state.draftCriteria[key];
+            const optionsHtml = crit.options
+              .map((opt) => {
+                const isSelected = selectedLabel === opt.label;
+                return `
+                  <button type="button" onclick="app.selectPyramidCriterion('${key}', ${JSON.stringify(opt.label).replace(
+                    /"/g,
+                    "&quot;"
+                  )})" class="tap-target text-left p-3.5 rounded-2xl border-2 transition flex flex-col justify-between gap-2 ${
+                    isSelected
+                      ? "bg-emerald-600 border-emerald-700 text-white shadow-md"
+                      : "bg-white hover:bg-slate-50 border-slate-200 text-slate-800"
+                  }">
+                    <span class="text-xs sm:text-sm font-bold leading-snug">${this.escapeHtml(opt.label)}</span>
+                    <span class="self-end px-2.5 py-0.5 rounded-lg text-xs font-black ${
+                      isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+                    }">${this.formatFr(opt.points)} pt</span>
+                  </button>
+                `;
+              })
+              .join("");
+
+            return `
+              <div class="space-y-2">
+                <h4 class="text-xs sm:text-sm font-black text-slate-800">${this.escapeHtml(crit.title)}</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${optionsHtml}</div>
+              </div>
+            `;
+          })
+          .join("");
+      },
+
+      selectPyramidCriterion(key, label) {
+        state.draftCriteria[key] = label;
+        this.renderPyramidCriteriaButtons();
+        this.updatePyramidLiveScore();
+      },
+
+      updatePyramidLiveScore() {
+        const total = this.computeCriteriaTotal(state.draftCriteria);
+        const completedCount = Object.values(state.draftCriteria).filter(Boolean).length;
+        const box = document.getElementById("pyramidLiveScoreBox");
+        const valEl = document.getElementById("pyramidLiveScoreValue");
+        const hintEl = document.getElementById("pyramidLiveScoreHint");
+
+        valEl.textContent = this.formatFr(total);
+        hintEl.textContent =
+          completedCount === 4
+            ? "Les 4 critères sont renseignés"
+            : `${completedCount} / 4 critère(s) sélectionné(s)`;
+
+        // Rouge si < 0,4 ; Jaune entre 0,4 et 0,7 ; Vert si >= 0,8
+        const tier = this.getPyramidScoreTier(total);
+        box.className = `p-4 sm:p-5 rounded-2xl border-2 flex flex-wrap items-center justify-between gap-3 transition-colors ${tier.boxClass}`;
+      },
+
+      async savePyramid() {
+        const grp = state.groups.find((g) => g.id === state.selectedGroupId);
+        if (!grp) return;
+
+        const missing = Object.values(state.draftCriteria).some((v) => !v);
+        if (missing) {
+          this.showToast("Veuillez sélectionner un niveau pour chacun des 4 critères.", "warning");
+          return;
+        }
+
+        const editId = document.getElementById("editingPyramidId").value;
+        const rawTitle = (document.getElementById("pyramidTitleInput").value || "").trim();
+        const now = Date.now();
+
+        if (!Array.isArray(grp.pyramids)) grp.pyramids = [];
+
+        if (editId) {
+          const pyr = grp.pyramids.find((p) => p.id === editId);
+          if (pyr) {
+            pyr.title = rawTitle || pyr.title;
+            pyr.criteria = { ...state.draftCriteria };
+            pyr.photoDataUrl = state.draftPhotoDataUrl;
+            pyr.updatedAt = now;
+            grp.updatedAt = now;
+            this.closePyramidModal();
+            this.renderGroupView();
+            this.showToast("Pyramide mise à jour !", "success");
+            await this.persistEntity("groups", grp);
+          }
+          return;
+        }
+
+        const newPyramid = {
+          id: "pyr_" + now + "_" + Math.random().toString(36).slice(2, 6),
+          title: rawTitle || `Pyramide N°${grp.pyramids.length + 1}`,
+          criteria: { ...state.draftCriteria },
+          photoDataUrl: state.draftPhotoDataUrl,
+          validated: false,
+          createdAt: now,
+          updatedAt: now
+        };
+        grp.pyramids.push(newPyramid);
+        grp.updatedAt = now;
+        this.closePyramidModal();
+        this.renderGroupView();
+        this.showToast("Pyramide ajoutée !", "success");
+        await this.persistEntity("groups", grp);
+      },
+
+      confirmDeletePyramid(pyramidId) {
+        const group = state.groups.find((g) => g.id === state.selectedGroupId);
+        if (!group) return;
+        const pyr = (group.pyramids || []).find((p) => p.id === pyramidId);
+        if (!pyr) return;
+
+        this.openConfirmModal(
+          "Supprimer la pyramide",
+          `Voulez-vous vraiment supprimer « ${pyr.title} » ?`,
+          async () => {
+            this.recordDeletedIds(pyramidId);
+            group.pyramids = (group.pyramids || []).filter((p) => p.id !== pyramidId);
+            group.updatedAt = Date.now();
+            this.renderGroupView();
+            this.showToast("Pyramide supprimée.", "info");
+            await this.persistEntity("groups", group);
+          }
+        );
+      },
+
+      // ===================================================================
+      // MODE 2 : ÉVALUATION PAR LES ÉLÈVES JURYS
+      // ===================================================================
+      renderEvaluationView() {
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        if (!cls) {
+          this.showView("empty");
+          return;
+        }
+        document.getElementById("evalActiveClassBadge").textContent = cls.name;
+
+        const fnInput = document.getElementById("juryFirstNameInput");
+        const lnInput = document.getElementById("juryLastNameInput");
+        if (fnInput && fnInput.value !== state.juryJudgeFirstName) fnInput.value = state.juryJudgeFirstName;
+        if (lnInput && lnInput.value !== state.juryJudgeLastName) lnInput.value = state.juryJudgeLastName;
+
+        this.updateJuryIdentityPill();
+
+        const classGroups = state.groups.filter((g) => g.classId === cls.id);
+        document.getElementById("evalGroupsCountBadge").textContent = `${classGroups.length} groupe${
+          classGroups.length > 1 ? "s" : ""
+        }`;
+
+        const groupsListEl = document.getElementById("evalGroupsList");
+        if (classGroups.length === 0) {
+          groupsListEl.innerHTML = `
+            <div class="sm:col-span-2 lg:col-span-3 p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center text-sm font-bold text-slate-500">
+              Aucun groupe enregistré dans cette classe pour le moment.
+            </div>
+          `;
+        } else {
+          groupsListEl.innerHTML = classGroups
+            .map((grp) => {
+              const isSelected = grp.id === state.jurySelectedGroupId;
+              const membersTxt = (grp.members || [])
+                .map((m) => `${m.firstName} ${m.lastName || ""}`.trim())
+                .join(", ");
+              const existingCount = state.evaluations.filter((ev) => ev.groupId === grp.id).length;
+
+              return `
+                <button type="button" onclick="app.selectJuryGroup('${grp.id}')" class="tap-target text-left p-4 rounded-2xl border-2 transition flex flex-col justify-between gap-2 ${
+                  isSelected
+                    ? "bg-indigo-600 border-indigo-700 text-white shadow-md ring-2 ring-indigo-300"
+                    : "bg-slate-50 hover:bg-white border-slate-200 hover:border-indigo-400 text-slate-900"
+                }">
+                  <div class="flex items-start justify-between gap-2 w-full">
+                    <span class="text-base font-black leading-snug">${this.escapeHtml(grp.name)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
+                      isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
+                    }">${existingCount} avis</span>
+                  </div>
+                  <p class="text-xs line-clamp-2 ${isSelected ? "text-indigo-100" : "text-slate-500"}">
+                    ${this.escapeHtml(membersTxt || "Aucun membre")}
+                  </p>
+                </button>
+              `;
+            })
+            .join("");
+        }
+
+        const targetGrp = classGroups.find((g) => g.id === state.jurySelectedGroupId);
+        document.getElementById("evalTargetGroupBanner").textContent = targetGrp
+          ? `Groupe évalué : ${targetGrp.name}`
+          : "Sélectionnez d'abord un groupe à l'étape 2.";
+
+        this.renderJuryCriteriaCards("juryCrit1Container", "crit1", state.juryCrit1);
+        this.renderJuryCriteriaCards("juryCrit2Container", "crit2", state.juryCrit2);
+        this.updateJurySubmitState();
+      },
+
+      renderJuryCriteriaCards(containerId, critKey, selectedLevel) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = JURY_RUBRIC[critKey].levels
+          .map((lvl) => {
+            const active = selectedLevel === lvl.level;
+            return `
+              <button type="button" onclick="app.selectJuryCriterion('${critKey}', ${lvl.level})" class="tap-target text-left p-4 rounded-2xl border-2 transition flex flex-col justify-between gap-2 ${
+                active ? lvl.cardActive : lvl.cardIdle
+              }">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-black">
+                    <span class="w-3 h-3 rounded-full ${lvl.dotClass} ring-2 ring-white/80 shrink-0"></span>
+                    <span>${this.escapeHtml(lvl.badge)}</span>
+                  </span>
+                  ${active ? `<span class="text-xs font-black">✓ Sélectionné</span>` : ""}
+                </div>
+                <p class="text-xs sm:text-sm font-medium leading-relaxed opacity-95">${this.escapeHtml(lvl.desc)}</p>
+              </button>
+            `;
+          })
+          .join("");
+      },
+
+      onJuryJudgeInput() {
+        state.juryJudgeFirstName = (document.getElementById("juryFirstNameInput")?.value || "").trim();
+        state.juryJudgeLastName = (document.getElementById("juryLastNameInput")?.value || "").trim().toUpperCase();
+        this.updateJuryIdentityPill();
+        this.updateJurySubmitState();
+      },
+
+      updateJuryIdentityPill() {
+        const pill = document.getElementById("juryIdentitySummaryPill");
+        if (!pill) return;
+        if (state.juryJudgeFirstName || state.juryJudgeLastName) {
+          pill.textContent = `Juge : ${state.juryJudgeFirstName} ${state.juryJudgeLastName}`.trim();
+          pill.classList.remove("hidden");
+        } else {
+          pill.classList.add("hidden");
+        }
+      },
+
+      selectJuryGroup(groupId) {
+        state.jurySelectedGroupId = groupId;
+        this.renderEvaluationView();
+      },
+
+      selectJuryCriterion(critKey, level) {
+        if (critKey === "crit1") state.juryCrit1 = level;
+        if (critKey === "crit2") state.juryCrit2 = level;
+        this.renderEvaluationView();
+      },
+
+      updateJurySubmitState() {
+        const btn = document.getElementById("submitJuryEvalBtn");
+        const helper = document.getElementById("evalSubmitHelper");
+        if (!btn || !helper) return;
+
+        const ready =
+          Boolean(state.juryJudgeFirstName) &&
+          Boolean(state.juryJudgeLastName) &&
+          Boolean(state.jurySelectedGroupId) &&
+          Boolean(state.juryCrit1) &&
+          Boolean(state.juryCrit2);
+
+        btn.disabled = !ready;
+        if (ready) {
+          helper.textContent = "Tout est prêt ! Vous pouvez enregistrer votre évaluation.";
+          helper.className = "text-xs sm:text-sm font-bold text-emerald-700";
+        } else {
+          helper.textContent = "Complétez votre prénom/nom, le groupe évalué et les 2 critères.";
+          helper.className = "text-xs sm:text-sm font-bold text-amber-700";
+        }
+      },
+
+      async submitJuryEvaluation() {
+        const cls = state.classes.find((c) => c.id === state.selectedClassId);
+        const grp = state.groups.find((g) => g.id === state.jurySelectedGroupId);
+        if (!cls || !grp || !state.juryJudgeFirstName || !state.juryJudgeLastName || !state.juryCrit1 || !state.juryCrit2) {
+          this.showToast("Veuillez remplir tous les champs de l'évaluation.", "warning");
+          return;
+        }
+
+        const now = Date.now();
+        const evalRecord = {
+          id: "eval_" + now + "_" + Math.random().toString(36).slice(2, 6),
+          classId: cls.id,
+          groupId: grp.id,
+          judgeFirstName: state.juryJudgeFirstName,
+          judgeLastName: state.juryJudgeLastName,
+          crit1Level: state.juryCrit1,
+          crit2Level: state.juryCrit2,
+          createdAt: now,
+          updatedAt: now
+        };
+
+        state.evaluations.push(evalRecord);
+        state.jurySelectedGroupId = null;
+        state.juryCrit1 = null;
+        state.juryCrit2 = null;
+
+        this.renderEvaluationView();
+        this.showToast(`Évaluation enregistrée pour ${grp.name} !`, "success");
+        await this.persistEntity("evaluations", evalRecord);
+      },
+
+      // ===================================================================
+      // ESPACE PROFESSEUR (DÉVERROUILLAGE & VUE PAR CLASSE / GROUPE)
+      // ===================================================================
+      handleTeacherBtnClick() {
+        if (state.isTeacherUnlocked) {
+          this.ensureValidSelections();
+          this.showView("teacher");
+          this.renderTeacherView();
+          return;
+        }
+        state.pendingUnlockContext = { type: "teacher" };
+        document.getElementById("unlockModalTitle").textContent = "Accès Espace Professeur";
+        document.getElementById("unlockModalDesc").textContent = "Entrez le code d'accès enseignant.";
+        document.getElementById("unlockPinInput").value = "";
+        document.getElementById("unlockErrorMsg").classList.add("hidden");
+        this.openModal("unlockModal");
+        setTimeout(() => document.getElementById("unlockPinInput")?.focus(), 80);
+      },
+
+      submitUnlock() {
+        const entered = (document.getElementById("unlockPinInput").value || "").trim();
+        const errEl = document.getElementById("unlockErrorMsg");
+        if (!state.pendingUnlockContext) return;
+
+        if (state.pendingUnlockContext.type === "teacher") {
+          if (entered === state.teacherPin) {
+            state.isTeacherUnlocked = true;
+            document.getElementById("teacherBtnLabel").textContent = "Espace Prof (Ouvert)";
+            this.closeModal("unlockModal");
+            this.ensureValidSelections();
+            this.showView("teacher");
+            this.renderTeacherView();
+            this.showToast("Espace Prof déverrouillé.", "success");
+          } else {
+            errEl.classList.remove("hidden");
+          }
+        } else if (state.pendingUnlockContext.type === "group") {
+          const grp = state.groups.find((g) => g.id === state.pendingUnlockContext.groupId);
+          if (grp && (entered === grp.password || entered === state.teacherPin)) {
+            state.unlockedGroupIds.add(grp.id);
+            state.selectedGroupId = grp.id;
+            this.closeModal("unlockModal");
+            this.showView("group");
+            this.renderGroupView();
+          } else {
+            errEl.classList.remove("hidden");
+          }
+        }
+      },
+
+      lockTeacherMode() {
+        state.isTeacherUnlocked = false;
+        document.getElementById("teacherBtnLabel").textContent = "Espace Prof";
+        this.goToActiveClass();
+        this.showToast("Espace Prof verrouillé.", "info");
+      },
+
+      selectTeacherClass(classId) {
+        state.teacherSelectedClassId = classId;
+        const classGroups = state.groups.filter((g) => g.classId === classId);
+        state.teacherSelectedGroupId = classGroups.length > 0 ? classGroups[0].id : null;
+        this.renderTeacherView();
+      },
+
+      selectTeacherGroup(groupId) {
+        state.teacherSelectedGroupId = groupId;
+        this.renderTeacherView();
+      },
+
+      renderTeacherView() {
+        this.ensureValidSelections();
+        this.syncUrlInputs();
+
+        const classSelEl = document.getElementById("teacherClassSelector");
+        const delClassBtn = document.getElementById("teacherDeleteClassBtn");
+        const grpCard = document.getElementById("teacherGroupSelectorCard");
+        const recapEl = document.getElementById("teacherGroupRecapContainer");
+
+        if (state.classes.length === 0) {
+          classSelEl.innerHTML = `<p class="text-sm text-slate-500">Aucune classe créée pour le moment.</p>`;
+          if (delClassBtn) delClassBtn.classList.add("hidden");
+          grpCard.classList.add("hidden");
+          recapEl.classList.add("hidden");
+          return;
+        }
+
+        if (delClassBtn) delClassBtn.classList.remove("hidden");
+
+        classSelEl.innerHTML = state.classes
+          .map((cls) => {
+            const active = cls.id === state.teacherSelectedClassId;
+            const gCount = state.groups.filter((g) => g.classId === cls.id).length;
+            return `
+              <button type="button" onclick="app.selectTeacherClass('${cls.id}')" class="tap-target inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-extrabold border-2 transition ${
+                active
+                  ? "bg-indigo-600 border-indigo-700 text-white shadow-sm"
+                  : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800"
+              }">
+                <span>${this.escapeHtml(cls.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs ${
+                  active ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
+                }">${gCount} grp</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        const activeCls = state.classes.find((c) => c.id === state.teacherSelectedClassId);
+        const classGroups = state.groups.filter((g) => g.classId === activeCls?.id);
+
+        grpCard.classList.remove("hidden");
+        document.getElementById("teacherSelectedClassHeading").textContent = `Choisir un groupe (${activeCls?.name || ""})`;
+        document.getElementById("teacherClassGroupsCount").textContent = `${classGroups.length} groupe${
+          classGroups.length > 1 ? "s" : ""
+        }`;
+
+        const grpSelEl = document.getElementById("teacherGroupSelector");
+        if (classGroups.length === 0) {
+          grpSelEl.innerHTML = `<p class="sm:col-span-2 lg:col-span-3 text-sm text-slate-500">Aucun groupe dans cette classe.</p>`;
+          recapEl.classList.add("hidden");
+          return;
+        }
+
+        grpSelEl.innerHTML = classGroups
+          .map((grp) => {
+            const active = grp.id === state.teacherSelectedGroupId;
+            const stats = this.computeGroupStats(grp);
+            const jStats = this.computeGroupJuryStats(grp.id);
+            return `
+              <button type="button" onclick="app.selectTeacherGroup('${grp.id}')" class="tap-target text-left p-4 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${
+                active
+                  ? "bg-slate-900 border-slate-900 text-white shadow-md"
+                  : "bg-slate-50 hover:bg-white border-slate-200 text-slate-900"
+              }">
+                <div class="min-w-0">
+                  <p class="font-black text-sm sm:text-base truncate">${this.escapeHtml(grp.name)}</p>
+                  <p class="text-xs mt-0.5 ${active ? "text-slate-300" : "text-slate-500"}">
+                    Top 6 : <strong>${this.formatFr(stats.totalScore)} pts</strong> • ${jStats.count} juge(s)
+                  </p>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl shrink-0 ${
+                  active ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-700"
+                }">Voir</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        const selectedGrp = classGroups.find((g) => g.id === state.teacherSelectedGroupId);
+        if (!selectedGrp) {
+          recapEl.classList.add("hidden");
+          return;
+        }
+
+        recapEl.classList.remove("hidden");
+        const stats = this.computeGroupStats(selectedGrp);
+        const tier = this.getScoreTier(stats.totalScore);
+        const jStats = this.computeGroupJuryStats(selectedGrp.id);
+        const membersList = (selectedGrp.members || [])
+          .map((m) => `${m.firstName} ${m.lastName || ""}`.trim())
+          .join(", ");
+
+        const pyramidsRowsHtml =
+          stats.pyramids.length === 0
+            ? `<p class="text-sm text-slate-500 italic">Aucune pyramide saisie par ce groupe.</p>`
+            : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${stats.pyramids
+                  .map((p) => {
+                    const pTier = this.getPyramidScoreTier(p.computedTotal);
+                    return `
+                      <div class="p-4 rounded-2xl border ${
+                        p.inTop6 ? "bg-emerald-50/40 border-emerald-200" : "bg-slate-50 border-slate-200"
+                      } flex flex-col justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                          ${
+                            p.photoDataUrl
+                              ? `<img onclick="app.openPhotoModal('${selectedGrp.id}', '${p.id}')" src="${p.photoDataUrl}" alt="${this.escapeHtml(
+                                  p.title
+                                )}" class="cursor-pointer w-20 h-20 rounded-xl object-cover bg-slate-900 shrink-0 border border-slate-300" />`
+                              : `<div class="w-20 h-20 rounded-xl bg-slate-200 text-slate-500 text-[10px] font-bold flex items-center justify-center shrink-0 text-center p-1">Sans photo</div>`
+                          }
+                          <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center justify-between gap-1">
+                              <span class="font-black text-sm text-slate-900 truncate">#${p.chronoIndex} ${this.escapeHtml(p.title)}</span>
+                              <span class="px-2.5 py-0.5 rounded-lg border text-xs font-black ${pTier.badgeClass}">${this.formatFr(
+                                p.computedTotal
+                              )} pt</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                              <span class="text-[11px] font-bold ${p.inTop6 ? "text-emerald-700" : "text-slate-500"}">
+                                ${p.inTop6 ? "✓ Retenue Top 6" : "Hors Top 6"}
+                              </span>
+                              <span>•</span>
+                              <button type="button" onclick="app.togglePyramidValidation('${selectedGrp.id}', '${p.id}')" class="text-[11px] font-extrabold underline ${
+                                p.validated ? "text-indigo-700" : "text-amber-700"
+                              }">
+                                ${p.validated ? "✓ Validée Prof" : "Marquer validée"}
+                              </button>
+                            </div>
+                            <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">
+                              ${this.escapeHtml(p.criteria?.hauteur || "")} • ${this.escapeHtml(p.criteria?.nbAppuis || "")}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>`;
+
+        const juryListHtml =
+          jStats.evals.length === 0
+            ? `<p class="text-sm text-slate-500 italic">Aucune évaluation jury enregistrée pour ce groupe.</p>`
+            : `<div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                      <th class="py-2.5 pr-3">Élève Jury</th>
+                      <th class="py-2.5 px-3">Critère 1 (Pyramides)</th>
+                      <th class="py-2.5 px-3">Critère 2 (Enchaînement)</th>
+                      <th class="py-2.5 px-3">Moyenne Juge</th>
+                      <th class="py-2.5 pl-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${jStats.evals
+                      .map((ev) => {
+                        const c1Info = JURY_RUBRIC.crit1.levels.find((l) => l.level === Number(ev.crit1Level));
+                        const c2Info = JURY_RUBRIC.crit2.levels.find((l) => l.level === Number(ev.crit2Level));
+                        const avgJudge = Math.round(((Number(ev.crit1Level) + Number(ev.crit2Level)) / 2) * 10) / 10;
+                        return `
+                          <tr>
+                            <td class="py-2.5 pr-3 font-extrabold text-slate-900">
+                              ${this.escapeHtml(`${ev.judgeFirstName} ${ev.judgeLastName}`.trim())}
+                            </td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-700">
+                              ${ev.crit1Level}/4 <span class="text-xs text-slate-500">(${this.escapeHtml(c1Info?.badge || "")})</span>
+                            </td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-700">
+                              ${ev.crit2Level}/4 <span class="text-xs text-slate-500">(${this.escapeHtml(c2Info?.badge || "")})</span>
+                            </td>
+                            <td class="py-2.5 px-3 font-black text-indigo-700">${this.formatFr(avgJudge)} / 4</td>
+                            <td class="py-2.5 pl-3 text-right">
+                              <button type="button" onclick="app.confirmDeleteJuryEval('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+                                Supprimer
+                              </button>
+                            </td>
+                          </tr>
+                        `;
+                      })
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>`;
+
+        recapEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+            <!-- En-tête groupe + suppression -->
+            <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">Récapitulatif Groupe • ${this.escapeHtml(
+                  activeCls?.name || ""
+                )}</span>
+                <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5">${this.escapeHtml(selectedGrp.name)}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1"><strong>Élèves :</strong> ${this.escapeHtml(membersList)}</p>
+              </div>
+              <button type="button" onclick="app.deleteGroupFromTeacher('${selectedGrp.id}')" class="tap-target px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                Supprimer le groupe
+              </button>
+            </div>
+
+            <!-- Synthèse chiffrée Pyramides + Jurys -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-900 text-white">
+                <span class="text-xs font-bold text-slate-400 uppercase">Score Pyramides (Top 6)</span>
+                <p class="text-3xl font-black mt-1 ${tier.heroTextClass}">${this.formatFr(stats.totalScore)} <span class="text-sm text-slate-300">pts</span></p>
+                <p class="text-xs text-slate-400 mt-0.5">${stats.retainedCount}/6 retenues (${stats.pyramids.length} créées)</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                <span class="text-xs font-extrabold text-indigo-700 uppercase">Moy. Jury — Critère 1</span>
+                <p class="text-3xl font-black text-indigo-950 mt-1">${jStats.count > 0 ? this.formatFr(jStats.avgCrit1) + " / 4" : "—"}</p>
+                <p class="text-xs text-indigo-700 mt-0.5">Pyramides originales & maîtrisées</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                <span class="text-xs font-extrabold text-indigo-700 uppercase">Moy. Jury — Critère 2</span>
+                <p class="text-3xl font-black text-indigo-950 mt-1">${jStats.count > 0 ? this.formatFr(jStats.avgCrit2) + " / 4" : "—"}</p>
+                <p class="text-xs text-indigo-700 mt-0.5">Enchaînement fluide & esthétique</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <span class="text-xs font-extrabold text-emerald-700 uppercase">Moyenne Globale Jury</span>
+                <p class="text-3xl font-black text-emerald-950 mt-1">${jStats.count > 0 ? this.formatFr(jStats.avgGlobal) + " / 4" : "—"}</p>
+                <p class="text-xs text-emerald-700 mt-0.5">Calculée sur ${jStats.count} juge(s)</p>
+              </div>
+            </div>
+
+            <!-- Bloc Pyramides -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-lg font-black text-slate-900">Pyramides réalisées (${stats.pyramids.length})</h4>
+                ${
+                  stats.pyramids.length > 0
+                    ? `<button type="button" onclick="app.validateAllGroupPyramids('${selectedGrp.id}')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+                         ✓ Tout valider
+                       </button>`
+                    : ""
+                }
+              </div>
+              ${pyramidsRowsHtml}
+            </div>
+
+            <!-- Bloc Évaluations Jurys -->
+            <div class="space-y-3 pt-4 border-t border-slate-100">
+              <h4 class="text-lg font-black text-slate-900">Détail des évaluations des jurys (${jStats.count})</h4>
+              ${juryListHtml}
+            </div>
+          </div>
+        `;
+      },
+
+      async togglePyramidValidation(groupId, pyramidId) {
+        const grp = state.groups.find((g) => g.id === groupId);
+        if (!grp) return;
+        const pyr = (grp.pyramids || []).find((p) => p.id === pyramidId);
+        if (!pyr) return;
+        pyr.validated = !pyr.validated;
+        pyr.updatedAt = Date.now();
+        grp.updatedAt = Date.now();
+        this.renderTeacherView();
+        await this.persistEntity("groups", grp);
+      },
+
+      async validateAllGroupPyramids(groupId) {
+        const grp = state.groups.find((g) => g.id === groupId);
+        if (!grp) return;
+        const now = Date.now();
+        (grp.pyramids || []).forEach((p) => {
+          p.validated = true;
+          p.updatedAt = now;
+        });
+        grp.updatedAt = now;
+        this.renderTeacherView();
+        this.showToast("Toutes les pyramides du groupe sont validées.", "success");
+        await this.persistEntity("groups", grp);
+      },
+
+      confirmDeleteJuryEval(evalId) {
+        this.openConfirmModal(
+          "Supprimer l'évaluation jury",
+          "Voulez-vous vraiment supprimer cette note de jury ?",
+          async () => {
+            this.recordDeletedIds(evalId);
+            state.evaluations = state.evaluations.filter((ev) => ev.id !== evalId);
+            this.renderTeacherView();
+            this.showToast("Évaluation jury supprimée.", "info");
+            await this.removeEntity("evaluations", evalId);
+          }
+        );
+      },
+
+      async updateTeacherPin() {
+        const newPin = (document.getElementById("newTeacherPinInput").value || "").trim();
+        if (!newPin || newPin.length < 3) {
+          this.showToast("Saisissez un code d'au moins 3 caractères.", "warning");
+          return;
+        }
+        state.teacherPin = newPin;
+        document.getElementById("newTeacherPinInput").value = "";
+        this.syncUrlInputs();
+        this.saveToLocalCache();
+        this.scheduleSheetsSync();
+        this.showToast("Nouveau code Prof enregistré !", "success");
+      },
+
+      exportCsvReport() {
+        const rows = [
+          ["Classe", "Groupe", "Élèves", "Nb Pyramides", "Retenues Top 6", "Score Pyramides", "Nb Juges", "Moy Jury C1 (/4)", "Moy Jury C2 (/4)", "Moy Globale Jury (/4)"]
+        ];
+        state.classes.forEach((cls) => {
+          state.groups
+            .filter((g) => g.classId === cls.id)
+            .forEach((grp) => {
+              const stats = this.computeGroupStats(grp);
+              const jStats = this.computeGroupJuryStats(grp.id);
+              const members = (grp.members || []).map((m) => `${m.firstName} ${m.lastName || ""}`.trim()).join(" / ");
+              rows.push([
+                cls.name,
+                grp.name,
+                members,
+                stats.pyramids.length,
+                stats.retainedCount,
+                this.formatFr(stats.totalScore),
+                jStats.count,
+                jStats.count > 0 ? this.formatFr(jStats.avgCrit1) : "-",
+                jStats.count > 0 ? this.formatFr(jStats.avgCrit2) : "-",
+                jStats.count > 0 ? this.formatFr(jStats.avgGlobal) : "-"
+              ]);
+            });
+        });
+
+        const csvContent = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `AcroScore_EPS_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        this.showToast("Export CSV téléchargé !", "success");
+      },
+
+      // ===================================================================
+      // CALCULS DES SCORES, BARÈMES & COULEURS
+      // ===================================================================
+      computeCriteriaTotal(criteria) {
+        if (!criteria) return 0;
+        let sum = 0;
+        Object.entries(RUBRIC).forEach(([key, cat]) => {
+          const found = cat.options.find((o) => o.label === criteria[key]);
+          if (found) sum += found.points;
+        });
+        return Math.round(sum * 10) / 10;
+      },
+
+      computeGroupStats(group) {
+        const rawList = Array.isArray(group.pyramids) ? group.pyramids : [];
+        const enriched = rawList.map((p, idx) => ({
+          ...p,
+          chronoIndex: idx + 1,
+          computedTotal: this.computeCriteriaTotal(p.criteria),
+          inTop6: false
+        }));
+
+        const sortedByScore = [...enriched].sort((a, b) => b.computedTotal - a.computedTotal || a.chronoIndex - b.chronoIndex);
+        const top6Ids = new Set(sortedByScore.slice(0, 6).map((p) => p.id));
+
+        let totalScore = 0;
+        enriched.forEach((p) => {
+          if (top6Ids.has(p.id)) {
+            p.inTop6 = true;
+            totalScore += p.computedTotal;
+          }
+        });
+
+        return {
+          pyramids: enriched,
+          retainedCount: top6Ids.size,
+          totalScore: Math.round(totalScore * 10) / 10
+        };
+      },
+
+      computeGroupJuryStats(groupId) {
+        const evals = state.evaluations.filter((ev) => ev.groupId === groupId);
+        const count = evals.length;
+        if (count === 0) {
+          return { evals: [], count: 0, avgCrit1: 0, avgCrit2: 0, avgGlobal: 0 };
+        }
+        const sum1 = evals.reduce((acc, ev) => acc + Number(ev.crit1Level || 0), 0);
+        const sum2 = evals.reduce((acc, ev) => acc + Number(ev.crit2Level || 0), 0);
+        const avgCrit1 = Math.round((sum1 / count) * 10) / 10;
+        const avgCrit2 = Math.round((sum2 / count) * 10) / 10;
+        const avgGlobal = Math.round(((avgCrit1 + avgCrit2) / 2) * 10) / 10;
+        return { evals, count, avgCrit1, avgCrit2, avgGlobal };
+      },
+
+      // Seuils Note Pyramide : rouge < 0,4 ; jaune 0,4 à 0,7 ; vert >= 0,8
+      getPyramidScoreTier(score) {
+        if (score >= 0.8) {
+          return {
+            boxClass: "bg-emerald-50 border-emerald-400 text-emerald-950",
+            badgeClass: "bg-emerald-100 border-emerald-300 text-emerald-900"
+          };
+        }
+        if (score >= 0.4) {
+          return {
+            boxClass: "bg-amber-50 border-amber-400 text-amber-950",
+            badgeClass: "bg-amber-100 border-amber-300 text-amber-900"
+          };
+        }
+        return {
+          boxClass: "bg-rose-50 border-rose-300 text-rose-900",
+          badgeClass: "bg-rose-100 border-rose-300 text-rose-900"
+        };
+      },
+
+      // Seuils Score Total Top 6 : < 3,4 rouge ; 3,4-4,5 jaune ; 4,6-5,5 vert clair ; > 5,5 vert foncé
+      getScoreTier(score) {
+        if (score > 5.5) {
+          return {
+            textClass: "text-emerald-700",
+            heroTextClass: "text-emerald-400",
+            barClass: "bg-emerald-600"
+          };
+        }
+        if (score >= 4.6) {
+          return {
+            textClass: "text-lime-600",
+            heroTextClass: "text-lime-400",
+            barClass: "bg-lime-400"
+          };
+        }
+        if (score >= 3.4) {
+          return {
+            textClass: "text-amber-600",
+            heroTextClass: "text-yellow-400",
+            barClass: "bg-yellow-400"
+          };
+        }
+        return {
+          textClass: "text-rose-600",
+          heroTextClass: "text-red-400",
+          barClass: "bg-red-500"
+        };
+      },
+
+      formatFr(num) {
+        return Number(num || 0).toFixed(1).replace(".", ",");
+      },
+
+      escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      },
+
+      // ===================================================================
+      // SYNCHRONISATION GOOGLE SHEETS (MULTI-TABLETTES)
+      // ===================================================================
+      setSyncPillStatus(status, label, title) {
+        state.syncStatus = status;
+        const pill = document.getElementById("sheetsSyncPill");
+        const dot = document.getElementById("sheetsSyncDot");
+        const spinner = document.getElementById("sheetsSyncSpinner");
+        const lbl = document.getElementById("sheetsSyncLabel");
+        if (!pill || !lbl) return;
+
+        lbl.textContent = label;
+        if (title) pill.title = title;
+
+        if (status === "syncing") {
+          pill.className =
+            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30 transition";
+          dot?.classList.add("hidden");
+          spinner?.classList.remove("hidden");
+        } else if (status === "ok") {
+          pill.className =
+            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition";
+          dot?.classList.remove("hidden");
+          spinner?.classList.add("hidden");
+        } else {
+          pill.className =
+            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-rose-500/25 text-rose-200 border border-rose-400/40 transition";
+          dot?.classList.remove("hidden");
+          spinner?.classList.add("hidden");
+        }
+      },
+
+      handleSyncPillClick() {
+        if (state.syncStatus === "error") {
+          this.syncUrlInputs();
+          this.openModal("sheetsHelpModal");
+        } else {
+          this.pushToGoogleSheets(true);
+        }
+      },
+
+      async saveWebhookUrl() {
+        const newUrl = (document.getElementById("webhookUrlInput")?.value || "").trim();
+        if (!newUrl) return;
+        state.webhookUrl = newUrl;
+        this.saveToLocalCache();
+        this.syncUrlInputs();
+        await this.pullFromGoogleSheets({ isStartup: false });
+      },
+
+      async saveDiagWebhookUrl() {
+        const newUrl = (document.getElementById("diagWebhookUrlInput")?.value || "").trim();
+        if (!newUrl) return;
+        state.webhookUrl = newUrl;
+        this.saveToLocalCache();
+        this.syncUrlInputs();
+        this.closeModal("sheetsHelpModal");
+        await this.pullFromGoogleSheets({ isStartup: false });
+      },
+
+      copyAppsScriptCode() {
+        const codeText = document.getElementById("appsScriptCodeBlock")?.textContent || "";
+        const ta = document.createElement("textarea");
+        ta.value = codeText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        this.showToast("Code.gs copié dans le presse-papiers !", "success");
+      },
+
+      buildSyncPayload() {
+        return {
+          exportedAt: new Date().toISOString(),
+          teacherPin: state.teacherPin,
+          deletedIds: state.deletedIds.slice(-300),
+          classes: state.classes.map((cls) => {
+            const clsGroups = state.groups.filter((g) => g.classId === cls.id);
+            return {
+              id: cls.id,
+              name: cls.name,
+              createdAt: cls.createdAt || Date.now(),
+              updatedAt: cls.updatedAt || cls.createdAt || Date.now(),
+              groups: clsGroups.map((grp) => {
+                const stats = this.computeGroupStats(grp);
+                const juryStats = this.computeGroupJuryStats(grp.id);
+                return {
+                  id: grp.id,
+                  classId: grp.classId,
+                  name: grp.name,
+                  members: grp.members || [],
+                  password: grp.password || "",
+                  retainedCount: stats.retainedCount,
+                  totalScore: stats.totalScore,
+                  juryStats,
+                  pyramids: stats.pyramids.map((p) => ({
+                    id: p.id,
+                    number: p.chronoIndex,
+                    title: p.title,
+                    inTop6: p.inTop6,
+                    validated: Boolean(p.validated),
+                    photoDataUrl: p.photoDataUrl || "",
+                    criteria: p.criteria || {},
+                    points: { total: p.computedTotal },
+                    createdAt: p.createdAt || Date.now(),
+                    updatedAt: p.updatedAt || p.createdAt || Date.now()
+                  })),
+                  createdAt: grp.createdAt || Date.now(),
+                  updatedAt: grp.updatedAt || grp.createdAt || Date.now()
+                };
+              })
+            };
+          }),
+          evaluations: state.evaluations
+        };
+      },
+
+      async pushToGoogleSheets(manualFeedback = false) {
+        if (!state.webhookUrl) return;
+        state.isSyncing = true;
+        this.setSyncPillStatus("syncing", "Sauvegarde Sheets…", "Envoi et fusion vers Google Sheets en cours…");
+        const payload = this.buildSyncPayload();
+
+        try {
+          const resp = await fetch(state.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+
+          const text = await resp.text();
+          let data = null;
+          try {
+            data = JSON.parse(text);
+          } catch (_) {
+            data = null;
+          }
+
+          if (data && data.status === "ok") {
+            if (data.merged && Array.isArray(data.merged.classes)) {
+              this.mergeRemoteSnapshot(data.merged);
+              this.ensureValidSelections();
+              this.saveToLocalCache();
+              this.refreshCurrentView();
+            }
+            const nowStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+            this.setSyncPillStatus(
+              "ok",
+              "Google Sheets synchronisé",
+              `Sauvegarde multi-tablettes réussie à ${nowStr} (${data.chunks || 1} bloc(s)).`
+            );
+            if (manualFeedback) this.showToast("Données fusionnées et synchronisées sur Google Sheets !", "success");
+          } else {
+            throw new Error(data?.message || "Réponse inattendue du script Google.");
+          }
+        } catch (err) {
+          console.warn("Erreur push Google Sheets:", err);
+          this.setSyncPillStatus(
+            "error",
+            "Sheets hors ligne (cache local)",
+            `Échec de l'envoi vers Google Sheets (${err.message || "accès bloqué"}). Cliquez sur la pilule rouge pour vérifier.`
+          );
+          if (manualFeedback) {
+            this.showToast("Impossible de joindre Google Sheets. Vérifiez votre connexion ou l'accès « Tout le monde ».", "warning");
+            this.openModal("sheetsHelpModal");
+          }
+        } finally {
+          state.isSyncing = false;
+        }
+      },
+
+      fetchJsonp(url, timeoutMs = 9000) {
+        return new Promise((resolve, reject) => {
+          const cbName = "acroJsonpCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+          const script = document.createElement("script");
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error("Délai JSONP dépassé"));
+          }, timeoutMs);
+
+          function cleanup() {
+            clearTimeout(timer);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[cbName] = (payload) => {
+            cleanup();
+            resolve(payload);
+          };
+
+          const sep = url.includes("?") ? "&" : "?";
+          script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+          script.onerror = () => {
+            cleanup();
+            reject(new Error("Échec chargement script JSONP"));
+          };
+          document.head.appendChild(script);
+        });
+      },
+
+      async pullFromGoogleSheets({ isStartup = false, silent = false } = {}) {
+        if (!state.webhookUrl) return;
+        state.isSyncing = true;
+        if (!silent) {
+          this.setSyncPillStatus("syncing", "Chargement Sheets…", "Récupération des données depuis Google Sheets…");
+        }
+
+        let data = null;
+        try {
+          const resp = await fetch(`${state.webhookUrl}?t=${Date.now()}`, { method: "GET" });
+          const text = await resp.text();
+          data = JSON.parse(text);
+        } catch (fetchErr) {
+          try {
+            data = await this.fetchJsonp(state.webhookUrl);
+          } catch (jsonpErr) {
+            state.isSyncing = false;
+            console.warn("Échec lecture Google Sheets:", fetchErr, jsonpErr);
+            if (!silent) {
+              this.setSyncPillStatus(
+                "error",
+                "Sheets hors ligne (cache local)",
+                "Impossible de lire Google Sheets. Vérifiez que le déploiement Apps Script est réglé sur « Tout le monde »."
+              );
+            }
+            if (!isStartup && !silent) {
+              this.showToast("Impossible de joindre Google Sheets. Vérifiez votre connexion ou l'accès « Tout le monde ».", "warning");
+              this.openModal("sheetsHelpModal");
+            }
+            return;
+          }
+        } finally {
+          state.isSyncing = false;
+        }
+
+        if (!data || data.status === "error") {
+          if (!silent) {
+            this.setSyncPillStatus("error", "Erreur script Sheets", data?.message || "Erreur interne dans Code.gs");
+          }
+          if (!isStartup && !silent) this.openModal("sheetsHelpModal");
+          return;
+        }
+
+        const nowStr = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        this.setSyncPillStatus(
+          "ok",
+          "Google Sheets synchronisé",
+          `Liaison multi-tablettes active (vérifiée à ${nowStr}).`
+        );
+
+        // Fusion intelligente des données distantes avec les saisies locales en cours
+        if (Array.isArray(data.classes) && (data.classes.length > 0 || (data.evaluations && data.evaluations.length > 0))) {
+          const prevFingerprint = JSON.stringify({
+            c: state.classes.length,
+            g: state.groups.length,
+            p: state.groups.reduce((a, g) => a + (g.pyramids?.length || 0), 0),
+            e: state.evaluations.length
+          });
+
+          this.mergeRemoteSnapshot(data);
+          this.ensureValidSelections();
+          this.saveToLocalCache();
+          this.syncUrlInputs();
+
+          const nextFingerprint = JSON.stringify({
+            c: state.classes.length,
+            g: state.groups.length,
+            p: state.groups.reduce((a, g) => a + (g.pyramids?.length || 0), 0),
+            e: state.evaluations.length
+          });
+
+          const activeTag = document.activeElement?.tagName;
+          const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
+          if (!silent || (!isTyping && prevFingerprint !== nextFingerprint)) {
+            this.refreshCurrentView();
+          }
+
+          if (!isStartup && !silent) {
+            this.showToast("Données synchronisées et fusionnées depuis Google Sheets !", "success");
+          }
+        } else if (!isStartup && !silent) {
+          this.showToast("Connexion Google Sheets réussie (feuille actuellement vierge).", "info");
+        }
+      },
+
+      // ===================================================================
+      // BARÈME OFFICIEL, MODALES & NOTIFICATIONS TOAST
+      // ===================================================================
+      renderRubricReference() {
+        const body = document.getElementById("rubricReferenceBody");
+        if (!body) return;
+
+        const pyramidHtml = Object.values(RUBRIC)
+          .map(
+            (cat) => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <h4 class="font-black text-sm text-slate-900">${this.escapeHtml(cat.title)}</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${cat.options
+                    .map(
+                      (o) => `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                          <span class="text-xs font-semibold text-slate-700">${this.escapeHtml(o.label)}</span>
+                          <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 font-black text-xs shrink-0">${this.formatFr(
+                            o.points
+                          )} pt</span>
+                        </div>
+                      `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            `
+          )
+          .join("");
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <h3 class="text-base font-black text-slate-900">Partie 1 — Cotation des pyramides (Top 6 retenues)</h3>
+            ${pyramidHtml}
+          </div>
+        `;
+      },
+
+      openRubricModal() {
+        this.openModal("rubricModal");
+      },
+
+      openPhotoModal(groupId, pyramidId) {
+        const grp = state.groups.find((g) => g.id === groupId);
+        const pyr = grp?.pyramids?.find((p) => p.id === pyramidId);
+        if (!pyr || !pyr.photoDataUrl) return;
+        document.getElementById("photoModalTitle").textContent = `${grp.name} — ${pyr.title}`;
+        document.getElementById("photoModalImg").src = pyr.photoDataUrl;
+        this.openModal("photoModal");
+      },
+
+      openConfirmModal(title, message, onConfirm) {
+        document.getElementById("confirmModalTitle").textContent = title;
+        document.getElementById("confirmModalMessage").textContent = message;
+        const btn = document.getElementById("confirmModalAcceptBtn");
+        btn.onclick = async () => {
+          this.closeModal("confirmModal");
+          await onConfirm();
+        };
+        this.openModal("confirmModal");
+      },
+
+      openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("hidden");
+      },
+
+      closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      },
+
+      showToast(message, type = "info") {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+
+        const colors = {
+          success: "bg-emerald-600 text-white border-emerald-500",
+          warning: "bg-amber-600 text-white border-amber-500",
+          error: "bg-rose-600 text-white border-rose-500",
+          info: "bg-slate-800 text-white border-slate-700"
+        };
+
+        const toast = document.createElement("div");
+        toast.className = `pointer-events-auto px-4 py-3.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold animate-modal ${
+          colors[type] || colors.info
+        }`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.25s ease";
+          setTimeout(() => toast.remove(), 260);
+        }, 3400);
+      }
+    };
+
+    window.app = app;
+    window.addEventListener("DOMContentLoaded", () => {
+      app.init();
+    });
+  </script>
+</body>
+</html>
