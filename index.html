@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portail Applications EPS — Collège Notre Dame de Bourgenay</title>
+
+  <!-- Chargement de la police Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       VARIABLES & CHARTE GRAPHIQUE (COLLÈGE NOTRE DAME DE BOURGENAY)
+       ========================================================================== */
+    :root {
+      --navy-dark: #0b2942;
+      --navy: #123e63;
+      --cyan: #00a3ec;
+      --cyan-light: #e6f6fe;
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --text-main: #132232;
+      --text-muted: #5a6b7c;
+      --border: #dce4ee;
+      --shadow-sm: 0 2px 8px rgba(11, 41, 66, 0.06);
+      --shadow-md: 0 12px 28px rgba(11, 41, 66, 0.12);
+      --radius: 16px;
+    }
+
+    /* ==========================================================================
+       RÉINITIALISATION & BASE
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE & IDENTITÉ VISUELLE
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #ffffff;
+      padding: 2rem 1.5rem 2.75rem;
+      border-bottom: 4px solid var(--cyan);
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    /* Encadré blanc mettant en valeur le logo officiel sans aucune déformation */
+    .logo-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 0.45rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-text h1 span {
+      color: var(--cyan);
+    }
+
+    .brand-text p {
+      color: #c6d8e8;
+      font-size: clamp(0.88rem, 1.5vw, 0.98rem);
+      margin-top: 0.3rem;
+      font-weight: 500;
+    }
+
+    .app-counter {
+      background: rgba(0, 163, 236, 0.16);
+      border: 1px solid rgba(0, 163, 236, 0.45);
+      color: #ffffff;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .counter-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    /* ==========================================================================
+       CONTENEUR PRINCIPAL & PANNEAU DE CONTRÔLES
+       ========================================================================== */
+    main {
+      max-width: 1140px;
+      width: 100%;
+      margin: -1.4rem auto 3rem;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 1.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Champ de recherche instantanée */
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 400px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.65rem 2.2rem 0.65rem 2.45rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: var(--bg);
+      transition: all 0.2s ease;
+    }
+
+    .search-box input::placeholder {
+      color: #7c8d9e;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(0, 163, 236, 0.16);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      width: 17px;
+      height: 17px;
+      pointer-events: none;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #dce4ee;
+      color: var(--navy-dark);
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .clear-search-btn:hover {
+      background: var(--cyan);
+      color: #ffffff;
+    }
+
+    .clear-search-btn.visible {
+      display: flex;
+    }
+
+    /* Menu déroulant de tri */
+    .sort-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sort-group select {
+      padding: 0.6rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--navy-dark);
+      background-color: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .sort-group select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 163, 236, 0.16);
+    }
+
+    /* Lignes de filtres (Niveau & Activité) */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .filter-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      min-width: 82px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .pill:hover {
+      border-color: var(--cyan);
+      color: var(--navy);
+      background: var(--cyan-light);
+    }
+
+    .pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(18, 62, 99, 0.22);
+    }
+
+    .pill.pill-level.active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 163, 236, 0.28);
+    }
+
+    /* ==========================================================================
+       GRILLE ET CARTES D'APPLICATIONS
+       ========================================================================== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Barre supérieure colorée spécifique à l'application */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent, var(--cyan));
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--cyan);
+    }
+
+    .card:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.3rem 0.7rem;
+      border-radius: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-level {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .badge-activity {
+      background: var(--cyan-light);
+      color: var(--navy);
+    }
+
+    .card-icon {
+      font-size: 1.65rem;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .card-icon {
+      transform: scale(1.06);
+    }
+
+    .card h2 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+      line-height: 1.55;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.9rem;
+      border-top: 1px solid #eef2f7;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      transition: color 0.2s ease;
+    }
+
+    .card:hover .card-footer {
+      color: var(--cyan);
+    }
+
+    .arrow-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover .arrow-icon {
+      background: var(--cyan);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    /* ==========================================================================
+       ÉTAT VIDE (AUCUN RÉSULTAT)
+       ========================================================================== */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .empty-state button {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      padding: 0.65rem 1.3rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .empty-state button:hover {
+      background: var(--cyan);
+    }
+
+    /* ==========================================================================
+       PIED DE PAGE
+       ========================================================================== */
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 500;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    footer .author {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: #7d8e9f;
+    }
+
+    /* ==========================================================================
+       ADAPTATION MOBILE & TABLETTE
+       ========================================================================== */
+    @media (max-width: 640px) {
+      header {
+        padding: 1.5rem 1.15rem 2.25rem;
+      }
+
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls-panel {
+        padding: 1.1rem;
+      }
+
+      .search-box {
+        max-width: 100%;
+      }
+
+      .filter-label {
+        width: 100%;
+        margin-bottom: 0.15rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       EN-TÊTE DU PORTAIL
+       ======================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <!-- Logo officiel du Collège Notre Dame de Bourgenay dans un encadré blanc -->
+        <div class="logo-box" style="background: #ffffff; border-radius: 12px; padding: 0.45rem 0.75rem;">
+          <img
+            src="https://www.college-bourgenay.com/images/logo.png"
+            alt="Logo Collège Notre Dame de Bourgenay"
+            style="height: 64px; width: auto; object-fit: contain; display: block;"
+            onerror="this.onerror=null; this.src='https://placehold.co/160x64/ffffff/0b2942?text=ND+Bourgenay';"
+          />
+        </div>
+
+        <div class="brand-text">
+          <h1>Applications <span>EPS</span></h1>
+          <p>Collège Notre Dame de Bourgenay — Les Sables-d'Olonne</p>
+        </div>
+      </div>
+
+      <!-- Compteur dynamique d'applications affichées -->
+      <div class="app-counter" id="app-counter" aria-live="polite">
+        <span class="counter-dot" aria-hidden="true"></span>
+        <span id="counter-text">7 applications affichées</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       CORPS DU PORTAIL (RECHERCHE, TRI, FILTRES & GRILLE)
+       ======================================================================== -->
+  <main>
+    <section class="controls-panel" aria-label="Filtres, recherche et tri des applications">
+      <div class="controls-top">
+        <!-- Barre de recherche instantanée -->
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Rechercher une activité, un niveau..."
+            aria-label="Rechercher une activité ou un niveau"
+          />
+          <button
+            type="button"
+            class="clear-search-btn"
+            id="clear-search-btn"
+            title="Effacer la recherche"
+            aria-label="Effacer la recherche"
+          >✕</button>
+        </div>
+
+        <!-- Menu de tri -->
+        <div class="sort-group">
+          <label for="sort-select">Trier par :</label>
+          <select id="sort-select">
+            <option value="default">Ordre par défaut</option>
+            <option value="level-asc">Niveau (6ème → 3ème)</option>
+            <option value="level-desc">Niveau (3ème → 6ème)</option>
+            <option value="activity-asc">Activité (A → Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filtres par Niveau -->
+      <div class="filter-row">
+        <span class="filter-label">Niveau :</span>
+        <div class="filter-pills" id="level-filters" role="group" aria-label="Filtrer par niveau scolaire">
+          <button type="button" class="pill pill-level active" data-level="Tous">Tous</button>
+          <button type="button" class="pill pill-level" data-level="6ème">6ème</button>
+          <button type="button" class="pill pill-level" data-level="5ème">5ème</button>
+          <button type="button" class="pill pill-level" data-level="4ème">4ème</button>
+          <button type="button" class="pill pill-level" data-level="3ème">3ème</button>
+        </div>
+      </div>
+
+      <!-- Filtres par Activité (générés dynamiquement) -->
+      <div class="filter-row">
+        <span class="filter-label">Activité :</span>
+        <div class="filter-pills" id="activity-filters" role="group" aria-label="Filtrer par activité sportive">
+          <!-- Boutons générés automatiquement en JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Grille des cartes d'applications -->
+    <section class="grid" id="apps-grid" aria-live="polite">
+      <!-- Cartes générées automatiquement -->
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       PIED DE PAGE
+       ======================================================================== -->
+  <footer>
+    <span>Portail numérique EPS — Collège Notre Dame de Bourgenay</span>
+    <span class="author">créé par Nicolas ETOURNEAU</span>
+  </footer>
+
+  <!-- ========================================================================
+       LOGIQUE JAVASCRIPT (CATALOGUE, FILTRAGE, TRI & RENDU)
+       ======================================================================== -->
+  <script>
+    /**
+     * Liste exacte des 7 applications EPS du Collège Notre Dame de Bourgenay.
+     * - `niveaux` : liste des niveaux scolaires concernés.
+     * - `ordreNiveau` : 6 (6ème), 5 (5ème), 4 (4ème), 3 (3ème), 7 (Tous niveaux).
+     */
+    const APPLICATIONS = [
+      {
+        titre: "Danse EPS",
+        activite: "Danse",
+        niveaux: ["6ème"],
+        ordreNiveau: 6,
+        icone: "💃",
+        couleur: "#e11d48",
+        description: "Support chorégraphique, procédés de composition et suivi des groupes.",
+        url: "choregraphie-6eme.html"
+      },
+      {
+        titre: "Biathlon EPS",
+        activite: "Biathlon",
+        niveaux: ["5ème"],
+        ordreNiveau: 5,
+        icone: "🎯",
+        couleur: "#00a3ec",
+        description: "Gestion des relais, tours de pénalité et précision au tir en biathlon.",
+        url: "biathlon-5eme.html"
+      },
+      {
+        titre: "Course de haies",
+        activite: "Course de haies",
+        niveaux: ["5ème"],
+        ordreNiveau: 5,
+        icone: "🏃",
+        couleur: "#ef4444",
+        description: "Chrono Finish : chronométrage vidéo et analyse des passages de haies.",
+        url: "chrono-haies-5eme.html"
+      },
+      {
+        titre: "Chrono EPS",
+        activite: "Chronométrage",
+        niveaux: ["6ème", "5ème", "4ème", "3ème"],
+        ordreNiveau: 7,
+        icone: "⏱️",
+        couleur: "#f59e0b",
+        description: "Chronométrage multiple et relevé des temps de passage en course.",
+        url: "chrono-vitesse.html"
+      },
+      {
+        titre: "Défi Passes EPS",
+        activite: "Défi Passes",
+        niveaux: ["6ème", "5ème", "4ème", "3ème"],
+        ordreNiveau: 7,
+        icone: "🤾",
+        couleur: "#8b5cf6",
+        description: "Challenge de passes en équipe, compteur de réussites et gestion du temps.",
+        url: "defi-passes.html"
+      },
+      {
+        titre: "Acrosport",
+        activite: "Acrosport",
+        niveaux: ["4ème"],
+        ordreNiveau: 4,
+        icone: "🤸",
+        couleur: "#6366f1",
+        description: "Construction d'enchaînements, pyramides et critères de réussite.",
+        url: "acrosport-4eme.html"
+      },
+      {
+        titre: "Escalade",
+        activite: "Escalade",
+        niveaux: ["4ème"],
+        ordreNiveau: 4,
+        icone: "🧗",
+        couleur: "#10b981",
+        description: "Suivi des voies grimpées, cotations et validation des rôles d'assurage.",
+        url: "escalade-4eme.html"
+      }
+    ];
+
+    // État courant des filtres, de la recherche et du tri
+    const state = {
+      level: "Tous",
+      activity: "Toutes",
+      search: "",
+      sort: "default"
+    };
+
+    // Références aux éléments du DOM
+    const gridEl = document.getElementById("apps-grid");
+    const activityFiltersEl = document.getElementById("activity-filters");
+    const levelButtons = document.querySelectorAll("#level-filters .pill");
+    const searchInputEl = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("clear-search-btn");
+    const sortSelectEl = document.getElementById("sort-select");
+    const counterTextEl = document.getElementById("counter-text");
+
+    /**
+     * Génère dynamiquement les boutons de filtre par activité (ordre alphabétique).
+     */
+    function initActivityFilters() {
+      const uniqueActivities = [...new Set(APPLICATIONS.map(app => app.activite))]
+        .sort((a, b) => a.localeCompare(b, "fr"));
+      const activities = ["Toutes", ...uniqueActivities];
+
+      activityFiltersEl.innerHTML = activities.map(act => `
+        <button
+          type="button"
+          class="pill ${act === "Toutes" ? "active" : ""}"
+          data-activity="${act}"
+        >${act}</button>
+      `).join("");
+
+      activityFiltersEl.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activityFiltersEl.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.activity = btn.dataset.activity;
+          renderApps();
+        });
+      });
+    }
+
+    /**
+     * Réinitialise les filtres et la barre de recherche.
+     */
+    function resetFilters() {
+      state.level = "Tous";
+      state.activity = "Toutes";
+      state.search = "";
+      searchInputEl.value = "";
+      clearSearchBtn.classList.remove("visible");
+
+      levelButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.level === "Tous");
+      });
+
+      activityFiltersEl.querySelectorAll(".pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.activity === "Toutes");
+      });
+
+      renderApps();
+    }
+
+    /**
+     * Calcule la priorité de tri croissant (6ème -> 3ème, puis Tous niveaux).
+     */
+    function getLevelAscWeight(ordreNiveau) {
+      return ordreNiveau === 7 ? 99 : (10 - ordreNiveau);
+    }
+
+    /**
+     * Calcule la priorité de tri décroissant (3ème -> 6ème, puis Tous niveaux).
+     */
+    function getLevelDescWeight(ordreNiveau) {
+      return ordreNiveau === 7 ? 99 : ordreNiveau;
+    }
+
+    /**
+     * Filtre, trie et affiche les cartes d'applications dans la grille.
+     */
+    function renderApps() {
+      try {
+        // 1. Filtrage combiné (Niveau + Activité + Recherche texte)
+        let filtered = APPLICATIONS.filter(app => {
+          const matchLevel = state.level === "Tous" || app.niveaux.includes(state.level);
+          const matchActivity = state.activity === "Toutes" || app.activite === state.activity;
+          const query = state.search;
+          const matchSearch = !query ||
+            app.titre.toLowerCase().includes(query) ||
+            app.activite.toLowerCase().includes(query) ||
+            app.niveaux.some(niv => niv.toLowerCase().includes(query)) ||
+            app.description.toLowerCase().includes(query);
+
+          return matchLevel && matchActivity && matchSearch;
+        });
+
+        // 2. Tri selon l'option choisie
+        if (state.sort === "level-asc") {
+          filtered.sort((a, b) =>
+            getLevelAscWeight(a.ordreNiveau) - getLevelAscWeight(b.ordreNiveau) ||
+            a.activite.localeCompare(b.activite, "fr")
+          );
+        } else if (state.sort === "level-desc") {
+          filtered.sort((a, b) =>
+            getLevelDescWeight(a.ordreNiveau) - getLevelDescWeight(b.ordreNiveau) ||
+            a.activite.localeCompare(b.activite, "fr")
+          );
+        } else if (state.sort === "activity-asc") {
+          filtered.sort((a, b) => a.activite.localeCompare(b.activite, "fr"));
+        }
+
+        // 3. Mise à jour du compteur dynamique
+        const count = filtered.length;
+        counterTextEl.textContent = `${count} application${count > 1 ? "s" : ""} affichée${count > 1 ? "s" : ""}`;
+
+        // 4. État vide si aucun résultat
+        if (count === 0) {
+          gridEl.innerHTML = `
+            <div class="empty-state">
+              <p>Aucune application ne correspond aux critères sélectionnés.</p>
+              <button type="button" id="reset-filters-btn">Réinitialiser les filtres</button>
+            </div>
+          `;
+          const resetBtn = document.getElementById("reset-filters-btn");
+          if (resetBtn) {
+            resetBtn.addEventListener("click", resetFilters);
+          }
+          return;
+        }
+
+        // 5. Génération des cartes HTML
+        gridEl.innerHTML = filtered.map(app => {
+          const niveauxLabel = app.niveaux.join(" • ");
+          return `
+            <a
+              class="card"
+              href="${app.url}"
+              style="--accent: ${app.couleur};"
+              aria-label="Ouvrir ${app.titre} (${niveauxLabel} - ${app.activite})"
+            >
+              <div>
+                <div class="card-header">
+                  <div class="badges">
+                    <span class="badge badge-level">${niveauxLabel}</span>
+                    <span class="badge badge-activity">${app.activite}</span>
+                  </div>
+                  <div class="card-icon" aria-hidden="true">${app.icone}</div>
+                </div>
+                <h2>${app.titre}</h2>
+                <p>${app.description}</p>
+              </div>
+              <div class="card-footer">
+                <span>Ouvrir l'application</span>
+                <span class="arrow-icon" aria-hidden="true">→</span>
+              </div>
+            </a>
+          `;
+        }).join("");
+      } catch (error) {
+        console.error("Erreur lors du rendu des applications :", error);
+      }
+    }
+
+    // Écouteurs des filtres par niveau
+    levelButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        levelButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.level = btn.dataset.level;
+        renderApps();
+      });
+    });
+
+    // Écouteurs de la recherche instantanée
+    searchInputEl.addEventListener("input", (event) => {
+      state.search = event.target.value.toLowerCase().trim();
+      clearSearchBtn.classList.toggle("visible", state.search.length > 0);
+      renderApps();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      state.search = "";
+      searchInputEl.value = "";
+      clearSearchBtn.classList.remove("visible");
+      searchInputEl.focus();
+      renderApps();
+    });
+
+    // Écouteur du menu de tri
+    sortSelectEl.addEventListener("change", (event) => {
+      state.sort = event.target.value;
+      renderApps();
+    });
+
+    // Initialisation au chargement du document
+    window.addEventListener("DOMContentLoaded", () => {
+      initActivityFilters();
+      renderApps();
+    });
+  </script>
+</body>
+</html>
