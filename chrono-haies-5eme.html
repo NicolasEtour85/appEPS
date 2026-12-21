@@ -169,25 +169,15 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 overflow-x-hidden antialiased selection:bg-emerald-600 selection:text-white">
 
- <!-- =====================================================================
+  <!-- =====================================================================
        EN-TÊTE FIXE STYLE ACROSCORE / ESCALADE EPS (3 NIVEAUX)
        ===================================================================== -->
   <header class="sticky top-0 z-40 bg-[#131b2e] text-white border-b border-slate-800 shadow-lg">
     <div class="max-w-7xl mx-auto px-3 sm:px-6">
-      <!-- Ligne 1 : Accueil, Logo, Titre, Statut Google Sheets, Recharger (gauche) + App autonome & Espace Prof (haut droite) -->
+      <!-- Ligne 1 : Logo, Titre, Statut Google Sheets, Recharger (gauche) + App autonome & Espace Prof (haut droite) -->
       <div class="py-3 sm:py-3.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-3">
         <!-- Bloc gauche -->
         <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
-          <a
-            href="index.html"
-            title="Retour au portail d'accueil"
-            aria-label="Accueil"
-            class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 flex items-center justify-center shadow-md shrink-0 hover:scale-[1.03] active:scale-[0.98] transition-transform"
-          >
-            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
-            </svg>
-          </a>
           <div
             id="header-logo-btn"
             title="Accueil ChronoHaiesEPS"
@@ -242,18 +232,6 @@
         <!-- Bloc droit : App autonome + Espace Prof / Élève toujours en haut à droite -->
         <div class="ml-auto flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button
-            id="btn-download-app"
-            type="button"
-            title="Télécharger le fichier HTML autonome"
-            class="touch-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold"
-          >
-            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>App autonome</span>
-          </button>
-
-          <button
             id="header-space-btn"
             type="button"
             class="touch-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-950/50"
@@ -267,8 +245,8 @@
       </div>
 
       <!-- Ligne 2 : Onglets de navigation & indicateur de mode actuel -->
-      <div class="py-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
-        <div id="header-tabs-container" class="inline-flex flex-wrap items-center gap-1.5 bg-[#0b101d] p-1.5 rounded-2xl border border-slate-800">
+      <div class="py-2 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
+        <div id="header-tabs-container" class="inline-flex items-center gap-1.5 bg-[#0b101d] p-1 rounded-2xl border border-slate-800 w-full sm:w-auto">
           <!-- Onglets injectés dynamiquement selon l'espace actif -->
         </div>
         <div id="header-mode-description" class="hidden md:block text-xs font-medium text-slate-400">
@@ -276,13 +254,19 @@
         </div>
       </div>
 
-      <!-- Ligne 3 : Sélection rapide des CLASSES & bouton + Classe (réservé Espace Prof) -->
-      <div class="py-2.5 border-t border-slate-800/90 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 shrink-0 mr-1">
-          CLASSES :
-        </span>
-        <div id="header-classes-list" class="flex items-center gap-2 shrink-0">
-          <!-- Pilules des classes injectées dynamiquement -->
+      <!-- Ligne 3 : Menu déroulant des CLASSES & bouton + Classe (réservé Espace Prof) -->
+      <div class="py-2 border-t border-slate-800/90 flex items-center justify-between sm:justify-start gap-2.5">
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial min-w-0">
+          <label for="header-class-select" class="text-xs font-extrabold uppercase tracking-wider text-slate-400 shrink-0">
+            CLASSE :
+          </label>
+          <select
+            id="header-class-select"
+            aria-label="Sélectionner une classe"
+            class="flex-1 sm:w-60 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs sm:text-sm font-extrabold rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500 transition cursor-pointer"
+          >
+            <!-- Options injectées dynamiquement -->
+          </select>
         </div>
         <button
           id="header-add-class-btn"
@@ -583,48 +567,40 @@
                 <input id="line-pos-slider" type="range" min="10" max="90" step="0.5" value="50" class="chrono-slider flex-1" />
                 <span id="line-pos-value" class="font-mono text-[11px] text-slate-300 w-9 text-right">50%</span>
               </div>
-            </div>
-          </div>
 
-          <!-- MOLETTE DE PRÉCISION -->
-          <div class="bg-carbon-900 text-white border border-slate-800 rounded-3xl p-4 space-y-3.5 shadow-lg">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  Molette de précision image par image
-                </h3>
-                <p class="text-[11px] text-slate-400">Glissez horizontalement, utilisez la molette souris ou ◀ ▶</p>
+              <!-- Molette de précision intégrée dans l'encart vidéo -->
+              <div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">
+                <div class="flex items-center justify-end gap-1">
+                  <div class="flex items-center gap-1 bg-carbon-900 p-0.5 rounded-xl border border-slate-800">
+                    <button id="jog-mode-fine" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition">
+                      Fin (1/1000s)
+                    </button>
+                    <button id="jog-mode-coarse" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
+                      Rapide
+                    </button>
+                  </div>
+                </div>
+
+                <div id="jog-wheel" class="jog-wheel-surface relative h-12 sm:h-14 rounded-2xl border border-slate-700/80 overflow-hidden flex items-center justify-center">
+                  <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-amber-400 z-10 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></div>
+                  <div id="jog-ticks-track" class="flex items-center gap-3 will-change-transform"></div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+                  <button id="btn-step-back-coarse" type="button" class="py-2 px-1.5 rounded-xl bg-carbon-900 hover:bg-slate-800 border border-slate-800 font-mono text-[11px] sm:text-xs font-bold text-slate-200 transition active:scale-95">
+                    -0.100s
+                  </button>
+                  <button id="btn-step-back-frame" type="button" class="py-2 px-1.5 rounded-xl bg-carbon-850 hover:bg-slate-800 border border-slate-700 font-mono text-[11px] sm:text-xs font-extrabold text-emerald-300 transition active:scale-95">
+                    ◀ -1 img
+                  </button>
+                  <button id="btn-step-fwd-frame" type="button" class="py-2 px-1.5 rounded-xl bg-carbon-850 hover:bg-slate-800 border border-slate-700 font-mono text-[11px] sm:text-xs font-extrabold text-emerald-300 transition active:scale-95">
+                    +1 img ▶
+                  </button>
+                  <button id="btn-step-fwd-coarse" type="button" class="py-2 px-1.5 rounded-xl bg-carbon-900 hover:bg-slate-800 border border-slate-800 font-mono text-[11px] sm:text-xs font-bold text-slate-200 transition active:scale-95">
+                    +0.100s
+                  </button>
+                </div>
               </div>
-
-              <div class="flex items-center gap-1 bg-carbon-950 p-1 rounded-xl border border-slate-800">
-                <button id="jog-mode-fine" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition">
-                  Fin (1/1000s)
-                </button>
-                <button id="jog-mode-coarse" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
-                  Rapide
-                </button>
-              </div>
-            </div>
-
-            <div id="jog-wheel" class="jog-wheel-surface relative h-14 rounded-2xl border border-slate-700/80 overflow-hidden flex items-center justify-center">
-              <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-amber-400 z-10 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></div>
-              <div id="jog-ticks-track" class="flex items-center gap-3 will-change-transform"></div>
-            </div>
-
-            <div class="grid grid-cols-4 gap-2">
-              <button id="btn-step-back-coarse" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-950 hover:bg-slate-800 border border-slate-800 font-mono text-xs font-bold text-slate-200 transition active:scale-95">
-                -0.100s
-              </button>
-              <button id="btn-step-back-frame" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-850 hover:bg-slate-800 border border-slate-700 font-mono text-xs font-extrabold text-emerald-300 transition active:scale-95">
-                ◀ -1 img
-              </button>
-              <button id="btn-step-fwd-frame" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-850 hover:bg-slate-800 border border-slate-700 font-mono text-xs font-extrabold text-emerald-300 transition active:scale-95">
-                +1 img ▶
-              </button>
-              <button id="btn-step-fwd-coarse" type="button" class="py-2.5 px-2 rounded-xl bg-carbon-950 hover:bg-slate-800 border border-slate-800 font-mono text-xs font-bold text-slate-200 transition active:scale-95">
-                +0.100s
-              </button>
             </div>
           </div>
         </div>
@@ -1180,7 +1156,7 @@
         headerSpaceBtn: document.getElementById('header-space-btn'),
         headerTabsContainer: document.getElementById('header-tabs-container'),
         headerModeDescription: document.getElementById('header-mode-description'),
-        headerClassesList: document.getElementById('header-classes-list'),
+        headerClassSelect: document.getElementById('header-class-select'),
         headerAddClassBtn: document.getElementById('header-add-class-btn'),
 
         // Vues principales
@@ -1707,8 +1683,8 @@
         // Onglets Niveau 2
         if (state.space === 'student') {
           const tabs = [
-            { id: 'chrono', label: '⏱️ 1. Chronométrage Vidéo' },
-            { id: 'fiche', label: '📋 2. Fiche Élève & Records' },
+            { id: 'chrono', label: '⏱️ Chrono' },
+            { id: 'fiche', label: '📋 Résultats' },
           ];
           dom.headerTabsContainer.innerHTML = tabs
             .map((t) => {
@@ -1717,7 +1693,7 @@
                 <button
                   type="button"
                   data-student-tab="${t.id}"
-                  class="touch-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+                  class="touch-btn flex-1 sm:flex-initial whitespace-nowrap px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${
                     active
                       ? 'bg-emerald-600 text-white shadow-sm'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
@@ -1759,30 +1735,21 @@
           dom.headerModeDescription.textContent = 'Mode Enseignant : Gestion des classes, import CSV et suivi des performances';
         }
 
-        // Pilules des classes Niveau 3
+        // Menu déroulant des classes Niveau 3
         const sortedClasses = [...appData.classes].sort((a, b) => a.localeCompare(b, 'fr'));
-        dom.headerClassesList.innerHTML = sortedClasses
-          .map((cls) => {
-            const count = appData.students.filter((s) => s.className === cls).length;
-            const active = state.selectedClass === cls;
-            return `
-              <button
-                type="button"
-                data-select-class="${escapeHtml(cls)}"
-                class="touch-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${
-                  active
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700'
-                }"
-              >
-                <span>${escapeHtml(cls)}</span>
-                <span class="px-1.5 py-0.5 rounded-md text-[11px] font-black ${
-                  active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-700 text-slate-300'
-                }">${count}</span>
-              </button>
-            `;
-          })
-          .join('');
+        if (dom.headerClassSelect) {
+          if (sortedClasses.length === 0) {
+            dom.headerClassSelect.innerHTML = '<option value="">Aucune classe</option>';
+          } else {
+            dom.headerClassSelect.innerHTML = sortedClasses
+              .map((cls) => {
+                const count = appData.students.filter((s) => s.className === cls).length;
+                const selected = state.selectedClass === cls ? 'selected' : '';
+                return `<option value="${escapeHtml(cls)}" ${selected}>${escapeHtml(cls)} (${count} élèves)</option>`;
+              })
+              .join('');
+          }
+        }
 
         if (state.space === 'teacher') {
           dom.headerAddClassBtn.classList.remove('hidden');
@@ -3128,8 +3095,8 @@
         // Bouton Recharger Google Sheets
         dom.btnManualSync.addEventListener('click', () => fetchFromGoogleSheets(false));
 
-        // Bouton App autonome
-        dom.btnDownloadApp.addEventListener('click', downloadStandaloneHtmlApp);
+        // Boutons App autonome (dans la carte caméra / erreur)
+        if (dom.btnDownloadApp) dom.btnDownloadApp.addEventListener('click', downloadStandaloneHtmlApp);
         if (dom.btnDownloadFromCard) dom.btnDownloadFromCard.addEventListener('click', downloadStandaloneHtmlApp);
         if (dom.btnDownloadFromError) dom.btnDownloadFromError.addEventListener('click', downloadStandaloneHtmlApp);
 
@@ -3222,6 +3189,16 @@
             renderAll();
           }
         });
+
+        // Menu déroulant des classes dans le Header
+        if (dom.headerClassSelect) {
+          dom.headerClassSelect.addEventListener('change', (e) => {
+            state.selectedClass = e.target.value;
+            state.selectedStudentId = null;
+            state.csvTargetClass = state.selectedClass;
+            renderAll();
+          });
+        }
 
         // Contrôles vidéo Étape 1 -> 2 -> 3
         dom.navStep1.addEventListener('click', () => setVideoStep(1));
